@@ -7,6 +7,31 @@
 <body>
     <h1>Sensor Data</h1>
 
-    <p th:text="${sensor.size()}"></p>
+    <p>Total readings found: <strong th:text="${sensor.size()}"></strong></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Temperature (Last)</th>
+            <th>Humidity (Last)</th>
+            <th>CO₂ (Last)</th>
+            <th>Noise (Last)</th>
+            <th>Occupancy (Last)</th>
+            <th>Timestamp</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="reading : ${sensor}">
+            <td th:text="${reading.getId()}"></td>
+            <td th:text="${reading.getTemperatureLast()}"></td>
+            <td th:text="${reading.getHumidityLast()}"></td>
+            <td th:text="${reading.getCo2Last()}"></td>
+            <td th:text="${reading.getNoiseLast()}"></td>
+            <td th:text="${reading.getOccupancyLast()}"></td>
+            <td th:text="${#temporals.format(reading.getTimestamp(), 'yyyy-MM-dd HH:mm:ss')}"></td>
+        </tr>
+        </tbody>
+    </table>
 </body>
 </html>
