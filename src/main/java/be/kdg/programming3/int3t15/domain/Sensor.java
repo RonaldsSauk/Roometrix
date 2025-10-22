@@ -25,8 +25,6 @@ public class Sensor {
     @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 
-    private String name;
-
     public Long getId() {
         return id;
     }
@@ -47,7 +45,4 @@ public class Sensor {
         return room;
     }
 
-    public String getName() {
-        return name;
-    }
 }
