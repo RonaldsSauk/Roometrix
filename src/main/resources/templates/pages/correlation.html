@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correlation Analysis - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Correlation Analysis</h2>
+
+            <!-- Correlation Matrix -->
+            <div class="row g-4 mb-4 fade-in-delay-1">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Correlation Matrix</h5>
+                                <p class="chart-subtitle">Relationships between all sensor metrics</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder large">
+                                🔗 Heatmap: Correlation Matrix
+                            </div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #1565C0;"></div>
+                                <span>Strong Positive (0.7-1.0)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #64B5F6;"></div>
+                                <span>Moderate Positive (0.3-0.7)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #E3F2FD;"></div>
+                                <span>Weak (0.0-0.3)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scatter Plots for Key Correlations -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-2">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Temperature vs. Occupancy</h5>
+                                <p class="chart-subtitle">Correlation coefficient: r = 0.82</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder">
+                                📊 Scatter Plot: Temperature vs. Occupancy
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-delay-2">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">CO₂ vs. Occupancy</h5>
+                                <p class="chart-subtitle">Correlation coefficient: r = 0.91</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder">
+                                📊 Scatter Plot: CO₂ vs. Occupancy
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Temperature vs. Humidity</h5>
+                                <p class="chart-subtitle">Correlation coefficient: r = -0.65</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder">
+                                📊 Scatter Plot: Temperature vs. Humidity
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Noise vs. Occupancy</h5>
+                                <p class="chart-subtitle">Correlation coefficient: r = 0.78</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder">
+                                📊 Scatter Plot: Noise vs. Occupancy
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regression Analysis Insights -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Key Findings</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded">
+                                        <h6 class="mb-2">Strong Positive Correlations</h6>
+                                        <ul style="font-size: 0.95rem; color: var(--text-secondary);">
+                                            <li>CO₂ & Occupancy (r = 0.91): Higher occupancy directly increases CO₂ levels</li>
+                                            <li>Temperature & Occupancy (r = 0.82): More people generate more heat</li>
+                                            <li>Noise & Occupancy (r = 0.78): Noise levels rise with more occupants</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded">
+                                        <h6 class="mb-2">Negative Correlations</h6>
+                                        <ul style="font-size: 0.95rem; color: var(--text-secondary);">
+                                            <li>Temperature & Humidity (r = -0.65): Inverse relationship observed</li>
+                                            <li>CO₂ & Ventilation (r = -0.72): Better ventilation reduces CO₂</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

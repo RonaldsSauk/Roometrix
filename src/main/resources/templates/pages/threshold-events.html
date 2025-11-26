@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threshold Exceedance Events - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Threshold Exceedance Events</h2>
+
+            <!-- Summary Metrics -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3 fade-in-delay-1">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Total Events</span>
+                            <div class="metric-card-icon orange">⚠️</div>
+                        </div>
+                        <div class="metric-card-value">47</div>
+                        <div class="metric-card-label">Last 7 days</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Critical Events</span>
+                            <div class="metric-card-icon red">🔴</div>
+                        </div>
+                        <div class="metric-card-value">8</div>
+                        <div class="metric-card-label">Requires attention</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Most Frequent</span>
+                            <div class="metric-card-icon blue">📊</div>
+                        </div>
+                        <div class="metric-card-value">CO₂</div>
+                        <div class="metric-card-label">18 occurrences</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-4">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Avg Duration</span>
+                            <div class="metric-card-icon green">⏱️</div>
+                        </div>
+                        <div class="metric-card-value">23</div>
+                        <div class="metric-card-label">minutes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="row g-4 mb-4 fade-in-delay-2">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Threshold Exceedance by Metric</h5>
+                                <p class="chart-subtitle">Number of events per sensor type</p>
+                            </div>
+                            <div class="chart-controls">
+                                <button class="chart-control-btn active">7D</button>
+                                <button class="chart-control-btn">30D</button>
+                                <button class="chart-control-btn">90D</button>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="bar-chart-placeholder">
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                            </div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span style="font-size: 0.875rem;">Temperature | Humidity | CO₂ | Noise | Occupancy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events Timeline -->
+            <div class="row g-4 fade-in-delay-3">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Recent Threshold Events</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <table class="chart-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Metric</th>
+                                        <th>Value</th>
+                                        <th>Threshold</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2025-11-26 14:23</td>
+                                        <td>CO₂</td>
+                                        <td>580 ppm</td>
+                                        <td>500 ppm</td>
+                                        <td>18 min</td>
+                                        <td><span class="status-badge warning">Resolved</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-11-26 13:45</td>
+                                        <td>Temperature</td>
+                                        <td>25.2°C</td>
+                                        <td>24°C</td>
+                                        <td>32 min</td>
+                                        <td><span class="status-badge warning">Resolved</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-11-26 12:10</td>
+                                        <td>Occupancy</td>
+                                        <td>95 people</td>
+                                        <td>80 people</td>
+                                        <td>45 min</td>
+                                        <td><span class="status-badge warning">Resolved</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-11-26 11:30</td>
+                                        <td>Noise</td>
+                                        <td>72 dB</td>
+                                        <td>65 dB</td>
+                                        <td>12 min</td>
+                                        <td><span class="status-badge warning">Resolved</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-11-26 10:05</td>
+                                        <td>Humidity</td>
+                                        <td>62%</td>
+                                        <td>55%</td>
+                                        <td>28 min</td>
+                                        <td><span class="status-badge warning">Resolved</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-11-25 16:40</td>
+                                        <td>CO₂</td>
+                                        <td>625 ppm</td>
+                                        <td>500 ppm</td>
+                                        <td>52 min</td>
+                                        <td><span class="status-badge danger">Critical</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Plans - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <div class="text-center mb-5">
+                <h2 class="mb-3">Choose Your Plan</h2>
+                <p class="text-secondary">Select the perfect plan for your monitoring needs</p>
+            </div>
+
+            <!-- Subscription Plans -->
+            <div class="row g-4 justify-content-center">
+
+                <!-- Free Plan -->
+                <div class="col-lg-4 fade-in-delay-1">
+                    <div class="plan-card">
+                        <div class="plan-card-header">
+                            <div class="plan-card-name">Free</div>
+                            <div class="plan-card-price">
+                                $0
+                                <span class="plan-card-price-period">/month</span>
+                            </div>
+                        </div>
+
+                        <div class="plan-card-body">
+                            <ul class="plan-features-list">
+                                <li class="plan-feature-item">Up to 5 sensors</li>
+                                <li class="plan-feature-item">Real-time monitoring</li>
+                                <li class="plan-feature-item">Basic analytics</li>
+                                <li class="plan-feature-item">24-hour data history</li>
+                                <li class="plan-feature-item">Email alerts</li>
+                                <li class="plan-feature-item">Community support</li>
+                            </ul>
+                        </div>
+
+                        <div class="plan-card-footer">
+                            <button class="btn btn-secondary-custom w-100">Current Plan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Plan -->
+                <div class="col-lg-4 fade-in-delay-2">
+                    <div class="plan-card featured">
+                        <div class="plan-card-header">
+                            <div class="plan-card-name">Premium</div>
+                            <div class="plan-card-price">
+                                $49
+                                <span class="plan-card-price-period">/month</span>
+                            </div>
+                        </div>
+
+                        <div class="plan-card-body">
+                            <ul class="plan-features-list">
+                                <li class="plan-feature-item">Up to 50 sensors</li>
+                                <li class="plan-feature-item">Real-time monitoring</li>
+                                <li class="plan-feature-item">Advanced analytics & insights</li>
+                                <li class="plan-feature-item">30-day data history</li>
+                                <li class="plan-feature-item">Email & SMS alerts</li>
+                                <li class="plan-feature-item">Priority support</li>
+                                <li class="plan-feature-item">Custom dashboards</li>
+                                <li class="plan-feature-item">API access</li>
+                                <li class="plan-feature-item">Data export</li>
+                            </ul>
+                        </div>
+
+                        <div class="plan-card-footer">
+                            <button class="btn btn-primary-custom w-100">Upgrade to Premium</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="col-lg-4 fade-in-delay-3">
+                    <div class="plan-card">
+                        <div class="plan-card-header">
+                            <div class="plan-card-name">Enterprise</div>
+                            <div class="plan-card-price">
+                                $199
+                                <span class="plan-card-price-period">/month</span>
+                            </div>
+                        </div>
+
+                        <div class="plan-card-body">
+                            <ul class="plan-features-list">
+                                <li class="plan-feature-item">Unlimited sensors</li>
+                                <li class="plan-feature-item">Real-time monitoring</li>
+                                <li class="plan-feature-item">Predictive analytics</li>
+                                <li class="plan-feature-item">Unlimited data history</li>
+                                <li class="plan-feature-item">Multi-channel alerts</li>
+                                <li class="plan-feature-item">24/7 dedicated support</li>
+                                <li class="plan-feature-item">Custom integrations</li>
+                                <li class="plan-feature-item">White-label options</li>
+                                <li class="plan-feature-item">SLA guarantee</li>
+                                <li class="plan-feature-item">On-premise deployment</li>
+                                <li class="plan-feature-item">Training & onboarding</li>
+                            </ul>
+                        </div>
+
+                        <div class="plan-card-footer">
+                            <button class="btn btn-primary-custom w-100">Upgrade to Enterprise</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Additional Info -->
+            <div class="row g-4 mt-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom text-center">
+                        <h5 class="mb-3">All Plans Include</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="icon-wrapper mb-2">🔒</div>
+                                <p class="mb-0"><strong>Secure Data</strong></p>
+                                <p class="text-secondary" style="font-size: 0.875rem;">Bank-level encryption</p>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="icon-wrapper mb-2">📱</div>
+                                <p class="mb-0"><strong>Mobile App</strong></p>
+                                <p class="text-secondary" style="font-size: 0.875rem;">iOS & Android</p>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="icon-wrapper mb-2">🔄</div>
+                                <p class="mb-0"><strong>Auto Updates</strong></p>
+                                <p class="text-secondary" style="font-size: 0.875rem;">Always latest features</p>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="icon-wrapper mb-2">💳</div>
+                                <p class="mb-0"><strong>Cancel Anytime</strong></p>
+                                <p class="text-secondary" style="font-size: 0.875rem;">No long-term contracts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

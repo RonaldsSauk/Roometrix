@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Fragment definition for header component -->
+</head>
+<body>
+
+<!-- Header Fragment: Top navigation bar with logo, timestamp, live indicator, plan badge, and user avatar -->
+<header th:fragment="header" class="header">
+    <div class="header-left">
+        <div class="header-logo">
+            <div class="header-logo-icon">R</div>
+            <span>Roometrix</span>
+        </div>
+        <div class="header-timestamp">
+            <span>Last updated: </span>
+            <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}">2025-11-26 20:00:00</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="live-indicator">
+            Live Data
+        </div>
+        <!-- Plan badge - dynamically set class based on user's plan -->
+        <div th:if="${user != null and user.plan == 'Premium'}" class="plan-badge premium">
+            <span>Premium</span>
+        </div>
+        <div th:if="${user != null and user.plan == 'Enterprise'}" class="plan-badge enterprise">
+            <span>Enterprise</span>
+        </div>
+        <div th:if="${user == null or (user.plan != 'Premium' and user.plan != 'Enterprise')}" class="plan-badge">
+            <span>Free</span>
+        </div>
+        <!-- User avatar with initials -->
+        <div class="user-avatar" th:title="${user != null ? user.username : 'User'}">
+            <span th:if="${user != null}" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">U</span>
+            <span th:if="${user == null}">U</span>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>
+

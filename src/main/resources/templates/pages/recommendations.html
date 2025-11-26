@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data-Driven Recommendations - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Data-Driven Recommendations</h2>
+
+            <!-- Priority Recommendations -->
+            <div class="mb-4 fade-in-delay-1">
+                <h4 class="mb-3">High Priority</h4>
+
+                <div class="alert-card mb-3">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">Optimize Peak Hour Ventilation</div>
+                        <span class="status-badge danger">Urgent</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Issue:</strong> CO₂ levels consistently exceed 550 ppm during peak occupancy hours (2-4 PM),
+                            affecting air quality and occupant comfort.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Increase HVAC ventilation rate by 30% between 1:30 PM and 4:30 PM.
+                            Pre-ventilation starting at 1:00 PM will help maintain optimal levels.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Reduce CO₂ levels by 25%, improve comfort scores by 15%,
+                            decrease afternoon fatigue complaints.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Implement</button>
+                        <button class="alert-action-btn secondary">View Analytics</button>
+                    </div>
+                </div>
+
+                <div class="alert-card warning mb-3">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">Temperature Control Strategy</div>
+                        <span class="status-badge warning">High Priority</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Issue:</strong> Temperature spikes above 24°C during afternoon hours, particularly in south-facing rooms,
+                            creating discomfort zones.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Implement zone-based cooling with pre-cooling strategy.
+                            Start cooling south-facing areas at 12:00 PM, 2 hours before peak heat load.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Maintain consistent 22°C, reduce temperature complaints by 40%,
+                            optimize energy usage by avoiding reactive cooling spikes.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Implement</button>
+                        <button class="alert-action-btn secondary">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medium Priority -->
+            <div class="mb-4 fade-in-delay-2">
+                <h4 class="mb-3">Medium Priority</h4>
+
+                <div class="alert-card info mb-3">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">Space Utilization Optimization</div>
+                        <span class="status-badge info">Medium Priority</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Observation:</strong> Conference Room A operates at 90% capacity during lunch hours (12-2 PM),
+                            while Conference Room B averages only 45% utilization.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Redistribute meeting schedules to balance room usage.
+                            Reserve Conference Room A for larger groups and use Room B for smaller meetings.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Reduce wait times by 35%, improve space efficiency,
+                            better distribute environmental load across facilities.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Review Schedule</button>
+                        <button class="alert-action-btn secondary">Dismiss</button>
+                    </div>
+                </div>
+
+                <div class="alert-card info mb-3">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">Humidity Management</div>
+                        <span class="status-badge info">Medium Priority</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Observation:</strong> Humidity levels drop below 40% in winter months,
+                            particularly in heated areas, causing static and discomfort.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Install humidifiers in main workspace areas and maintain target humidity of 45-50%.
+                            Monitor levels during heating season.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Improve comfort scores, reduce static electricity issues,
+                            support better respiratory health during dry months.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Plan Installation</button>
+                        <button class="alert-action-btn secondary">Dismiss</button>
+                    </div>
+                </div>
+
+                <div class="alert-card info mb-3">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">Noise Reduction Strategy</div>
+                        <span class="status-badge info">Medium Priority</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Observation:</strong> Noise levels in open workspace reach 68 dB during peak hours,
+                            exceeding comfortable working threshold of 60 dB.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Install acoustic panels in high-traffic zones,
+                            designate quiet work areas, and implement quiet hours policy from 9-11 AM.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Reduce average noise by 8 dB, improve concentration,
+                            decrease noise-related stress by 30%.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Plan Changes</button>
+                        <button class="alert-action-btn secondary">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Energy Efficiency -->
+            <div class="mb-4 fade-in-delay-3">
+                <h4 class="mb-3">Energy Efficiency Opportunities</h4>
+
+                <div class="alert-card info mb-3">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">After-Hours Energy Optimization</div>
+                        <span class="status-badge info">Cost Savings</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Opportunity:</strong> Occupancy drops below 10% after 6:00 PM on weekdays
+                            and remains minimal on weekends, but HVAC continues at normal capacity.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Implement automated setback mode reducing HVAC to 30% capacity
+                            when occupancy falls below 15%. Use occupancy sensors to trigger standard operation.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Save 35% on evening energy costs (~$850/month),
+                            reduce carbon footprint by 2.5 tons CO₂/month, maintain comfort during occupied hours.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Configure Automation</button>
+                        <button class="alert-action-btn secondary">Calculate Savings</button>
+                    </div>
+                </div>
+
+                <div class="alert-card info">
+                    <div class="alert-card-header">
+                        <div class="alert-card-title">Smart Lighting Integration</div>
+                        <span class="status-badge info">Cost Savings</span>
+                    </div>
+                    <div class="alert-card-body">
+                        <p class="mb-2">
+                            <strong>Opportunity:</strong> Correlate lighting with occupancy patterns for optimal energy usage.
+                        </p>
+                        <p class="mb-2">
+                            <strong>Recommendation:</strong> Integrate occupancy data with lighting controls.
+                            Implement automated dimming in low-occupancy zones and motion-based activation.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Expected Impact:</strong> Reduce lighting energy by 25% (~$320/month),
+                            extend bulb lifespan by 40%, improve sustainability metrics.
+                        </p>
+                    </div>
+                    <div class="alert-card-footer">
+                        <button class="alert-action-btn primary">Explore Integration</button>
+                        <button class="alert-action-btn secondary">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <h5 class="mb-4 text-center">Projected Impact Summary</h5>
+                        <div class="row g-4">
+                            <div class="col-md-3 text-center">
+                                <div class="metric-card-value" style="color: var(--status-green);">$1,170</div>
+                                <p class="text-secondary mb-0">Monthly Savings</p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="metric-card-value" style="color: var(--dark-blue);">35%</div>
+                                <p class="text-secondary mb-0">Comfort Improvement</p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="metric-card-value" style="color: var(--status-orange);">2.5 tons</div>
+                                <p class="text-secondary mb-0">CO₂ Reduction/Month</p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="metric-card-value" style="color: var(--dark-blue);">40%</div>
+                                <p class="text-secondary mb-0">Complaint Reduction</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

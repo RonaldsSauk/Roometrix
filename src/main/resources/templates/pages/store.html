@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Store - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <div class="mb-5">
+                <h2 class="mb-3">Device Store</h2>
+                <p class="text-secondary">Purchase additional sensors and monitoring devices for your Roometrix system</p>
+            </div>
+
+            <!-- Device Cards -->
+            <div class="row g-4 mb-4">
+
+                <!-- Multi-Sensor Device -->
+                <div class="col-lg-4 fade-in-delay-1">
+                    <div class="device-card">
+                        <div class="device-card-image">
+                            📟
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title">Roometrix Multi-Sensor Pro</div>
+                            <div class="device-card-description">
+                                All-in-one environmental sensor measuring temperature, humidity, CO₂, noise, and air quality.
+                                Perfect for comprehensive room monitoring with wireless connectivity and long battery life.
+                            </div>
+                            <div class="device-card-price">$299.99</div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Occupancy Sensor -->
+                <div class="col-lg-4 fade-in-delay-2">
+                    <div class="device-card">
+                        <div class="device-card-image">
+                            👥
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title">Smart Occupancy Sensor</div>
+                            <div class="device-card-description">
+                                High-precision PIR sensor with AI-powered people counting.
+                                Tracks real-time occupancy levels with 95% accuracy.
+                                Battery-powered with 2-year lifespan.
+                            </div>
+                            <div class="device-card-price">$149.99</div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CO2 Monitor -->
+                <div class="col-lg-4 fade-in-delay-3">
+                    <div class="device-card">
+                        <div class="device-card-image">
+                            🌫️
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title">Professional CO₂ Monitor</div>
+                            <div class="device-card-description">
+                                Industrial-grade CO₂ sensor with NDIR technology.
+                                Measures 0-5000 ppm with ±30 ppm accuracy.
+                                Includes visual alerts and USB-C power.
+                            </div>
+                            <div class="device-card-price">$199.99</div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Additional Devices -->
+            <div class="row g-4 mb-4 fade-in-delay-4">
+
+                <div class="col-lg-4">
+                    <div class="device-card">
+                        <div class="device-card-image">
+                            🌡️
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title">Temperature & Humidity Sensor</div>
+                            <div class="device-card-description">
+                                Compact wireless sensor for accurate temperature and humidity monitoring.
+                                ±0.3°C and ±2% RH accuracy.
+                            </div>
+                            <div class="device-card-price">$79.99</div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="device-card">
+                        <div class="device-card-image">
+                            🔊
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title">Acoustic Noise Monitor</div>
+                            <div class="device-card-description">
+                                Professional-grade sound level meter with A-weighting.
+                                Measures 30-130 dB with real-time frequency analysis.
+                            </div>
+                            <div class="device-card-price">$179.99</div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="device-card">
+                        <div class="device-card-image">
+                            📡
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title">Gateway Hub</div>
+                            <div class="device-card-description">
+                                Central hub for connecting up to 50 sensors.
+                                Supports WiFi, Ethernet, and cellular connectivity with local data storage.
+                            </div>
+                            <div class="device-card-price">$249.99</div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Info Section -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <h5 class="mb-4 text-center">Why Choose Roometrix Devices?</h5>
+                        <div class="row g-4">
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">✓</div>
+                                <h6>Plug & Play</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    Auto-discovery and instant setup. No technical expertise required.
+                                </p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🔋</div>
+                                <h6>Long Battery Life</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    Up to 2 years on a single battery charge with smart power management.
+                                </p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">📶</div>
+                                <h6>Wireless Connectivity</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    WiFi, Bluetooth, and Zigbee support for flexible deployment.
+                                </p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🛡️</div>
+                                <h6>2-Year Warranty</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    Comprehensive warranty with free replacements and 24/7 support.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

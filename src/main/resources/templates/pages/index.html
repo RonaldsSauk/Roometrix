@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roometrix - Environmental Monitoring That Detects the Invisible</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS Files -->
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+
+    <style>
+        /* Landing page specific styles */
+        .landing-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%);
+        }
+
+        .landing-header {
+            padding: 1.5rem 0;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .landing-logo {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--dark-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hero-section {
+            padding: 6rem 0;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 5rem;
+        }
+
+        .features-section {
+            padding: 4rem 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="landing-page">
+
+    <!-- Landing Header -->
+    <header class="landing-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="landing-logo">
+                    <div class="header-logo-icon">R</div>
+                    <span>Roometrix</span>
+                </div>
+                <div>
+                    <a href="/pages/login" class="btn btn-secondary-custom me-2">Login</a>
+                    <a href="/pages/signup" class="btn btn-primary-custom">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="hero-title fade-in">
+                Environmental Monitoring<br>That Detects the Invisible
+            </h1>
+            <p class="hero-subtitle fade-in-delay-1">
+                Real-time sensor data analytics for temperature, humidity, CO₂, noise, and occupancy monitoring.
+            </p>
+            <div class="hero-buttons fade-in-delay-2">
+                <a href="/pages/signup" class="btn btn-primary-custom btn-lg">Get Started</a>
+                <a href="/pages/subscription-plans" class="btn btn-secondary-custom btn-lg">View Plans</a>
+            </div>
+
+            <!-- Feature Stats -->
+            <div class="features-grid fade-in-delay-3">
+                <div class="feature-card hover-rise">
+                    <div class="feature-card-icon">
+                        ✓
+                    </div>
+                    <div class="feature-card-title">99.9% Uptime</div>
+                    <div class="feature-card-description">
+                        Reliable monitoring with enterprise-grade infrastructure
+                    </div>
+                </div>
+
+                <div class="feature-card hover-rise">
+                    <div class="feature-card-icon">
+                        ⚡
+                    </div>
+                    <div class="feature-card-title">&lt; 2 Min Response</div>
+                    <div class="feature-card-description">
+                        Lightning-fast alerts and real-time data updates
+                    </div>
+                </div>
+
+                <div class="feature-card hover-rise">
+                    <div class="feature-card-icon">
+                        📉
+                    </div>
+                    <div class="feature-card-title">85% Incident Reduction</div>
+                    <div class="feature-card-description">
+                        Proactive alerts prevent issues before they escalate
+                    </div>
+                </div>
+
+                <div class="feature-card hover-rise">
+                    <div class="feature-card-icon">
+                        🔄
+                    </div>
+                    <div class="feature-card-title">24/7 Continuous Monitoring</div>
+                    <div class="feature-card-description">
+                        Round-the-clock surveillance of your environment
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

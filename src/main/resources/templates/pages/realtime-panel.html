@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Sensor Panel - Roometrix</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS Files -->
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+</head>
+<body>
+
+<!-- Dashboard Layout -->
+<div class="dashboard-layout">
+
+    <!-- Include Sidebar -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content-wrapper">
+
+        <!-- Include Header -->
+        <div th:replace="fragments/header :: header"></div>
+
+        <!-- Main Content -->
+        <main class="main-content fade-in">
+
+            <h2 class="mb-4">Real-Time Sensor Panel</h2>
+
+            <!-- Metric Cards Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3 fade-in-delay-1">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Temperature</span>
+                            <div class="metric-card-icon blue">🌡️</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${temperature} ?: '22.5'">22.5</div>
+                        <div class="metric-card-label">°C</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-change positive">↑ 0.3°C</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Humidity</span>
+                            <div class="metric-card-icon green">💧</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${humidity} ?: '45'">45</div>
+                        <div class="metric-card-label">%</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-change negative">↓ 2%</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">CO₂ Level</span>
+                            <div class="metric-card-icon orange">🌫️</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${co2} ?: '420'">420</div>
+                        <div class="metric-card-label">ppm</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-change positive">↑ 15 ppm</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-4">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Noise Level</span>
+                            <div class="metric-card-icon red">🔊</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${noise} ?: '55'">55</div>
+                        <div class="metric-card-label">dB</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-change negative">↓ 3 dB</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8 fade-in-delay-2">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Sensor Readings Over Time</h5>
+                                <p class="chart-subtitle">Last 24 hours</p>
+                            </div>
+                            <div class="chart-controls">
+                                <button class="chart-control-btn active">24H</button>
+                                <button class="chart-control-btn">7D</button>
+                                <button class="chart-control-btn">30D</button>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder large">
+                                📈 Line Chart: Real-Time Sensor Data
+                            </div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color blue"></div>
+                                <span>Temperature</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color green"></div>
+                                <span>Humidity</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color orange"></div>
+                                <span>CO₂</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color red"></div>
+                                <span>Noise</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Current Status</h5>
+                                <p class="chart-subtitle">All metrics normal</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="gauge-chart-placeholder">
+                                <div class="gauge-background">
+                                    <div class="gauge-inner">
+                                        <div class="gauge-value">98</div>
+                                        <div class="gauge-label">Health Score</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Alerts -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Active Alerts</h5>
+                            <span class="status-badge success">All Clear</span>
+                        </div>
+                        <div class="card-body-custom">
+                            <p class="text-secondary">No active alerts at the moment. All sensors are operating within normal parameters.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combined Metrics Overview - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Combined Metrics Overview</h2>
+
+            <!-- All Metrics Combined Chart -->
+            <div class="row g-4 mb-4 fade-in-delay-1">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">All Sensor Metrics</h5>
+                                <p class="chart-subtitle">Normalized view - Last 24 hours</p>
+                            </div>
+                            <div class="chart-controls">
+                                <button class="chart-control-btn active">24H</button>
+                                <button class="chart-control-btn">7D</button>
+                                <button class="chart-control-btn">30D</button>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-placeholder large">
+                                📈 Multi-Line Chart: All Metrics Combined
+                            </div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color blue"></div>
+                                <span>Temperature</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color green"></div>
+                                <span>Humidity</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color orange"></div>
+                                <span>CO₂</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color red"></div>
+                                <span>Noise</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color purple"></div>
+                                <span>Occupancy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric Comparison Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                    <div class="summary-card">
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Temperature Range</span>
+                            <span class="summary-card-value">18°C - 24°C</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Avg Temperature</span>
+                            <span class="summary-card-value">21.5°C</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Deviation</span>
+                            <span class="summary-card-value">±1.2°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                    <div class="summary-card">
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Humidity Range</span>
+                            <span class="summary-card-value">35% - 55%</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Avg Humidity</span>
+                            <span class="summary-card-value">45%</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Deviation</span>
+                            <span class="summary-card-value">±5%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                    <div class="summary-card">
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">CO₂ Range</span>
+                            <span class="summary-card-value">380 - 520 ppm</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Avg CO₂</span>
+                            <span class="summary-card-value">425 ppm</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Deviation</span>
+                            <span class="summary-card-value">±35 ppm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                    <div class="summary-card">
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Noise Range</span>
+                            <span class="summary-card-value">45 - 65 dB</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Avg Noise</span>
+                            <span class="summary-card-value">54 dB</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Deviation</span>
+                            <span class="summary-card-value">±4 dB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Threshold Exceedance Events -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Threshold Exceedance Events</h5>
+                                <p class="chart-subtitle">Number of times thresholds were exceeded</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="bar-chart-placeholder">
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                                <div class="bar-item"></div>
+                            </div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span style="font-size: 0.875rem;">Temperature | Humidity | CO₂ | Noise | Occupancy | Combined</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

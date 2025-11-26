@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Fragment definition for sidebar navigation -->
+</head>
+<body>
+
+<!-- Sidebar Fragment: Left navigation menu with all dashboard links and sections -->
+<aside th:fragment="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="header-logo-icon">R</div>
+            <span>Roometrix</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <!-- DASHBOARDS Section -->
+        <div class="nav-section">
+            <div class="nav-section-title">Dashboards</div>
+
+            <a href="/pages/realtime-panel" class="nav-item">
+                <div class="nav-item-icon">📊</div>
+                <div class="nav-item-text">Real-Time Panel</div>
+            </a>
+
+            <a href="/pages/occupancy-heatmap" class="nav-item">
+                <div class="nav-item-icon">🗺️</div>
+                <div class="nav-item-text">Occupancy Heatmap</div>
+            </a>
+
+            <a href="/pages/time-trends" class="nav-item">
+                <div class="nav-item-icon">📈</div>
+                <div class="nav-item-text">Time-Series Trends</div>
+            </a>
+
+            <a href="/pages/combined-metrics" class="nav-item">
+                <div class="nav-item-icon">📉</div>
+                <div class="nav-item-text">Combined Metrics</div>
+            </a>
+
+            <a href="/pages/distribution" class="nav-item">
+                <div class="nav-item-icon">📊</div>
+                <div class="nav-item-text">Distribution Analysis</div>
+            </a>
+
+            <a href="/pages/correlation" class="nav-item">
+                <div class="nav-item-icon">🔗</div>
+                <div class="nav-item-text">Correlation Analysis</div>
+            </a>
+
+            <a href="/pages/predictive-analytics" class="nav-item">
+                <div class="nav-item-icon">🔮</div>
+                <div class="nav-item-text">Predictive Analytics</div>
+            </a>
+
+            <a href="/pages/forecast" class="nav-item">
+                <div class="nav-item-icon">⏰</div>
+                <div class="nav-item-text">24-Hour Forecast</div>
+            </a>
+        </div>
+
+        <!-- STORE Section -->
+        <div class="nav-section">
+            <div class="nav-section-title">Store</div>
+
+            <a href="/pages/store" class="nav-item">
+                <div class="nav-item-icon">🛒</div>
+                <div class="nav-item-text">Device Store</div>
+            </a>
+
+            <a href="/pages/subscription-plans" class="nav-item">
+                <div class="nav-item-icon">💎</div>
+                <div class="nav-item-text">Subscription Plans</div>
+            </a>
+        </div>
+    </nav>
+</aside>
+
+</body>
+</html>
+

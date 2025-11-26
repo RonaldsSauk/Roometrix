@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Analytics - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Predictive Analytics</h2>
+
+            <!-- Comfort Index & Safety Index -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-1">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Comfort Index Prediction</h5>
+                                <p class="chart-subtitle">Next 12 hours forecast</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="gauge-chart-placeholder mb-4">
+                                <div class="gauge-background">
+                                    <div class="gauge-inner">
+                                        <div class="gauge-value">78</div>
+                                        <div class="gauge-label">Current Score</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-placeholder">
+                                📈 Line Chart: Comfort Index Forecast
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-delay-2">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Safety Index Prediction</h5>
+                                <p class="chart-subtitle">Next 12 hours forecast</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="gauge-chart-placeholder mb-4">
+                                <div class="gauge-background">
+                                    <div class="gauge-inner">
+                                        <div class="gauge-value">92</div>
+                                        <div class="gauge-label">Current Score</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-placeholder">
+                                📈 Line Chart: Safety Index Forecast
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predictive Insights Cards -->
+            <div class="row g-4 mb-4 fade-in-delay-3">
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Peak Load Time</span>
+                            <div class="metric-card-icon orange">⏰</div>
+                        </div>
+                        <div class="metric-card-value">2:00 PM</div>
+                        <div class="metric-card-label">Expected today</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Alert Risk</span>
+                            <div class="metric-card-icon green">⚠️</div>
+                        </div>
+                        <div class="metric-card-value">Low</div>
+                        <div class="metric-card-label">Next 24 hours</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Maintenance Due</span>
+                            <div class="metric-card-icon blue">🔧</div>
+                        </div>
+                        <div class="metric-card-value">12</div>
+                        <div class="metric-card-label">days remaining</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Energy Efficiency</span>
+                            <div class="metric-card-icon green">⚡</div>
+                        </div>
+                        <div class="metric-card-value">85%</div>
+                        <div class="metric-card-label">Optimal range</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Data-Driven Recommendations</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="alert-card info">
+                                        <div class="alert-card-header">
+                                            <div class="alert-card-title">Optimize Ventilation</div>
+                                            <span class="status-badge info">Medium Priority</span>
+                                        </div>
+                                        <div class="alert-card-body">
+                                            CO₂ levels are predicted to rise during peak hours (1-3 PM). Consider increasing ventilation during this period.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="alert-card warning">
+                                        <div class="alert-card-header">
+                                            <div class="alert-card-title">Temperature Control</div>
+                                            <span class="status-badge warning">High Priority</span>
+                                        </div>
+                                        <div class="alert-card-body">
+                                            Temperature is expected to exceed comfort zone by 2°C around 3 PM. Pre-cool the space starting at 1 PM.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="alert-card info">
+                                        <div class="alert-card-header">
+                                            <div class="alert-card-title">Occupancy Management</div>
+                                            <span class="status-badge info">Low Priority</span>
+                                        </div>
+                                        <div class="alert-card-body">
+                                            Predicted occupancy suggests redistributing meeting rooms during lunch hours for better space utilization.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="alert-card info">
+                                        <div class="alert-card-header">
+                                            <div class="alert-card-title">Energy Savings</div>
+                                            <span class="status-badge info">Medium Priority</span>
+                                        </div>
+                                        <div class="alert-card-body">
+                                            Low occupancy expected after 6 PM. Reduce HVAC settings by 20% to save energy without compromising comfort.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

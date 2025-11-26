@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Email Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .success {
+            color: green;
+            padding: 20px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .error {
+            color: red;
+            padding: 20px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Email Verification</h1>
+
+<div th:if="${success}" class="success">
+    <h2>✓ Email Verified Successfully!</h2>
+    <p th:text="${success}"></p>
+    <p>You can now log in to your account.</p>
+    <a href="/login" class="button">Go to Login</a>
+</div>
+
+<div th:if="${error}" class="error">
+    <h2>✗ Verification Failed</h2>
+    <p th:text="${error}"></p>
+    <p>The verification link may be invalid or expired.</p>
+    <a href="/login" class="button">Back to Login</a>
+</div>
+
+</body>
+</html>
+
