@@ -12,12 +12,58 @@
     display: flex;
     flex-direction: column;
     margin-left: 260px;
+    transition: margin-left 0.3s ease;
 }
 
 .main-content {
     flex: 1;
     padding: var(--spacing-xl);
     margin-top: 70px;
+}
+
+/* Mobile Menu Toggle Button */
+.mobile-menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--dark-blue);
+    cursor: pointer;
+    padding: 0.5rem;
+    margin-right: 1rem;
+}
+
+/* Sidebar Overlay for Mobile */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+}
+
+/* Responsive Behavior */
+@media (max-width: 992px) {
+    .main-content-wrapper {
+        margin-left: 0;
+    }
+
+    .mobile-menu-toggle {
+        display: block;
+    }
+
+    .sidebar-overlay {
+        display: block;
+    }
 }
 
 /* Header Styling */
@@ -128,7 +174,8 @@
     border-right: 2px solid var(--primary-blue-dark);
     box-shadow: var(--shadow-md);
     overflow-y: auto;
-    z-index: 1001;
+    z-index: 2000;
+    transition: transform 0.3s ease;
 }
 
 .sidebar-header {
@@ -212,23 +259,59 @@
     font-size: 0.95rem;
 }
 
+/* Mobile Sidebar Close Button */
+.sidebar-close {
+    display: none;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--dark-blue);
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
 /* Responsive Adjustments */
 @media (max-width: 992px) {
     .sidebar {
         transform: translateX(-100%);
-        transition: transform var(--transition-normal);
     }
 
-    .sidebar.show {
+    .sidebar.active {
         transform: translateX(0);
     }
 
-    .main-content-wrapper {
-        margin-left: 0;
+    .sidebar-close {
+        display: flex;
     }
 
     .header {
         left: 0;
+    }
+
+    .header-logo {
+        cursor: pointer;
+    }
+}
+
+/* Small Screen Adjustments */
+@media (max-width: 768px) {
+    .header {
+        padding: 0 var(--spacing-md);
+    }
+
+    .header-timestamp {
+        display: none;
+    }
+
+    .main-content {
+        padding: var(--spacing-md);
     }
 }
 
@@ -249,4 +332,3 @@
 .sidebar::-webkit-scrollbar-thumb:hover {
     background: var(--accent-blue);
 }
-

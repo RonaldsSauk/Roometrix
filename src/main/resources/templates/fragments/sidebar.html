@@ -5,8 +5,14 @@
 </head>
 <body>
 
+<!-- Sidebar Overlay for mobile (click to close) -->
+<div th:fragment="sidebarOverlay" class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <!-- Sidebar Fragment: Left navigation menu with all dashboard links and sections -->
-<aside th:fragment="sidebar" class="sidebar">
+<aside th:fragment="sidebar" class="sidebar" id="sidebar">
+    <!-- Close Button (Mobile Only) -->
+    <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+
     <div class="sidebar-header">
         <div class="sidebar-logo">
             <div class="header-logo-icon">R</div>
@@ -69,13 +75,143 @@
                 <div class="nav-item-text">Device Store</div>
             </a>
 
+            <a href="/pages/cart" class="nav-item">
+                <div class="nav-item-icon">🛒</div>
+                <div class="nav-item-text">Shopping Cart</div>
+            </a>
+
             <a href="/pages/subscription-plans" class="nav-item">
                 <div class="nav-item-icon">💎</div>
                 <div class="nav-item-text">Subscription Plans</div>
             </a>
         </div>
+
+        <!-- ACCOUNT Section -->
+        <div class="nav-section">
+            <div class="nav-section-title">Account</div>
+
+            <a href="/pages/subscription-management" class="nav-item">
+                <div class="nav-item-icon">⚙️</div>
+                <div class="nav-item-text">Manage Subscription</div>
+            </a>
+
+            <a href="/pages/user-settings" class="nav-item">
+                <div class="nav-item-icon">👤</div>
+                <div class="nav-item-text">User Settings</div>
+            </a>
+        </div>
+
+        <!-- SUPPORT Section -->
+        <div class="nav-section">
+            <div class="nav-section-title">Support</div>
+
+            <a href="/pages/dashboard-support" class="nav-item">
+                <div class="nav-item-icon">💬</div>
+                <div class="nav-item-text">Contact Support</div>
+            </a>
+
+            <a href="/faq" class="nav-item" target="_blank">
+                <div class="nav-item-icon">❓</div>
+                <div class="nav-item-text">FAQ</div>
+            </a>
+
+            <a href="/pages/feedback" class="nav-item">
+                <div class="nav-item-icon">⭐</div>
+                <div class="nav-item-text">Give Feedback</div>
+            </a>
+        </div>
+
+        <!-- ADMIN Section (show only for admin users) -->
+        <div class="nav-section" th:if="${user != null and user.role == 'ADMIN'}">
+            <div class="nav-section-title">Admin</div>
+
+            <a href="/pages/admin-security" class="nav-item">
+                <div class="nav-item-icon">🔒</div>
+                <div class="nav-item-text">Security Settings</div>
+            </a>
+
+            <a href="/pages/admin-products" class="nav-item">
+                <div class="nav-item-icon">📦</div>
+                <div class="nav-item-text">Product Catalog</div>
+            </a>
+
+            <a href="/pages/admin-analytics" class="nav-item">
+                <div class="nav-item-icon">📊</div>
+                <div class="nav-item-text">Plan Analytics</div>
+            </a>
+
+            <a href="/pages/admin-promotions" class="nav-item">
+                <div class="nav-item-icon">🎁</div>
+                <div class="nav-item-text">Promotions</div>
+            </a>
+
+            <a href="/pages/admin-notifications" class="nav-item">
+                <div class="nav-item-icon">📢</div>
+                <div class="nav-item-text">Send Notifications</div>
+            </a>
+        </div>
     </nav>
 </aside>
+
+<script>
+// Mobile Menu Toggle Script
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const sidebarClose = document.getElementById('sidebarClose');
+    const mobileMenuTrigger = document.getElementById('mobileMenuTrigger');
+
+    // Open sidebar when clicking Roometrix logo on mobile
+    if (mobileMenuTrigger) {
+        mobileMenuTrigger.addEventListener('click', function() {
+            if (window.innerWidth <= 992) {
+                sidebar.classList.add('active');
+                sidebarOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        });
+    }
+
+    // Close sidebar when clicking close button
+    if (sidebarClose) {
+        sidebarClose.addEventListener('click', function() {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+
+    // Close sidebar when clicking overlay
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+
+    // Close sidebar when clicking a navigation link (mobile)
+    const navItems = sidebar.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+        item.addEventListener('click', function() {
+            if (window.innerWidth <= 992) {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992) {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+});
+</script>
 
 </body>
 </html>

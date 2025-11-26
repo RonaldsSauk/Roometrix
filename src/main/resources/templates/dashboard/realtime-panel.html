@@ -20,6 +20,9 @@
 <!-- Dashboard Layout -->
 <div class="dashboard-layout">
 
+    <!-- Sidebar Overlay for Mobile -->
+    <div th:replace="fragments/sidebar :: sidebarOverlay"></div>
+
     <!-- Include Sidebar -->
     <div th:replace="fragments/sidebar :: sidebar"></div>
 

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warranty Policy - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="legal-section">
+    <div class="container">
+
+        <div class="text-center mb-5 fade-in">
+            <h1 class="page-title">Warranty Policy</h1>
+            <p class="text-secondary">Last updated: November 26, 2025</p>
+        </div>
+
+        <div class="legal-content fade-in-delay-1">
+
+            <h2>1. Limited Hardware Warranty</h2>
+            <p>
+                Roometrix provides a limited warranty for all hardware products (sensors, gateways, and accessories) purchased directly from us or through authorized resellers.
+            </p>
+
+            <h2>2. Warranty Coverage</h2>
+
+            <h3>2.1 Standard Warranty Period</h3>
+            <ul>
+                <li><strong>Sensors:</strong> 2 years from date of purchase</li>
+                <li><strong>Gateways and Hubs:</strong> 2 years from date of purchase</li>
+                <li><strong>Accessories:</strong> 1 year from date of purchase</li>
+            </ul>
+
+            <h3>2.2 What Is Covered</h3>
+            <p>This warranty covers defects in materials and workmanship under normal use, including:</p>
+            <ul>
+                <li>Manufacturing defects</li>
+                <li>Hardware failures not caused by user damage</li>
+                <li>Defective components or parts</li>
+                <li>Firmware issues that prevent proper operation</li>
+            </ul>
+
+            <h3>2.3 What Is Not Covered</h3>
+            <p>This warranty does NOT cover:</p>
+            <ul>
+                <li>Damage caused by accident, abuse, misuse, or neglect</li>
+                <li>Damage from unauthorized modifications or repairs</li>
+                <li>Normal wear and tear</li>
+                <li>Damage from liquid, fire, earthquake, or other external causes</li>
+                <li>Products with removed or altered serial numbers</li>
+                <li>Cosmetic damage that does not affect functionality</li>
+                <li>Batteries (covered separately - see section 3)</li>
+                <li>Software or data loss</li>
+            </ul>
+
+            <h2>3. Battery Warranty</h2>
+
+            <h3>3.1 Coverage</h3>
+            <p>
+                Batteries in Roometrix devices are covered for 1 year from the date of purchase or until the battery reaches 80% of its original capacity, whichever comes first.
+            </p>
+
+            <h3>3.2 Exclusions</h3>
+            <p>Battery warranty does not cover:</p>
+            <ul>
+                <li>Normal capacity degradation over time</li>
+                <li>Damage from overcharging or improper charging</li>
+                <li>Exposure to extreme temperatures</li>
+            </ul>
+
+            <h2>4. How to Make a Warranty Claim</h2>
+
+            <h3>4.1 Required Information</h3>
+            <p>To make a warranty claim, you will need:</p>
+            <ul>
+                <li>Proof of purchase (receipt or order confirmation)</li>
+                <li>Product serial number</li>
+                <li>Description of the defect or problem</li>
+                <li>Photos or videos of the issue (if applicable)</li>
+            </ul>
+
+            <h3>4.2 Claim Process</h3>
+            <ol>
+                <li>Contact our support team at warranty@roometrix.com</li>
+                <li>Provide required information and documentation</li>
+                <li>Our team will assess the claim within 2-3 business days</li>
+                <li>If approved, you will receive instructions for return or replacement</li>
+            </ol>
+
+            <h3>4.3 Return Shipping</h3>
+            <p>
+                For approved warranty claims, Roometrix will provide a prepaid shipping label for returns within the warranty period.
+            </p>
+
+            <h2>5. Warranty Service Options</h2>
+
+            <h3>5.1 Replacement</h3>
+            <p>
+                We will replace defective products with new or refurbished units of equal or better specifications. Replacement products come with the remainder of the original warranty or 90 days, whichever is longer.
+            </p>
+
+            <h3>5.2 Repair</h3>
+            <p>
+                If a replacement is not available, we will repair the defective product at no charge.
+            </p>
+
+            <h3>5.3 Refund</h3>
+            <p>
+                If neither replacement nor repair is possible, we will issue a refund equal to the original purchase price.
+            </p>
+
+            <h2>6. Processing Time</h2>
+            <ul>
+                <li><strong>Claim Assessment:</strong> 2-3 business days</li>
+                <li><strong>Replacement Shipping:</strong> 3-5 business days (standard)</li>
+                <li><strong>Repair Turnaround:</strong> 10-14 business days</li>
+            </ul>
+
+            <h2>7. Extended Warranty</h2>
+
+            <h3>7.1 Availability</h3>
+            <p>
+                Extended warranty coverage is available for purchase at the time of product purchase or within 30 days of purchase.
+            </p>
+
+            <h3>7.2 Extended Warranty Options</h3>
+            <ul>
+                <li><strong>1-Year Extension:</strong> Extends warranty to 3 years total</li>
+                <li><strong>2-Year Extension:</strong> Extends warranty to 4 years total</li>
+                <li><strong>Lifetime Warranty:</strong> Coverage for the product's expected lifetime (up to 10 years)</li>
+            </ul>
+
+            <h3>7.3 Extended Warranty Benefits</h3>
+            <ul>
+                <li>Priority support</li>
+                <li>Expedited replacement (24-48 hours)</li>
+                <li>No-questions-asked replacements (one per year)</li>
+                <li>Accidental damage protection</li>
+            </ul>
+
+            <h2>8. International Warranty</h2>
+            <p>
+                This warranty is valid worldwide. However, service options may vary by region. International customers may be required to pay customs duties or import taxes for replacement products.
+            </p>
+
+            <h2>9. Transferability</h2>
+            <p>
+                This warranty is transferable to subsequent owners if the product is sold or gifted, provided proof of original purchase is transferred.
+            </p>
+
+            <h2>10. Software Updates</h2>
+            <p>
+                Roometrix provides free firmware and software updates for all products during the warranty period. Failure to install recommended updates may void the warranty.
+            </p>
+
+            <h2>11. Limitation of Liability</h2>
+            <p>
+                This warranty is your exclusive remedy. Roometrix shall not be liable for:
+            </p>
+            <ul>
+                <li>Incidental or consequential damages</li>
+                <li>Loss of profits or data</li>
+                <li>Damage to other property</li>
+                <li>Service interruptions</li>
+            </ul>
+            <p>
+                In no event shall Roometrix's total liability exceed the purchase price of the product.
+            </p>
+
+            <h2>12. Legal Rights</h2>
+            <p>
+                This warranty gives you specific legal rights. You may also have other rights that vary by country or region. This warranty does not affect any statutory rights that cannot be waived or limited by contract.
+            </p>
+
+            <h2>13. Contact Information</h2>
+            <p>
+                For warranty claims or questions:
+            </p>
+            <ul>
+                <li>Email: warranty@roometrix.com</li>
+                <li>Phone: +32 3 456 78 90</li>
+                <li>Address: Warranty Department, Groenenborgerlaan 171, 2020 Antwerp, Belgium</li>
+                <li>Hours: Monday - Friday, 9:00 AM - 6:00 PM CET</li>
+            </ul>
+
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+    .legal-section {
+        padding: 4rem 0;
+        min-height: 60vh;
+    }
+
+    .legal-content {
+        max-width: 900px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 3rem;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .legal-content h2 {
+        color: var(--dark-blue);
+        font-weight: 700;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .legal-content h2:first-child {
+        margin-top: 0;
+    }
+
+    .legal-content h3 {
+        color: var(--dark-blue);
+        font-weight: 600;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 1.25rem;
+    }
+
+    .legal-content p, .legal-content li {
+        color: var(--text-secondary);
+        line-height: 1.7;
+        margin-bottom: 1rem;
+    }
+
+    .legal-content ul, .legal-content ol {
+        padding-left: 2rem;
+    }
+</style>
+
+</body>
+</html>
+

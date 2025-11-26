@@ -21,7 +21,7 @@ public class PageController {
     @GetMapping("/index")
     public String showLandingPage() {
         log.info("Showing landing page");
-        return "pages/index";
+        return "public/index";
     }
 
     /**
@@ -31,7 +31,7 @@ public class PageController {
     @GetMapping("/login")
     public String showLoginPage() {
         log.info("Showing login page");
-        return "pages/login";
+        return "auth/login-dashboard";
     }
 
     /**
@@ -41,7 +41,7 @@ public class PageController {
     @GetMapping("/signup")
     public String showSignupPage() {
         log.info("Showing signup page");
-        return "pages/signup";
+        return "auth/signup";
     }
 }
 

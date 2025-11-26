@@ -44,7 +44,7 @@ public class DashboardController {
         model.addAttribute("noise", 55);
 
         log.info("Showing real-time panel dashboard");
-        return "pages/realtime-panel";
+        return "dashboard/realtime-panel";
     }
 
     /**
@@ -60,7 +60,7 @@ public class DashboardController {
         }
 
         log.info("Showing threshold events page");
-        return "pages/threshold-events";
+        return "dashboard/threshold-events";
     }
 
     /**
@@ -76,7 +76,7 @@ public class DashboardController {
         }
 
         log.info("Showing active alerts page");
-        return "pages/active-alerts";
+        return "dashboard/active-alerts";
     }
 
     /**
@@ -92,7 +92,7 @@ public class DashboardController {
         }
 
         log.info("Showing occupancy heatmap page");
-        return "pages/occupancy-heatmap";
+        return "dashboard/occupancy-heatmap";
     }
 
     /**
@@ -108,7 +108,7 @@ public class DashboardController {
         }
 
         log.info("Showing occupancy summary page");
-        return "pages/occupancy-summary";
+        return "dashboard/occupancy-summary";
     }
 
     /**
@@ -124,7 +124,7 @@ public class DashboardController {
         }
 
         log.info("Showing time-series trends page");
-        return "pages/time-trends";
+        return "dashboard/time-trends";
     }
 
     /**
@@ -140,7 +140,7 @@ public class DashboardController {
         }
 
         log.info("Showing combined metrics page");
-        return "pages/combined-metrics";
+        return "dashboard/combined-metrics";
     }
 
     /**
@@ -156,7 +156,7 @@ public class DashboardController {
         }
 
         log.info("Showing distribution analysis page");
-        return "pages/distribution";
+        return "dashboard/distribution";
     }
 
     /**
@@ -172,7 +172,7 @@ public class DashboardController {
         }
 
         log.info("Showing correlation analysis page");
-        return "pages/correlation";
+        return "dashboard/correlation";
     }
 
     /**
@@ -188,7 +188,7 @@ public class DashboardController {
         }
 
         log.info("Showing predictive analytics page");
-        return "pages/predictive-analytics";
+        return "dashboard/predictive-analytics";
     }
 
     /**
@@ -204,7 +204,7 @@ public class DashboardController {
         }
 
         log.info("Showing 24-hour forecast page");
-        return "pages/forecast";
+        return "dashboard/forecast";
     }
 
     /**
@@ -220,7 +220,7 @@ public class DashboardController {
         }
 
         log.info("Showing recommendations page");
-        return "pages/recommendations";
+        return "dashboard/recommendations";
     }
 
     /**
@@ -234,8 +234,8 @@ public class DashboardController {
             model.addAttribute("user", user);
         }
 
-        log.info("Showing test page");
-        return "pages/test";
+        log.info("Showing test page - redirecting to realtime panel");
+        return "redirect:/pages/realtime-panel";
     }
 }
 

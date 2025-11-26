@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Global navigation header fragment -->
+</head>
+<body>
+
+<!-- Global Navigation: Top navigation bar for public pages -->
+<!-- IMPORTANT: Include /css/navbar.css in your page <head> for styles -->
+<nav th:fragment="navbar" class="roometrix-global-navbar">
+    <div class="roometrix-navbar-container">
+        <div class="roometrix-navbar-content">
+
+            <!-- Logo -->
+            <a href="/" class="roometrix-navbar-logo">
+                <div class="roometrix-navbar-logo-icon">R</div>
+                <span class="roometrix-navbar-logo-text">Roometrix</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="roometrix-navbar-links">
+                <a href="/" class="roometrix-navbar-link">Home</a>
+                <a href="/about" class="roometrix-navbar-link">About</a>
+                <a href="/store" class="roometrix-navbar-link">Store</a>
+                <a href="/pricing" class="roometrix-navbar-link">Pricing</a>
+                <a href="/demo" class="roometrix-navbar-link">Demo</a>
+                <a href="/contact" class="roometrix-navbar-link">Contact</a>
+                <a href="/faq" class="roometrix-navbar-link">FAQ</a>
+            </div>
+
+            <!-- Auth Buttons -->
+            <div class="roometrix-navbar-actions">
+                <a href="/pages/login" class="roometrix-btn-secondary">Login</a>
+                <a href="/pages/signup" class="roometrix-btn-primary">Sign Up</a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="roometrix-mobile-toggle" id="roometrixMobileToggle" type="button">
+                ☰
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Mobile Menu (hidden by default) -->
+    <div class="roometrix-mobile-menu" id="roometrixMobileMenu" style="display: none;">
+        <a href="/" class="roometrix-mobile-link">Home</a>
+        <a href="/about" class="roometrix-mobile-link">About</a>
+        <a href="/store" class="roometrix-mobile-link">Store</a>
+        <a href="/pricing" class="roometrix-mobile-link">Pricing</a>
+        <a href="/demo" class="roometrix-mobile-link">Demo</a>
+        <a href="/contact" class="roometrix-mobile-link">Contact</a>
+        <a href="/faq" class="roometrix-mobile-link">FAQ</a>
+        <hr style="border-color: #E0E0E0; margin: 1rem 0; border-width: 1px;">
+        <a href="/pages/login" class="roometrix-mobile-link">Login</a>
+        <a href="/pages/signup" class="roometrix-mobile-link">Sign Up</a>
+    </div>
+</nav>
+
+<script>
+// Roometrix Mobile Menu Toggle
+(function() {
+    document.addEventListener('DOMContentLoaded', function() {
+        var toggleBtn = document.getElementById('roometrixMobileToggle');
+        var mobileMenu = document.getElementById('roometrixMobileMenu');
+
+        if (toggleBtn && mobileMenu) {
+            toggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (mobileMenu.style.display === 'none' || mobileMenu.style.display === '') {
+                    mobileMenu.style.display = 'flex';
+                } else {
+                    mobileMenu.style.display = 'none';
+                }
+            });
+
+            // Close menu when clicking a link
+            var mobileLinks = mobileMenu.querySelectorAll('.roometrix-mobile-link');
+            mobileLinks.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    mobileMenu.style.display = 'none';
+                });
+            });
+
+            // Close menu when resizing to desktop
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 992) {
+                    mobileMenu.style.display = 'none';
+                }
+            });
+        }
+    });
+})();
+</script>
+
+</body>
+</html>

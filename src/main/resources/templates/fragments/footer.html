@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Footer fragment for global pages -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+
+<!-- Footer Fragment: Global footer with company info, links, and social media -->
+<footer th:fragment="footer" class="global-footer">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Company Info -->
+            <div class="col-lg-3 col-md-6">
+                <h5 class="footer-title">Roometrix</h5>
+                <p class="footer-text">
+                    Environmental monitoring that detects the invisible. Making spaces smarter, healthier, and more efficient.
+                </p>
+                <div class="social-links">
+                    <a href="https://facebook.com/roometrix" class="social-link" target="_blank" title="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="https://twitter.com/roometrix" class="social-link" target="_blank" title="Twitter">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                    <a href="https://linkedin.com/company/roometrix" class="social-link" target="_blank" title="LinkedIn">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                    <a href="https://instagram.com/roometrix" class="social-link" target="_blank" title="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-3 col-md-6">
+                <h5 class="footer-title">Quick Links</h5>
+                <ul class="footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/about">About Us</a></li>
+                    <li><a href="/store">Store</a></li>
+                    <li><a href="/pricing">Pricing</a></li>
+                    <li><a href="/demo">Product Demo</a></li>
+                    <li><a href="/testimonials">Testimonials</a></li>
+                </ul>
+            </div>
+
+            <!-- Support & Legal -->
+            <div class="col-lg-3 col-md-6">
+                <h5 class="footer-title">Support & Legal</h5>
+                <ul class="footer-links">
+                    <li><a href="/contact">Contact Us</a></li>
+                    <li><a href="/faq">FAQ</a></li>
+                    <li><a href="/pages/login">Login</a></li>
+                    <li><a href="/pages/signup">Sign Up</a></li>
+                    <li><a href="/privacy">Privacy Policy</a></li>
+                    <li><a href="/terms">Terms of Service</a></li>
+                    <li><a href="/cookies">Cookie Policy</a></li>
+                    <li><a href="/refund">Refund & Cancellation</a></li>
+                    <li><a href="/warranty">Warranty Policy</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="col-lg-3 col-md-6">
+                <h5 class="footer-title">Contact</h5>
+                <div class="footer-contact">
+                    <p class="footer-text">
+                        <strong>Address:</strong><br>
+                        Groenenborgerlaan 171<br>
+                        2020 Antwerp, Belgium
+                    </p>
+                    <p class="footer-text">
+                        <strong>Email:</strong><br>
+                        <a href="mailto:info@roometrix.com">info@roometrix.com</a>
+                    </p>
+                    <p class="footer-text">
+                        <strong>Phone:</strong><br>
+                        <a href="tel:+3234567890">+32 3 456 78 90</a>
+                    </p>
+                    <p class="footer-text">
+                        <strong>Working Hours:</strong><br>
+                        Monday - Friday: 9:00 AM - 6:00 PM<br>
+                        Saturday - Sunday: Closed
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="footer-divider">
+
+        <div class="footer-bottom">
+            <p class="footer-copyright">
+                &copy; 2025 Roometrix. All rights reserved.
+            </p>
+        </div>
+
+    </div>
+</footer>
+
+<style>
+    .global-footer {
+        background-color: #1a1a1a;
+        color: #ffffff;
+        padding: 4rem 0 2rem;
+        margin-top: 4rem;
+    }
+
+    .footer-title {
+        color: #ffffff;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        font-size: 1.25rem;
+    }
+
+    .footer-text {
+        color: #b0b0b0;
+        line-height: 1.6;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+    }
+
+    .footer-text a {
+        color: #64B5F6;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .footer-text a:hover {
+        color: #90CAF9;
+    }
+
+    .social-links {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .social-link {
+        color: #b0b0b0;
+        font-size: 1.75rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 45px;
+        height: 45px;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .social-link:hover {
+        transform: translateY(-3px);
+        color: #2196F3;
+        background-color: rgba(33, 150, 243, 0.1);
+    }
+
+    .social-link i {
+        font-size: 1.75rem;
+    }
+
+    .footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .footer-links li {
+        margin-bottom: 0.75rem;
+    }
+
+    .footer-links a {
+        color: #b0b0b0;
+        text-decoration: none;
+        transition: color 0.3s;
+        font-size: 0.95rem;
+    }
+
+    .footer-links a:hover {
+        color: #64B5F6;
+    }
+
+    .footer-contact p {
+        margin-bottom: 1.25rem;
+    }
+
+    .footer-divider {
+        border-color: #333;
+        margin: 3rem 0 2rem;
+    }
+
+    .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .footer-copyright {
+        color: #666;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .footer-legal {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .footer-legal a {
+        color: #666;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s;
+    }
+
+    .footer-legal a:hover {
+        color: #64B5F6;
+    }
+
+    .footer-separator {
+        color: #666;
+    }
+
+    @media (max-width: 768px) {
+        .footer-bottom {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+</body>
+</html>
+

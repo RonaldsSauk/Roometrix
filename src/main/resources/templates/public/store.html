@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="store-section">
+    <div class="container">
+
+        <div class="text-center mb-5 fade-in">
+            <h1 class="page-title">Device Store</h1>
+            <p class="page-subtitle">Professional environmental monitoring sensors for every need</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Product 1 -->
+            <div class="col-md-6 col-lg-4 fade-in-delay-1">
+                <div class="device-card">
+                    <div class="device-card-image">📟</div>
+                    <div class="device-card-content">
+                        <h5 class="device-card-title">Multi-Sensor Pro</h5>
+                        <p class="device-card-description">
+                            All-in-one sensor: Temperature, Humidity, CO₂, Noise, Air Quality
+                        </p>
+                        <div class="device-card-price">$299.99</div>
+                        <ul class="device-card-features">
+                            <li>5-in-1 monitoring</li>
+                            <li>WiFi & Bluetooth</li>
+                            <li>2-year battery life</li>
+                            <li>Cloud connectivity</li>
+                        </ul>
+                        <a href="/pages/product-details?productId=RMX-MSP-001" class="btn btn-primary-custom w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="col-md-6 col-lg-4 fade-in-delay-2">
+                <div class="device-card">
+                    <div class="device-card-image">👥</div>
+                    <div class="device-card-content">
+                        <h5 class="device-card-title">Occupancy Sensor</h5>
+                        <p class="device-card-description">
+                            Real-time people counting and occupancy tracking
+                        </p>
+                        <div class="device-card-price">$149.99</div>
+                        <ul class="device-card-features">
+                            <li>PIR motion detection</li>
+                            <li>Privacy-first design</li>
+                            <li>95% accuracy</li>
+                            <li>Easy installation</li>
+                        </ul>
+                        <a href="/pages/product-details?productId=RMX-OCC-002" class="btn btn-primary-custom w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="col-md-6 col-lg-4 fade-in-delay-3">
+                <div class="device-card">
+                    <div class="device-card-image">📡</div>
+                    <div class="device-card-content">
+                        <h5 class="device-card-title">Gateway Hub</h5>
+                        <p class="device-card-description">
+                            Central hub for connecting multiple sensors
+                        </p>
+                        <div class="device-card-price">$249.99</div>
+                        <ul class="device-card-features">
+                            <li>Supports 50+ sensors</li>
+                            <li>Ethernet & WiFi</li>
+                            <li>Local data storage</li>
+                            <li>Edge computing</li>
+                        </ul>
+                        <a href="/pages/product-details?productId=RMX-HUB-003" class="btn btn-primary-custom w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CTA Section -->
+        <div class="text-center mt-5 fade-in-delay-4">
+            <div class="cta-card">
+                <h3>Need a Custom Solution?</h3>
+                <p>Our team can help design a monitoring system tailored to your specific requirements</p>
+                <a href="/contact" class="btn btn-primary-custom btn-lg">Contact Sales</a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+    .store-section {
+        padding: 4rem 0;
+        min-height: 60vh;
+        background-color: var(--bg-light);
+    }
+
+    .page-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--dark-blue);
+        margin-bottom: 1rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+    }
+
+    .device-card {
+        background-color: white;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        transition: all 0.3s;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .device-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .device-card-image {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+        padding: 3rem;
+        text-align: center;
+        font-size: 5rem;
+    }
+
+    .device-card-content {
+        padding: 2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .device-card-title {
+        font-weight: 700;
+        color: var(--dark-blue);
+        margin-bottom: 1rem;
+    }
+
+    .device-card-description {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+    }
+
+    .device-card-price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark-blue);
+        margin-bottom: 1rem;
+    }
+
+    .device-card-features {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 1.5rem;
+        flex: 1;
+    }
+
+    .device-card-features li {
+        padding: 0.5rem 0;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .device-card-features li:before {
+        content: "✓ ";
+        color: var(--status-green);
+        font-weight: 700;
+    }
+
+    .cta-card {
+        background-color: white;
+        padding: 3rem;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .cta-card h3 {
+        color: var(--dark-blue);
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .cta-card p {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+</body>
+</html>
+

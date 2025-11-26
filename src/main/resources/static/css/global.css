@@ -51,6 +51,7 @@
     --transition-slow: 0.5s ease;
 }
 
+/* Global Reset & Base Styles */
 * {
     margin: 0;
     padding: 0;
@@ -58,49 +59,90 @@
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-primary);
     background-color: var(--bg-light);
-    color: var(--text-primary);
     line-height: 1.6;
-    font-size: 16px;
-    overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6 {
-    color: var(--text-primary);
+/* Button Styles */
+.btn-primary-custom {
+    background-color: var(--dark-blue);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-pill);
     font-weight: 600;
-    margin-bottom: var(--spacing-md);
-}
-
-h1 { font-size: 2.5rem; }
-h2 { font-size: 2rem; }
-h3 { font-size: 1.75rem; }
-h4 { font-size: 1.5rem; }
-h5 { font-size: 1.25rem; }
-h6 { font-size: 1rem; }
-
-p {
-    margin-bottom: var(--spacing-md);
-    color: var(--text-secondary);
-}
-
-a {
-    color: var(--dark-blue);
     text-decoration: none;
+    display: inline-block;
     transition: var(--transition-normal);
+    cursor: pointer;
 }
 
-a:hover {
-    color: var(--accent-blue);
+.btn-primary-custom:hover {
+    background-color: #1976D2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+    color: white;
 }
 
-.container-custom {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 var(--spacing-lg);
+.btn-secondary-custom {
+    background-color: white;
+    color: var(--dark-blue);
+    border: 2px solid var(--dark-blue);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: var(--transition-normal);
+    cursor: pointer;
+}
+
+.btn-secondary-custom:hover {
+    background-color: var(--dark-blue);
+    color: white;
+}
+
+/* Form Controls */
+.form-control-custom {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    transition: var(--transition-fast);
+}
+
+.form-control-custom:focus {
+    outline: none;
+    border-color: var(--dark-blue);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+
+.form-label-custom {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.form-group-custom {
+    margin-bottom: 1.5rem;
 }
 
 /* Utility Classes */
+.text-center {
+    text-align: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
 .text-primary { color: var(--text-primary) !important; }
 .text-secondary { color: var(--text-secondary) !important; }
 .text-light { color: var(--text-light) !important; }
@@ -180,55 +222,6 @@ a:hover {
     }
 }
 
-/* Buttons */
-.btn-custom {
-    padding: 0.75rem 2rem;
-    border-radius: var(--radius-pill);
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    transition: var(--transition-normal);
-    font-size: 1rem;
-}
-
-.btn-primary-custom {
-    background-color: var(--dark-blue);
-    color: white;
-}
-
-.btn-primary-custom:hover {
-    background-color: var(--accent-blue);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.btn-secondary-custom {
-    background-color: white;
-    color: var(--dark-blue);
-    border: 2px solid var(--dark-blue);
-}
-
-.btn-secondary-custom:hover {
-    background-color: var(--primary-blue);
-    transform: translateY(-2px);
-}
-
-/* Form Controls */
-.form-control-custom {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 2px solid var(--border-light);
-    border-radius: var(--radius-md);
-    font-size: 1rem;
-    transition: var(--transition-normal);
-}
-
-.form-control-custom:focus {
-    outline: none;
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1);
-}
-
 /* Icon Wrapper */
 .icon-wrapper {
     display: inline-flex;
@@ -241,4 +234,3 @@ a:hover {
     color: var(--dark-blue);
     font-size: 1.25rem;
 }
-

@@ -23,7 +23,7 @@ public class UserController {
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("user", new User());
-        return "register";
+        return "auth/register";
     }
 
     @PostMapping("/register")
@@ -34,23 +34,23 @@ public class UserController {
                 (userService.findByUsername(user.getUsername())) != null) {
             model.addAttribute("emailError", "Email already in use");
             log.info("Email {} already in use", user.getEmail());
-            return "register";
+            return "auth/register";
         }
 
         //check if username exists
         if (userService.findByUsername(user.getUsername()) != null) {
             model.addAttribute("usernameError", "Username already in use");
             log.info("Username {} already in use", user.getUsername());
-            return "register";
+            return "auth/register";
         }
         log.info("Registering user: {}", user.getUsername());
         userService.saveUser(user);
-        return "register";
+        return "auth/register";
     }
 
     @GetMapping("/login")
     public String showLoginForm() {
-        return "login";
+        return "auth/login";
     }
 
     @PostMapping("/login")
@@ -64,7 +64,7 @@ public class UserController {
         if (user == null) {
             model.addAttribute("loginError", "Invalid email or password");
             log.info("Login failed for email: {}", email);
-            return "login";
+            return "auth/login";
         }
 
         // Here you would normally check the password using a password encoder
@@ -83,9 +83,9 @@ public class UserController {
         if (password.equals(user.getPassword())) {
             session.setAttribute("loggedInUser", user);
             log.info("User {} logged in successfully", user.getUsername());
-            return "redirect:/index";
+            return "redirect:/";
         }
-        return "login";
+        return "auth/login";
     }
 
     @GetMapping("/index")

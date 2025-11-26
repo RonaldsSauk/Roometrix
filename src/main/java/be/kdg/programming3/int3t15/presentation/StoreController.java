@@ -30,7 +30,7 @@ public class StoreController {
         }
 
         log.info("Showing subscription plans page");
-        return "pages/subscription-plans";
+        return "shop/subscription-plans";
     }
 
     /**
@@ -46,7 +46,7 @@ public class StoreController {
         }
 
         log.info("Showing device store page");
-        return "pages/store";
+        return "shop/store-dashboard";
     }
 }
 

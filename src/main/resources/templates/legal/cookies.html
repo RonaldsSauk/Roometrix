@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Policy - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="legal-section">
+    <div class="container">
+
+        <div class="text-center mb-5 fade-in">
+            <h1 class="page-title">Cookie Policy</h1>
+            <p class="text-secondary">Last updated: November 26, 2025</p>
+        </div>
+
+        <div class="legal-content fade-in-delay-1">
+
+            <h2>1. What Are Cookies</h2>
+            <p>
+                Cookies are small text files that are placed on your computer or mobile device when you visit a website. They are widely used to make websites work more efficiently and provide information to the website owners.
+            </p>
+
+            <h2>2. How We Use Cookies</h2>
+            <p>We use cookies for the following purposes:</p>
+            <ul>
+                <li><strong>Essential Cookies:</strong> Required for the operation of our website. They enable you to navigate our site and use its features.</li>
+                <li><strong>Performance Cookies:</strong> Collect information about how visitors use our website, such as which pages are visited most often.</li>
+                <li><strong>Functionality Cookies:</strong> Remember your preferences and choices to provide enhanced features.</li>
+                <li><strong>Analytics Cookies:</strong> Help us understand how our website is being used and improve its performance.</li>
+            </ul>
+
+            <h2>3. Types of Cookies We Use</h2>
+
+            <h3>3.1 Session Cookies</h3>
+            <p>
+                These are temporary cookies that expire when you close your browser. They help us remember your actions during a browsing session.
+            </p>
+
+            <h3>3.2 Persistent Cookies</h3>
+            <p>
+                These cookies remain on your device for a set period or until you delete them. They help us recognize you when you return to our website.
+            </p>
+
+            <h3>3.3 Third-Party Cookies</h3>
+            <p>
+                We may allow third-party service providers to place cookies on your device for analytics and advertising purposes. These cookies are subject to the respective privacy policies of these external services.
+            </p>
+
+            <h2>4. Specific Cookies We Use</h2>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Cookie Name</th>
+                        <th>Purpose</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>JSESSIONID</td>
+                        <td>Session management and authentication</td>
+                        <td>Session</td>
+                    </tr>
+                    <tr>
+                        <td>user_preferences</td>
+                        <td>Store your dashboard preferences</td>
+                        <td>1 year</td>
+                    </tr>
+                    <tr>
+                        <td>_ga</td>
+                        <td>Google Analytics - track page visits</td>
+                        <td>2 years</td>
+                    </tr>
+                    <tr>
+                        <td>consent_cookie</td>
+                        <td>Remember your cookie consent choice</td>
+                        <td>1 year</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>5. How to Control Cookies</h2>
+            <p>You can control and manage cookies in various ways:</p>
+
+            <h3>5.1 Browser Settings</h3>
+            <p>
+                Most browsers allow you to refuse or accept cookies. You can usually find these settings in the "Options" or "Preferences" menu of your browser.
+            </p>
+            <ul>
+                <li><strong>Chrome:</strong> Settings → Privacy and security → Cookies and other site data</li>
+                <li><strong>Firefox:</strong> Options → Privacy & Security → Cookies and Site Data</li>
+                <li><strong>Safari:</strong> Preferences → Privacy → Cookies and website data</li>
+                <li><strong>Edge:</strong> Settings → Cookies and site permissions → Cookies and site data</li>
+            </ul>
+
+            <h3>5.2 Cookie Consent Tool</h3>
+            <p>
+                When you first visit our website, you will see a cookie consent banner. You can manage your cookie preferences through this tool.
+            </p>
+
+            <h2>6. Impact of Disabling Cookies</h2>
+            <p>
+                If you disable cookies, some features of our website may not function properly. Specifically:
+            </p>
+            <ul>
+                <li>You may not be able to log in to your account</li>
+                <li>Your preferences will not be saved</li>
+                <li>Some pages may not display correctly</li>
+                <li>Analytics and performance tracking will be disabled</li>
+            </ul>
+
+            <h2>7. Changes to This Policy</h2>
+            <p>
+                We may update our Cookie Policy from time to time. We will notify you of any changes by posting the new Cookie Policy on this page and updating the "Last updated" date.
+            </p>
+
+            <h2>8. Contact Us</h2>
+            <p>
+                If you have any questions about our use of cookies, please contact us:
+            </p>
+            <ul>
+                <li>Email: privacy@roometrix.com</li>
+                <li>Address: Groenenborgerlaan 171, 2020 Antwerp, Belgium</li>
+                <li>Phone: +32 3 456 78 90</li>
+            </ul>
+
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+    .legal-section {
+        padding: 4rem 0;
+        min-height: 60vh;
+    }
+
+    .legal-content {
+        max-width: 900px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 3rem;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .legal-content h2 {
+        color: var(--dark-blue);
+        font-weight: 700;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .legal-content h2:first-child {
+        margin-top: 0;
+    }
+
+    .legal-content h3 {
+        color: var(--dark-blue);
+        font-weight: 600;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 1.25rem;
+    }
+
+    .legal-content p, .legal-content li {
+        color: var(--text-secondary);
+        line-height: 1.7;
+        margin-bottom: 1rem;
+    }
+
+    .legal-content ul {
+        padding-left: 2rem;
+    }
+
+    .legal-content table {
+        margin: 1.5rem 0;
+    }
+
+    .legal-content table th {
+        background-color: var(--primary-blue);
+        color: var(--dark-blue);
+        font-weight: 600;
+    }
+</style>
+
+</body>
+</html>
+
