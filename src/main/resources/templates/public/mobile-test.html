@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Menu Test - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+
+    </head>
+<body>
+
+<!-- Include navbar fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="test-info">
+    <h1>🧪 Mobile Menu Test Page</h1>
+
+    <div class="alert alert-info">
+        <strong>Instrukcje testowania:</strong>
+        <ol>
+            <li>Zmień rozmiar okna na < 992px (lub użyj DevTools mobile view)</li>
+            <li>Kliknij ikonę ☰ w prawym górnym rogu</li>
+            <li>Menu powinno się rozwinąć</li>
+            <li>Sprawdź console w DevTools (F12) dla logów debugowania</li>
+        </ol>
+    </div>
+
+    <div class="test-status">
+        <strong>Window size monitoring:</strong><br>
+        Aktualna szerokość: <span id="windowWidth">-</span>px<br>
+        Menu status: <span id="menuStatus">-</span><br>
+        View mode: <span id="viewMode">-</span>
+    </div>
+
+    <h2>Elementy do sprawdzenia:</h2>
+    <ul>
+        <li>✅ Przycisk ☰ widoczny na mobile</li>
+        <li>✅ Menu rozwijane z linkami</li>
+        <li>✅ Klasa .active dodawana/usuwana</li>
+        <li>✅ JavaScript logi w konsoli</li>
+    </ul>
+
+    <h2>Oczekiwane logi w konsoli:</h2>
+    <pre class="test-status">
+🔵 Navbar script loaded
+🟢 DOMContentLoaded fired
+📱 Toggle button: [HTMLButtonElement]
+📋 Mobile menu: [HTMLDivElement]
+✅ Both elements found - attaching event listener
+🔗 Found X mobile links
+
+// Po kliknięciu:
+🔘 Toggle button clicked!
+Menu active before toggle: false
+Menu active after toggle: true
+Menu classes: roometrix-mobile-menu active
+    </pre>
+</div>
+
+<!-- Window size indicator -->
+<div class="window-size" id="windowSizeIndicator">
+    Width: <span id="widthDisplay">-</span>
+</div>
+
+<script>
+// Real-time window size monitoring
+function updateWindowSize() {
+    var width = window.innerWidth;
+    document.getElementById('windowWidth').textContent = width;
+    document.getElementById('widthDisplay').textContent = width;
+
+    var viewMode = width <= 992 ? 'MOBILE 📱' : 'DESKTOP 🖥️';
+    document.getElementById('viewMode').textContent = viewMode;
+
+    var menu = document.getElementById('roometrixMobileMenu');
+    if (menu) {
+        var isActive = menu.classList.contains('active');
+        document.getElementById('menuStatus').textContent = isActive ? 'OPEN ✅' : 'CLOSED ❌';
+    }
+}
+
+window.addEventListener('resize', updateWindowSize);
+window.addEventListener('load', updateWindowSize);
+setInterval(updateWindowSize, 500);
+
+// Monitor menu class changes
+var observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+        if (mutation.attributeName === 'class') {
+            console.log('🔄 Menu class changed:', mutation.target.className);
+            updateWindowSize();
+        }
+    });
+});
+
+setTimeout(function() {
+    var menu = document.getElementById('roometrixMobileMenu');
+    if (menu) {
+        observer.observe(menu, { attributes: true });
+        console.log('👁️ Watching menu for class changes');
+    }
+}, 1000);
+</script>
+
+<script>
+// INLINE TEST - Direct JavaScript to verify it works
+console.log('🔵 [INLINE-TEST] Script loaded at', new Date().toLocaleTimeString());
+
+function testMenuDirectly() {
+    console.log('🧪 [INLINE-TEST] Testing menu directly...');
+
+    var menu = document.getElementById('roometrixMobileMenu');
+    var btn = document.getElementById('roometrixMobileToggle');
+
+    console.log('Menu element:', menu);
+    console.log('Button element:', btn);
+
+    if (menu) {
+        menu.classList.toggle('active');
+        console.log('Menu classes after toggle:', menu.className);
+        console.log('Computed display:', window.getComputedStyle(menu).display);
+    }
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🟢 [INLINE-TEST] DOM loaded, initializing...');
+
+    var toggleBtn = document.getElementById('roometrixMobileToggle');
+    var mobileMenu = document.getElementById('roometrixMobileMenu');
+
+    console.log('Toggle button found:', !!toggleBtn);
+    console.log('Mobile menu found:', !!mobileMenu);
+
+    if (toggleBtn && mobileMenu) {
+        console.log('✅ [INLINE-TEST] Both elements exist, attaching listener');
+
+        toggleBtn.addEventListener('click', function(e) {
+            console.log('🔘 [INLINE-TEST] BUTTON CLICKED!');
+            e.preventDefault();
+
+            var wasActive = mobileMenu.classList.contains('active');
+            mobileMenu.classList.toggle('active');
+
+            console.log('Was active:', wasActive);
+            console.log('Now active:', mobileMenu.classList.contains('active'));
+            console.log('Classes:', mobileMenu.className);
+            console.log('Display:', window.getComputedStyle(mobileMenu).display);
+        });
+
+        console.log('✅ [INLINE-TEST] Click listener attached successfully');
+    } else {
+        console.error('❌ [INLINE-TEST] Elements not found!');
+    }
+});
+
+console.log('💡 [INLINE-TEST] You can call testMenuDirectly() from console');
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- Bootstrap JS -->
+
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
+
+</body>
+</html>
+
