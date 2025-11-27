@@ -3,9 +3,12 @@ package be.kdg.programming3.int3t15.configuration;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import java.util.Locale;
 
@@ -41,7 +44,7 @@ public class WebConfig implements WebMvcConfigurer {
     /**
      * MessageSource bean using custom FolderBasedMessageSource
      * Automatically loads from language-specific folders (i18n/en/, i18n/nl/, etc.)
-     * 
+     *
      * Supports 4 languages:
      * - en (English) - default
      * - nl (Dutch)
@@ -58,9 +61,8 @@ public class WebConfig implements WebMvcConfigurer {
      * Stores language preference in HTTP session
      */
     @Bean
-    public org.springframework.web.servlet.LocaleResolver localeResolver() {
-        org.springframework.web.servlet.i18n.SessionLocaleResolver resolver =
-            new org.springframework.web.servlet.i18n.SessionLocaleResolver();
+    public LocaleResolver localeResolver() {
+        SessionLocaleResolver resolver = new SessionLocaleResolver();
         resolver.setDefaultLocale(Locale.ENGLISH);
         return resolver;
     }
@@ -71,9 +73,8 @@ public class WebConfig implements WebMvcConfigurer {
      * The selected language is stored in session
      */
     @Bean
-    public org.springframework.web.servlet.i18n.LocaleChangeInterceptor localeChangeInterceptor() {
-        org.springframework.web.servlet.i18n.LocaleChangeInterceptor interceptor =
-            new org.springframework.web.servlet.i18n.LocaleChangeInterceptor();
+    public LocaleChangeInterceptor localeChangeInterceptor() {
+        LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
         interceptor.setParamName("lang");
         return interceptor;
     }
@@ -82,7 +83,7 @@ public class WebConfig implements WebMvcConfigurer {
      * Register LocaleChangeInterceptor
      */
     @Override
-    public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
+    public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
     }
 

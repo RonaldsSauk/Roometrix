@@ -1,0 +1,315 @@
+/* Admin Components Styles */
+/* Specific styles for admin panel components */
+
+/* ========================================
+   ADMIN USER PREVIEW BANNER (in header)
+   ======================================== */
+.admin-preview-banner {
+    background-color: #FFC107;
+    color: #000;
+    padding: 10px 20px;
+    text-align: center;
+    font-weight: 500;
+    border-bottom: 2px solid #FF9800;
+}
+
+/* ========================================
+   USER PREVIEW BANNER (in page content)
+   ======================================== */
+.user-preview-banner {
+    background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+    color: #000;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border-left: 5px solid #FF9800;
+    box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-preview-banner-icon {
+    font-size: 2rem;
+}
+
+.user-preview-banner-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+}
+
+.user-preview-banner-subtitle {
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+/* ========================================
+   ADMIN TABLES - INLINE FORMS
+   ======================================== */
+.inline-form {
+    display: inline;
+}
+
+/* ========================================
+   ADMIN EMPTY STATES
+   ======================================== */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+}
+
+.empty-state-table {
+    text-align: center;
+    padding: 40px;
+}
+
+/* ========================================
+   ADMIN FORMS - CONDITIONAL VISIBILITY
+   ======================================== */
+.form-group-hidden {
+    display: none;
+}
+
+/* ========================================
+   ADMIN INACTIVE ITEMS
+   ======================================== */
+.inactive-item {
+    opacity: 0.6;
+}
+
+/* ========================================
+   SUPPORT TICKETS - STATUS STYLES
+   ======================================== */
+.ticket-status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-open {
+    background: #FFF3E0;
+    color: #FF9800;
+}
+
+.status-in-progress {
+    background: #E3F2FD;
+    color: #2196F3;
+}
+
+.status-closed {
+    background: #E8F5E9;
+    color: #4CAF50;
+}
+
+/* ========================================
+   FEEDBACK - RATING STARS
+   ======================================== */
+.rating-stars {
+    color: #FFC107;
+    font-size: 1.2rem;
+}
+
+/* ========================================
+   FEEDBACK CARDS
+   ======================================== */
+.feedback-card {
+    border-left: 4px solid var(--accent-blue);
+    margin-bottom: 16px;
+}
+
+/* ========================================
+   METRIC CARDS - SPECIAL SIZES
+   ======================================== */
+.metric-card-value-small {
+    font-size: 1.5rem;
+}
+
+/* ========================================
+   ADMIN TABLES - FULL WIDTH
+   ======================================== */
+.table-full-width {
+    width: 100%;
+}
+
+/* ========================================
+   PROMOTIONS - OFFER CARDS
+   ======================================== */
+.offer-card {
+    border-left: 4px solid var(--accent-blue);
+    margin-bottom: 20px;
+    padding: 20px;
+    background: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.offer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 12px;
+}
+
+.offer-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.offer-discount {
+    background-color: var(--status-orange);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+.offer-details {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+}
+
+.offer-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* ========================================
+   MODAL FORMS
+   ======================================== */
+.modal-form .form-group-custom {
+    margin-bottom: 20px;
+}
+
+/* ========================================
+   PRODUCTS & PLANS TABLES
+   ======================================== */
+.product-table {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.product-table th {
+    background-color: var(--primary-blue);
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.product-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.product-table tr:hover {
+    background-color: var(--bg-light);
+}
+
+/* ========================================
+   STATUS BADGES
+   ======================================== */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-active {
+    background-color: #E8F5E9;
+    color: var(--status-green);
+}
+
+.status-inactive {
+    background-color: #FFEBEE;
+    color: var(--status-red);
+}
+
+/* ========================================
+   ACTION BUTTONS
+   ======================================== */
+.action-btn {
+    padding: 6px 12px;
+    margin: 0 4px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-edit {
+    background-color: var(--accent-blue);
+    color: white;
+}
+
+.btn-duplicate {
+    background-color: var(--status-orange);
+    color: white;
+}
+
+.btn-delete {
+    background-color: var(--status-red);
+    color: white;
+}
+
+.btn-toggle {
+    background-color: var(--text-secondary);
+    color: white;
+}
+
+/* ========================================
+   NOTIFICATIONS - EMAIL PREVIEW
+   ======================================== */
+.email-preview {
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-top: 20px;
+    min-height: 200px;
+}
+
+.email-preview-header {
+    border-bottom: 2px solid var(--border-medium);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.email-preview-body {
+    white-space: pre-wrap;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.recipient-info {
+    background: var(--primary-blue);
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+}
+
+.template-btn {
+    margin: 5px;
+    padding: 10px 20px;
+    border: 1px solid var(--border-medium);
+    background: white;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.template-btn:hover {
+    background: var(--primary-blue);
+    border-color: var(--accent-blue);
+}
+

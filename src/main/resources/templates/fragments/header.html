@@ -44,6 +44,12 @@
     </div>
 </header>
 
+<!-- Admin User Preview Mode Banner -->
+<div th:if="${user != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+     class="admin-preview-banner">
+    ⚠️ You are viewing the webpage in <strong>User Preview Mode</strong> - Store, Account, and Support sections are visible for testing purposes
+</div>
+
 </body>
 </html>
 

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.dashboard.title}">Admin Dashboard - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <!-- Sidebar navigation -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4" th:text="#{admin.dashboard.welcome}">Admin Dashboard</h2>
+
+            <!-- Success message -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${success}">Success message</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Overview Metrics -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-3 col-md-6 fade-in-delay-1">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.dashboard.products}">Products</div>
+                            <div class="metric-card-icon blue">📦</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${totalProducts}">0</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-card-label" th:text="${activeProducts} + ' ' + #{admin.dashboard.active}">0 Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 fade-in-delay-2">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.dashboard.plans}">Subscription Plans</div>
+                            <div class="metric-card-icon green">💎</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${totalPlans}">0</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-card-label" th:text="${activePlans} + ' ' + #{admin.dashboard.active}">0 Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 fade-in-delay-3">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.dashboard.users}">Total Users</div>
+                            <div class="metric-card-icon orange">👥</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${totalUsers}">0</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-card-label" th:text="#{admin.dashboard.registered}">Registered</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 fade-in-delay-4">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.dashboard.offers}">Active Offers</div>
+                            <div class="metric-card-icon red">🎁</div>
+                        </div>
+                        <div class="metric-card-value" th:text="${activeOffers}">0</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-card-label" th:text="#{admin.dashboard.promotions}">Promotions</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row g-4">
+                <div class="col-lg-12 fade-in-delay-5">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom" th:text="#{admin.dashboard.quickActions}">Quick Actions</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="d-flex flex-wrap gap-3">
+                                <a th:href="@{/admin/products}" class="btn-primary">
+                                    📦 <span th:text="#{admin.dashboard.manageProducts}">Manage Products</span>
+                                </a>
+                                <a th:href="@{/admin/subscription-plans}" class="btn-primary">
+                                    💎 <span th:text="#{admin.dashboard.managePlans}">Manage Subscription Plans</span>
+                                </a>
+                                <a th:href="@{/admin/promotions}" class="btn-primary">
+                                    🎁 <span th:text="#{admin.dashboard.manageOffers}">Manage Offers</span>
+                                </a>
+                                <a th:href="@{/admin/analytics}" class="btn-primary">
+                                    📊 <span th:text="#{admin.dashboard.viewAnalytics}">View Analytics</span>
+                                </a>
+                                <a th:href="@{/admin/notifications}" class="btn-secondary">
+                                    📢 <span th:text="#{admin.dashboard.sendNotifications}">Send Notifications</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>
+

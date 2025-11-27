@@ -10,6 +10,8 @@
     <link rel="stylesheet" th:href="@{/css/layout.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
 </head>
 <body>
 
@@ -20,9 +22,12 @@
         <div th:replace="fragments/header :: header"></div>
 
         <main class="main-content fade-in">
+            <!-- User Preview Banner for Admins -->
+            <div th:replace="fragments/user-preview-banner :: userPreviewBanner"></div>
+
             <div class="text-center mb-5">
-                <h2 class="mb-3">Choose Your Plan</h2>
-                <p class="text-secondary">Select the perfect plan for your monitoring needs</p>
+                <h2 class="mb-3" th:text="#{shop.plans.title}">Choose Your Plan</h2>
+                <p class="text-secondary" th:text="#{shop.plans.subtitle}">Select the perfect plan for your monitoring needs</p>
             </div>
 
             <!-- Subscription Plans -->

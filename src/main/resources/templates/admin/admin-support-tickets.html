@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Tickets - Admin - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <!-- Sidebar navigation -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4" th:text="#{admin.tickets.title}">Support Tickets</h2>
+
+            <!-- Metrics -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.tickets.open}">Open Tickets</div>
+                            <div class="metric-card-icon orange">📋</div>
+                        </div>
+                        <div class="metric-card-value">0</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.tickets.inProgress}">In Progress</div>
+                            <div class="metric-card-icon blue">🔄</div>
+                        </div>
+                        <div class="metric-card-value">0</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.tickets.closedToday}">Closed Today</div>
+                            <div class="metric-card-icon green">✅</div>
+                        </div>
+                        <div class="metric-card-value">0</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.tickets.avgResponseTime}">Avg Response Time</div>
+                            <div class="metric-card-icon blue">⏱️</div>
+                        </div>
+                        <div class="metric-card-value" style="font-size: 1.5rem;">0h</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tickets List -->
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h5 class="card-title-custom" th:text="#{admin.tickets.allTickets}">All Support Tickets</h5>
+                </div>
+                <div class="card-body-custom">
+                    <div th:if="${#lists.isEmpty(tickets)}" class="empty-state">
+                        <span th:text="#{admin.tickets.noTickets}">💬 No support tickets yet. When users submit support requests, they will appear here.</span>
+                    </div>
+
+                    <!-- Tickets will be listed here when database is connected -->
+                    <table th:if="${!#lists.isEmpty(tickets)}" class="table-full-width">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Subject</th>
+                                <th>User</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ticket : ${tickets}">
+                                <td th:text="${ticket.id}">#123</td>
+                                <td th:text="${ticket.subject}">Subject</td>
+                                <td th:text="${ticket.userEmail}">user@example.com</td>
+                                <td><span class="ticket-status status-open" th:text="${ticket.status}">Open</span></td>
+                                <td th:text="${ticket.createdAt}">2025-11-27</td>
+                                <td><button class="btn-primary btn-sm">View</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>
+

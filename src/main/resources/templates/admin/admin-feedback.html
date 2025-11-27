@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Feedback - Admin - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <!-- Sidebar navigation -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4" th:text="#{admin.feedback.title}">User Feedback</h2>
+
+            <!-- Metrics -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.feedback.total}">Total Feedback</div>
+                            <div class="metric-card-icon blue">⭐</div>
+                        </div>
+                        <div class="metric-card-value">0</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.feedback.avgRating}">Average Rating</div>
+                            <div class="metric-card-icon orange">📊</div>
+                        </div>
+                        <div class="metric-card-value" style="font-size: 2rem;">0.0</div>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.feedback.thisMonth}">This Month</div>
+                            <div class="metric-card-icon green">📅</div>
+                        </div>
+                        <div class="metric-card-value">0</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <div class="metric-card-title" th:text="#{admin.feedback.positive}">Positive</div>
+                            <div class="metric-card-icon green">👍</div>
+                        </div>
+                        <div class="metric-card-value">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback List -->
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h5 class="card-title-custom" th:text="#{admin.feedback.allFeedback}">All Feedback</h5>
+                </div>
+                <div class="card-body-custom">
+                    <div th:if="${#lists.isEmpty(feedbacks)}" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <span th:text="#{admin.feedback.noFeedback}">⭐ No feedback submitted yet. When users provide feedback, it will appear here.</span>
+                    </div>
+
+                    <!-- Feedback items will be listed here when database is connected -->
+                    <div th:each="feedback : ${feedbacks}" class="feedback-card card-custom">
+                        <div class="card-body-custom">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <strong th:text="${feedback.userName}">User Name</strong>
+                                    <span class="text-secondary" th:text="${feedback.userEmail}"> (email@example.com)</span>
+                                </div>
+                                <div class="rating-stars" th:text="${feedback.rating}">★★★★★</div>
+                            </div>
+                            <p th:text="${feedback.message}">Feedback message here...</p>
+                            <small class="text-secondary" th:text="${feedback.submittedAt}">2025-11-27</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+
+</body>
+</html>
+

@@ -21,7 +21,8 @@
         <div th:replace="fragments/header :: header"></div>
 
         <main class="main-content fade-in">
-            <h2 class="mb-4">User Settings</h2>
+
+            <h2 class="mb-4" th:text="#{user.settings.title}">User Settings</h2>
 
             <div class="row g-4">
 
@@ -29,28 +30,28 @@
                 <div class="col-lg-6 fade-in-delay-1">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom">Profile Information</h5>
+                            <h5 class="card-title-custom" th:text="#{user.settings.personalInfo}">Profile Information</h5>
                         </div>
                         <div class="card-body-custom">
                             <form th:action="@{/pages/user-settings/update-profile}" method="post">
                                 <div class="form-group-custom">
-                                    <label class="form-label-custom">Username</label>
+                                    <label class="form-label-custom" th:text="#{user.settings.firstName}">Username</label>
                                     <input type="text" name="username" class="form-control-custom"
                                            th:value="${user != null ? user.username : ''}" required>
                                 </div>
 
                                 <div class="form-group-custom">
-                                    <label class="form-label-custom">Email Address</label>
+                                    <label class="form-label-custom" th:text="#{user.settings.email}">Email Address</label>
                                     <input type="email" name="email" class="form-control-custom"
                                            th:value="${user != null ? user.email : ''}" required>
                                 </div>
 
                                 <div class="form-group-custom">
-                                    <label class="form-label-custom">Phone Number (optional)</label>
+                                    <label class="form-label-custom" th:text="#{user.settings.phone}">Phone Number (optional)</label>
                                     <input type="tel" name="phone" class="form-control-custom" placeholder="+32 XXX XX XX XX">
                                 </div>
 
-                                <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+                                <button type="submit" class="btn btn-primary-custom" th:text="#{user.settings.save}">Save Changes</button>
                             </form>
                         </div>
                     </div>

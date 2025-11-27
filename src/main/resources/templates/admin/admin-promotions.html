@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.promotions.title}">Promotions & Offers - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <!-- Sidebar navigation -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 th:text="#{admin.promotions.title}">Promotions & Offers</h2>
+                <button class="btn-primary" data-bs-toggle="modal" data-bs-target="#addOfferModal">
+                    ➕ <span th:text="#{admin.promotions.addNew}">Create New Offer</span>
+                </button>
+            </div>
+
+            <!-- Success message -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${success}">Success message</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Active Offers -->
+            <div class="card-custom mb-4">
+                <div class="card-header-custom">
+                    <h5 class="card-title-custom" th:text="#{admin.promotions.activeOffers}">Active Offers</h5>
+                </div>
+                <div class="card-body-custom">
+                    <div th:each="offer : ${offers}" th:if="${offer.active}" class="offer-card fade-in">
+                        <div class="offer-header">
+                            <div>
+                                <div class="offer-title" th:text="${offer.title}">Black Friday Sale</div>
+                                <div class="offer-details">
+                                    <span th:text="${offer.description}">Description</span><br>
+                                    <strong th:text="#{admin.promotions.validFrom}">Valid from:</strong>
+                                    <span th:text="${#temporals.format(offer.validFrom, 'dd-MM-yyyy HH:mm')}">01-11-2025</span><br>
+                                    <strong th:text="#{admin.promotions.validUntil}">Valid until:</strong>
+                                    <span th:text="${#temporals.format(offer.validUntil, 'dd-MM-yyyy HH:mm')}">30-11-2025</span><br>
+                                    <strong th:text="#{admin.promotions.target}">Target:</strong>
+                                    <span th:text="${offer.targetType}">ALL</span>
+                                    <span th:if="${offer.targetId != null}" th:text="'(ID: ' + ${offer.targetId} + ')'"></span>
+                                </div>
+                            </div>
+                            <div class="offer-discount" th:text="${offer.discountPercent} + '%'">25%</div>
+                        </div>
+                        <div class="offer-actions">
+                            <form th:action="@{/admin/promotions/{id}/delete(id=${offer.id})}"
+                                  method="post"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete this offer?');">
+                                <button type="submit" class="btn-secondary">
+                                    🗑️ <span th:text="#{admin.promotions.delete}">Delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(offers)}"
+                         style="text-align: center; padding: 40px; color: var(--text-secondary);"
+                         th:text="#{admin.promotions.noActiveOffers}">
+                        No active offers. Create your first promotional offer!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inactive Offers -->
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h5 class="card-title-custom" th:text="#{admin.promotions.inactiveOffers}">Past/Inactive Offers</h5>
+                </div>
+                <div class="card-body-custom">
+                    <div th:each="offer : ${offers}" th:if="${!offer.active}" class="offer-card fade-in" style="opacity: 0.6;">
+                        <div class="offer-header">
+                            <div>
+                                <div class="offer-title" th:text="${offer.title}">Past Offer</div>
+                                <div class="offer-details">
+                                    <span th:text="${offer.description}">Description</span><br>
+                                    <strong th:text="#{admin.promotions.validFrom}">Valid from:</strong>
+                                    <span th:text="${#temporals.format(offer.validFrom, 'dd-MM-yyyy HH:mm')}">01-10-2025</span><br>
+                                    <strong th:text="#{admin.promotions.validUntil}">Valid until:</strong>
+                                    <span th:text="${#temporals.format(offer.validUntil, 'dd-MM-yyyy HH:mm')}">31-10-2025</span>
+                                </div>
+                            </div>
+                            <div class="offer-discount" th:text="${offer.discountPercent} + '%'">20%</div>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(offers)}"
+                         style="text-align: center; padding: 40px; color: var(--text-secondary);"
+                         th:text="#{admin.promotions.noInactiveOffers}">
+                        No past offers
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Add Offer Modal -->
+<div class="modal fade" id="addOfferModal" tabindex="-1" aria-labelledby="addOfferModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addOfferModalLabel" th:text="#{admin.promotions.modal.addTitle}">Create New Offer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/admin/promotions/add}" method="post">
+                <div class="modal-body modal-form">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom" th:text="#{admin.promotions.form.title}">Offer Title</label>
+                        <input type="text" name="title" class="form-control-custom" required
+                               th:placeholder="#{admin.promotions.form.titlePlaceholder}">
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom" th:text="#{admin.promotions.form.description}">Description</label>
+                        <textarea name="description" class="form-control-custom" rows="3" required
+                                  th:placeholder="#{admin.promotions.form.descriptionPlaceholder}"></textarea>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom" th:text="#{admin.promotions.form.discount}">Discount Percentage (%)</label>
+                        <input type="number" name="discountPercent" class="form-control-custom" step="0.01" min="0" max="100" required
+                               th:placeholder="#{admin.promotions.form.discountPlaceholder}">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom" th:text="#{admin.promotions.form.validFrom}">Valid From</label>
+                                <input type="datetime-local" name="validFrom" class="form-control-custom" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom" th:text="#{admin.promotions.form.validUntil}">Valid Until</label>
+                                <input type="datetime-local" name="validUntil" class="form-control-custom" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom" th:text="#{admin.promotions.form.targetType}">Apply To</label>
+                        <select name="targetType" class="form-control-custom" id="targetTypeSelect" required>
+                            <option value="ALL" th:text="#{admin.promotions.form.targetAll}">All Products & Plans</option>
+                            <option value="PRODUCT" th:text="#{admin.promotions.form.targetProduct}">Specific Product</option>
+                            <option value="SUBSCRIPTION_PLAN" th:text="#{admin.promotions.form.targetPlan}">Specific Subscription Plan</option>
+                        </select>
+                    </div>
+                    <div class="form-group-custom" id="productSelectGroup" style="display: none;">
+                        <label class="form-label-custom" th:text="#{admin.promotions.form.selectProduct}">Select Product</label>
+                        <select name="targetId" class="form-control-custom" id="productSelect">
+                            <option value="">-- Select Product --</option>
+                            <option th:each="product : ${products}" th:value="${product.id}" th:text="${product.title}">Product</option>
+                        </select>
+                    </div>
+                    <div class="form-group-custom form-group-hidden" id="planSelectGroup">
+                        <label class="form-label-custom" th:text="#{admin.promotions.form.selectPlan}">Select Plan</label>
+                        <select name="targetId" class="form-control-custom" id="planSelect">
+                            <option value="">-- Select Plan --</option>
+                            <option th:each="plan : ${plans}" th:value="${plan.id}" th:text="${plan.title}">Plan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" data-bs-dismiss="modal" th:text="#{admin.promotions.modal.cancel}">Cancel</button>
+                    <button type="submit" class="btn-primary" th:text="#{admin.promotions.modal.create}">Create Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+<script>
+    // Show/hide target selection based on target type
+    document.getElementById('targetTypeSelect').addEventListener('change', function() {
+        const targetType = this.value;
+        const productGroup = document.getElementById('productSelectGroup');
+        const planGroup = document.getElementById('planSelectGroup');
+
+        if (targetType === 'PRODUCT') {
+            productGroup.style.display = 'block';
+            planGroup.style.display = 'none';
+            document.getElementById('productSelect').required = true;
+            document.getElementById('planSelect').required = false;
+        } else if (targetType === 'SUBSCRIPTION_PLAN') {
+            productGroup.style.display = 'none';
+            planGroup.style.display = 'block';
+            document.getElementById('productSelect').required = false;
+            document.getElementById('planSelect').required = true;
+        } else {
+            productGroup.style.display = 'none';
+            planGroup.style.display = 'none';
+            document.getElementById('productSelect').required = false;
+            document.getElementById('planSelect').required = false;
+        }
+    });
+</script>
+
+</body>
+</html>
+

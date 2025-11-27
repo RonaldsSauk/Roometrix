@@ -1,0 +1,282 @@
+/* Utility Classes */
+/* Reusable utility classes following DRY principle */
+
+/* ========================================
+   TEXT SIZES
+   ======================================== */
+.text-xs {
+    font-size: 0.75rem;
+}
+
+.text-sm {
+    font-size: 0.85rem;
+}
+
+.text-base {
+    font-size: 0.9rem;
+}
+
+.text-md {
+    font-size: 1rem;
+}
+
+.text-lg {
+    font-size: 1.1rem;
+}
+
+.text-xl {
+    font-size: 1.5rem;
+}
+
+.text-2xl {
+    font-size: 2rem;
+}
+
+/* ========================================
+   TEXT ALIGNMENT
+   ======================================== */
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* ========================================
+   SPACING
+   ======================================== */
+.p-sm {
+    padding: 0.5rem;
+}
+
+.p-md {
+    padding: 1rem;
+}
+
+.p-lg {
+    padding: 1.5rem;
+}
+
+.p-xl {
+    padding: 2rem;
+}
+
+.p-xxl {
+    padding: 40px;
+}
+
+.m-sm {
+    margin: 0.5rem;
+}
+
+.m-md {
+    margin: 1rem;
+}
+
+.m-lg {
+    margin: 1.5rem;
+}
+
+.mb-xs {
+    margin-bottom: 4px;
+}
+
+.mb-sm {
+    margin-bottom: 0.5rem;
+}
+
+.mb-md {
+    margin-bottom: 1rem;
+}
+
+.mb-lg {
+    margin-bottom: 1.5rem;
+}
+
+.mb-xl {
+    margin-bottom: 20px;
+}
+
+.mt-sm {
+    margin-top: 0.5rem;
+}
+
+.mt-md {
+    margin-top: 1rem;
+}
+
+/* ========================================
+   DISPLAY
+   ======================================== */
+.d-none {
+    display: none;
+}
+
+.d-block {
+    display: block;
+}
+
+.d-inline {
+    display: inline;
+}
+
+.d-inline-block {
+    display: inline-block;
+}
+
+.d-flex {
+    display: flex;
+}
+
+/* ========================================
+   FLEX UTILITIES
+   ======================================== */
+.flex-column {
+    flex-direction: column;
+}
+
+.align-center {
+    align-items: center;
+}
+
+.justify-center {
+    justify-content: center;
+}
+
+.justify-between {
+    justify-content: space-between;
+}
+
+.gap-sm {
+    gap: 0.5rem;
+}
+
+.gap-md {
+    gap: 15px;
+}
+
+.gap-lg {
+    gap: 1.5rem;
+}
+
+/* ========================================
+   OPACITY
+   ======================================== */
+.opacity-60 {
+    opacity: 0.6;
+}
+
+.opacity-85 {
+    opacity: 0.85;
+}
+
+/* ========================================
+   TEXT COLORS
+   ======================================== */
+.text-success {
+    color: var(--status-green);
+}
+
+.text-danger {
+    color: var(--status-red);
+}
+
+.text-warning {
+    color: var(--status-orange);
+}
+
+.text-info {
+    color: var(--accent-blue);
+}
+
+/* ========================================
+   FONT WEIGHT
+   ======================================== */
+.font-normal {
+    font-weight: 400;
+}
+
+.font-medium {
+    font-weight: 500;
+}
+
+.font-semibold {
+    font-weight: 600;
+}
+
+.font-bold {
+    font-weight: 700;
+}
+
+/* ========================================
+   LINE HEIGHT
+   ======================================== */
+.leading-tight {
+    line-height: 1.2;
+}
+
+.leading-normal {
+    line-height: 1.5;
+}
+
+.leading-relaxed {
+    line-height: 1.8;
+}
+
+/* ========================================
+   BORDERS
+   ======================================== */
+.border-left-primary {
+    border-left: 4px solid var(--primary-blue);
+}
+
+.border-left-accent {
+    border-left: 4px solid var(--accent-blue);
+}
+
+.border-left-danger {
+    border-left: 4px solid var(--status-red);
+}
+
+.border-left-success {
+    border-left: 4px solid var(--status-green);
+}
+
+.border-left-warning {
+    border-left: 4px solid var(--status-orange);
+}
+
+/* ========================================
+   WIDTH
+   ======================================== */
+.w-full {
+    width: 100%;
+}
+
+.w-auto {
+    width: auto;
+}
+
+/* ========================================
+   CURSOR
+   ======================================== */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+/* ========================================
+   OVERFLOW
+   ======================================== */
+.overflow-hidden {
+    overflow: hidden;
+}
+
+.overflow-auto {
+    overflow: auto;
+}
+

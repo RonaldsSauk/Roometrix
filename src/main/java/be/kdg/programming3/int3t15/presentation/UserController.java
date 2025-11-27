@@ -82,6 +82,13 @@ public class UserController {
         if (password.equals(user.getPassword())) {
             session.setAttribute("loggedInUser", user);
             log.info("User {} logged in successfully", user.getUsername());
+
+            // Redirect admin users to admin panel (case-insensitive role check)
+            if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+                log.info("Admin user {} redirected to admin panel", user.getUsername());
+                return "redirect:/admin/dashboard";
+            }
+
             return "redirect:/pages/realtime-panel";
         }
 

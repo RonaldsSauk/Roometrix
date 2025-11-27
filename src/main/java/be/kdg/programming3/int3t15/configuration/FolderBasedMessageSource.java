@@ -42,7 +42,8 @@ public class FolderBasedMessageSource implements MessageSource {
         "messages_auth",
         "messages_dashboard",
         "messages_user",
-        "messages_legal"
+        "messages_legal",
+        "messages_admin"
     };
     
     public FolderBasedMessageSource() {

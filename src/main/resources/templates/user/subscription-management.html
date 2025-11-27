@@ -10,6 +10,9 @@
     <link rel="stylesheet" th:href="@{/css/layout.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/user-components.css}">
 </head>
 <body>
 
@@ -21,7 +24,10 @@
         <div th:replace="fragments/header :: header"></div>
 
         <main class="main-content fade-in">
-            <h2 class="mb-4">Manage Subscription</h2>
+            <!-- User Preview Banner for Admins -->
+            <div th:replace="fragments/user-preview-banner :: userPreviewBanner"></div>
+
+            <h2 class="mb-4" th:text="#{user.subscription.title}">Manage Subscription</h2>
 
             <div class="row g-4">
 
@@ -29,47 +35,47 @@
                 <div class="col-lg-6 fade-in-delay-1">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom">Current Plan</h5>
+                            <h5 class="card-title-custom" th:text="#{user.subscription.current}">Current Plan</h5>
                         </div>
                         <div class="card-body-custom">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <div>
-                                    <h4 class="mb-1">Premium Plan</h4>
+                                    <h4 class="mb-1" th:text="#{user.subscription.currentPlan}">Premium Plan</h4>
                                     <p class="text-secondary mb-0">$49.00/month</p>
                                 </div>
-                                <span class="status-badge success">Active</span>
+                                <span class="status-badge success" th:text="#{user.subscription.active}">Active</span>
                             </div>
 
                             <hr>
 
                             <div class="summary-card-row">
-                                <span class="summary-card-label">Billing Cycle</span>
-                                <span class="summary-card-value">Monthly</span>
+                                <span class="summary-card-label" th:text="#{user.subscription.billingCycle}">Billing Cycle</span>
+                                <span class="summary-card-value" th:text="#{user.subscription.monthly}">Monthly</span>
                             </div>
 
                             <div class="summary-card-row">
-                                <span class="summary-card-label">Next Billing Date</span>
+                                <span class="summary-card-label" th:text="#{user.subscription.nextBillingDate}">Next Billing Date</span>
                                 <span class="summary-card-value">December 26, 2025</span>
                             </div>
 
                             <div class="summary-card-row">
-                                <span class="summary-card-label">Renewal Amount</span>
+                                <span class="summary-card-label" th:text="#{user.subscription.renewalAmount}">Renewal Amount</span>
                                 <span class="summary-card-value">$49.00</span>
                             </div>
 
                             <hr>
 
-                            <h6 class="mb-2">Plan Features</h6>
-                            <ul class="text-secondary" style="font-size: 0.9rem;">
-                                <li>Up to 50 sensors</li>
-                                <li>Advanced analytics</li>
-                                <li>30-day data history</li>
-                                <li>Priority support</li>
-                                <li>API access</li>
+                            <h6 class="mb-2" th:text="#{user.subscription.planFeatures}">Plan Features</h6>
+                            <ul class="text-secondary text-base">
+                                <li th:text="#{user.subscription.feature1}">Up to 50 sensors</li>
+                                <li th:text="#{user.subscription.feature2}">Advanced analytics</li>
+                                <li th:text="#{user.subscription.feature3}">30-day data history</li>
+                                <li th:text="#{user.subscription.feature4}">Priority support</li>
+                                <li th:text="#{user.subscription.feature5}">API access</li>
                             </ul>
 
                             <div class="d-flex gap-2">
-                                <button class="btn btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <button class="btn btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#cancelModal" th:text="#{user.subscription.cancel}">
                                     Cancel Subscription
                                 </button>
                             </div>
@@ -81,41 +87,41 @@
                 <div class="col-lg-6 fade-in-delay-2">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom">Upgrade Options</h5>
+                            <h5 class="card-title-custom" th:text="#{user.subscription.upgrade}">Upgrade Options</h5>
                         </div>
                         <div class="card-body-custom">
 
                             <!-- Enterprise Plan -->
-                            <div class="p-3 mb-3" style="border: 2px solid var(--primary-blue-dark); border-radius: var(--radius-md);">
+                            <div class="p-md mb-md plan-highlighted">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <h5 class="mb-0">Enterprise Plan</h5>
-                                    <h4 class="mb-0" style="color: var(--dark-blue);">$199<small>/mo</small></h4>
+                                    <h4 class="mb-0 plan-price">$199<small>/mo</small></h4>
                                 </div>
-                                <p class="text-secondary mb-3" style="font-size: 0.9rem;">For large-scale deployments</p>
-                                <ul class="text-secondary mb-3" style="font-size: 0.85rem;">
+                                <p class="text-secondary mb-md plan-subtitle">For large-scale deployments</p>
+                                <ul class="text-secondary mb-md plan-features">
                                     <li>Unlimited sensors</li>
                                     <li>Predictive analytics</li>
                                     <li>Unlimited data history</li>
                                     <li>24/7 dedicated support</li>
                                     <li>Custom integrations</li>
                                 </ul>
-                                <button class="btn btn-primary-custom w-100">Upgrade Now</button>
+                                <button class="btn btn-primary-custom w-full">Upgrade Now</button>
                             </div>
 
                             <!-- Downgrade to Free -->
-                            <div class="p-3" style="border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            <div class="p-md plan-standard">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <h5 class="mb-0">Free Plan</h5>
-                                    <h4 class="mb-0" style="color: var(--dark-blue);">$0<small>/mo</small></h4>
+                                    <h4 class="mb-0 plan-price">$0<small>/mo</small></h4>
                                 </div>
-                                <p class="text-secondary mb-3" style="font-size: 0.9rem;">Basic monitoring features</p>
-                                <ul class="text-secondary mb-3" style="font-size: 0.85rem;">
+                                <p class="text-secondary mb-md plan-subtitle">Basic monitoring features</p>
+                                <ul class="text-secondary mb-md plan-features">
                                     <li>Up to 5 sensors</li>
                                     <li>Basic analytics</li>
                                     <li>24-hour data history</li>
                                     <li>Email alerts</li>
                                 </ul>
-                                <button class="btn btn-secondary-custom w-100" data-bs-toggle="modal" data-bs-target="#downgradeModal">
+                                <button class="btn btn-secondary-custom w-full" data-bs-toggle="modal" data-bs-target="#downgradeModal">
                                     Downgrade to Free
                                 </button>
                             </div>
@@ -140,11 +146,11 @@
             </div>
             <div class="modal-body">
                 <p>Are you sure you want to cancel your subscription?</p>
-                <p class="text-secondary" style="font-size: 0.9rem;">Your access will continue until December 26, 2025. After that, you'll be downgraded to the Free plan.</p>
+                <p class="text-secondary modal-text-small">Your access will continue until December 26, 2025. After that, you'll be downgraded to the Free plan.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Keep Subscription</button>
-                <button type="button" class="btn" style="background-color: var(--status-red); color: white;">Confirm Cancellation</button>
+                <button type="button" class="btn btn-danger-action">Confirm Cancellation</button>
             </div>
         </div>
     </div>
@@ -166,7 +172,7 @@
                     <li>Priority support</li>
                     <li>API access</li>
                 </ul>
-                <p class="text-secondary" style="font-size: 0.9rem;">Downgrade takes effect at the end of your current billing period.</p>
+                <p class="text-secondary modal-text-small">Downgrade takes effect at the end of your current billing period.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>

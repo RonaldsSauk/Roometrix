@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 
 <aside th:fragment="sidebar" class="sidebar" id="sidebar">
@@ -13,8 +13,8 @@
     </div>
 
     <nav class="sidebar-nav">
-        <!-- DASHBOARDS Section -->
-        <div class="nav-section">
+        <!-- DASHBOARDS Section (hide for admins) -->
+        <div class="nav-section" th:if="${user == null or !#strings.equalsIgnoreCase(user.role, 'ADMIN')}">
             <div class="nav-section-title" th:text="#{sidebar.dashboards}">Dashboards</div>
 
             <a href="/pages/realtime-panel" class="nav-item">
@@ -58,7 +58,7 @@
             </a>
         </div>
 
-        <!-- STORE Section -->
+        <!-- STORE Section (user preview mode for admins) -->
         <div class="nav-section">
             <div class="nav-section-title" th:text="#{sidebar.store}">Store</div>
 
@@ -69,7 +69,7 @@
 
             <a href="/pages/cart" class="nav-item">
                 <div class="nav-item-icon">🛒</div>
-                <div class="nav-item-text">Shopping Cart</div>
+                <div class="nav-item-text" th:text="#{sidebar.shoppingCart}">Shopping Cart</div>
             </a>
 
             <a href="/pages/subscription-plans" class="nav-item">
@@ -78,7 +78,7 @@
             </a>
         </div>
 
-        <!-- ACCOUNT Section -->
+        <!-- ACCOUNT Section (user preview mode for admins) -->
         <div class="nav-section">
             <div class="nav-section-title" th:text="#{sidebar.account}">Account</div>
 
@@ -93,53 +93,79 @@
             </a>
         </div>
 
-        <!-- SUPPORT Section -->
+        <!-- SUPPORT Section (admin tools or user preview) -->
         <div class="nav-section">
             <div class="nav-section-title" th:text="#{sidebar.support}">Support</div>
 
-            <a href="/pages/dashboard-support" class="nav-item">
-                <div class="nav-item-icon">💬</div>
-                <div class="nav-item-text" th:text="#{sidebar.contactSupport}">Contact Support</div>
-            </a>
+            <!-- Admin-specific support links -->
+            <div th:if="${user != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+                <a href="/admin/faq-editor" class="nav-item">
+                    <div class="nav-item-icon">📝</div>
+                    <div class="nav-item-text" th:text="#{admin.support.faqEditor}">Edit FAQ</div>
+                </a>
 
-            <a href="/faq" class="nav-item" target="_blank">
-                <div class="nav-item-icon">❓</div>
-                <div class="nav-item-text" th:text="#{nav.faq}">FAQ</div>
-            </a>
+                <a href="/admin/support-tickets" class="nav-item">
+                    <div class="nav-item-icon">📋</div>
+                    <div class="nav-item-text" th:text="#{admin.support.tickets}">View Support Tickets</div>
+                </a>
 
-            <a href="/pages/feedback" class="nav-item">
-                <div class="nav-item-icon">⭐</div>
-                <div class="nav-item-text" th:text="#{sidebar.giveFeedback}">Give Feedback</div>
-            </a>
+                <a href="/admin/feedback" class="nav-item">
+                    <div class="nav-item-icon">⭐</div>
+                    <div class="nav-item-text" th:text="#{admin.support.feedback}">View Feedback</div>
+                </a>
+            </div>
+
+            <!-- User support links (for non-admin users) -->
+            <div th:if="${user == null or !#strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+                <a href="/pages/dashboard-support" class="nav-item">
+                    <div class="nav-item-icon">💬</div>
+                    <div class="nav-item-text" th:text="#{sidebar.contactSupport}">Contact Support</div>
+                </a>
+
+                <a href="/faq" class="nav-item" target="_blank">
+                    <div class="nav-item-icon">❓</div>
+                    <div class="nav-item-text" th:text="#{nav.faq}">FAQ</div>
+                </a>
+
+                <a href="/pages/feedback" class="nav-item">
+                    <div class="nav-item-icon">⭐</div>
+                    <div class="nav-item-text" th:text="#{sidebar.giveFeedback}">Give Feedback</div>
+                </a>
+            </div>
         </div>
 
-        <!-- ADMIN Section (show only for admin users) -->
-        <div class="nav-section" th:if="${user != null and user.role == 'ADMIN'}">
-            <div class="nav-section-title">Admin</div>
+        <!-- ADMIN Section (show only for admin users - case insensitive) -->
+        <div class="nav-section" th:if="${user != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+            <div class="nav-section-title" th:text="#{sidebar.admin}">Admin</div>
 
-            <a href="/pages/admin-security" class="nav-item">
-                <div class="nav-item-icon">🔒</div>
-                <div class="nav-item-text">Security Settings</div>
-            </a>
-
-            <a href="/pages/admin-products" class="nav-item">
-                <div class="nav-item-icon">📦</div>
-                <div class="nav-item-text">Product Catalog</div>
-            </a>
-
-            <a href="/pages/admin-analytics" class="nav-item">
+            <a href="/admin/dashboard" class="nav-item">
                 <div class="nav-item-icon">📊</div>
-                <div class="nav-item-text">Plan Analytics</div>
+                <div class="nav-item-text" th:text="#{sidebar.admin.dashboard}">Dashboard</div>
             </a>
 
-            <a href="/pages/admin-promotions" class="nav-item">
+            <a href="/admin/products" class="nav-item">
+                <div class="nav-item-icon">📦</div>
+                <div class="nav-item-text" th:text="#{sidebar.admin.products}">Products</div>
+            </a>
+
+            <a href="/admin/subscription-plans" class="nav-item">
+                <div class="nav-item-icon">💎</div>
+                <div class="nav-item-text" th:text="#{sidebar.admin.plans}">Subscription Plans</div>
+            </a>
+
+            <a href="/admin/promotions" class="nav-item">
                 <div class="nav-item-icon">🎁</div>
-                <div class="nav-item-text">Promotions</div>
+                <div class="nav-item-text" th:text="#{sidebar.admin.promotions}">Promotions</div>
             </a>
 
-            <a href="/pages/admin-notifications" class="nav-item">
+            <a href="/admin/analytics" class="nav-item">
+                <div class="nav-item-icon">📈</div>
+                <div class="nav-item-text" th:text="#{sidebar.admin.analytics}">Analytics</div>
+            </a>
+
+            <a href="/admin/notifications" class="nav-item">
                 <div class="nav-item-icon">📢</div>
-                <div class="nav-item-text">Send Notifications</div>
+                <div class="nav-item-text" th:text="#{sidebar.admin.notifications}">Notifications</div>
             </a>
         </div>
 

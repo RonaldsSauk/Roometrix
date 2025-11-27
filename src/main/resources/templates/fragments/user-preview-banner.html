@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <!-- Fragment definition for admin user preview banner -->
+</head>
+<body>
+
+<!-- Admin User Preview Banner Fragment -->
+<div th:fragment="userPreviewBanner"
+     th:if="${user != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+     class="user-preview-banner">
+    <div class="user-preview-banner-icon">👁️</div>
+    <div>
+        <div class="user-preview-banner-title">
+            User Preview Mode
+        </div>
+        <div class="user-preview-banner-subtitle">
+            You are viewing this page as a regular user would see it. This is for testing purposes only.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
