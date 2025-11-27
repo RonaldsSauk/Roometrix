@@ -79,34 +79,12 @@
 </section>
 
 <!-- How It Works -->
-<section class="how-it-works-section">
-    <div class="container">
-        <h2 class="section-title text-center mb-5">How It Works</h2>
-        <div class="row g-4">
-            <div class="col-md-4 fade-in-delay-1">
-                <div class="step-card">
-                    <div class="step-number">1</div>
-                    <h5 class="step-title">Install Sensors</h5>
-                    <p class="step-description">Place our plug-and-play sensors in your space. Setup takes minutes, not hours.</p>
-                </div>
-            </div>
-            <div class="col-md-4 fade-in-delay-2">
-                <div class="step-card">
-                    <div class="step-number">2</div>
-                    <h5 class="step-title">Monitor Real-Time</h5>
-                    <p class="step-description">View live data on your dashboard. Track temperature, humidity, CO2, noise, and occupancy.</p>
-                </div>
-            </div>
-            <div class="col-md-4 fade-in-delay-3">
-                <div class="step-card">
-                    <div class="step-number">3</div>
-                    <h5 class="step-title">Get Insights</h5>
-                    <p class="step-description">Receive AI-powered recommendations and predictive alerts to optimize your environment.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+<div
+     th:replace="fragments/how-it-works :: how-it-works-section"></div>
+
+<!--Customer Testimonials-->
+<div
+     th:replace="fragments/testimonials :: testimonials-section"></div>
 
 <!-- CTA Section -->
 <section class="cta-section fade-in-delay-4">
@@ -129,6 +107,9 @@
 
 <!-- Load navbar JavaScript -->
 <script src="/js/navbar.js"></script>
+
+<script src="/js/testimonials-hover.js"></script>
+
 
 </body>
 </html>
