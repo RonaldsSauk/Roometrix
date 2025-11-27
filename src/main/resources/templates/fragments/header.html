@@ -21,6 +21,17 @@
         <div class="live-indicator">
             Live Data
         </div>
+
+        <!-- Language Selector -->
+        <div class="header-language">
+            <select class="header-language-select" id="dashboardLanguageSelect">
+                <option value="en">EN</option>
+                <option value="nl">NL</option>
+                <option value="fr">FR</option>
+                <option value="de">DE</option>
+            </select>
+        </div>
+
         <!-- Plan badge - dynamically set class based on user's plan -->
         <div th:if="${user != null and user.plan == 'Premium'}" class="plan-badge premium">
             <span>Premium</span>

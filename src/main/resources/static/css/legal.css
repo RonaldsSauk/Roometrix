@@ -1,0 +1,145 @@
+/**
+ * LEGAL PAGES STYLES - Roometrix Application
+ *
+ * Styles for all legal documentation and policy pages.
+ * Provides readable, well-structured content presentation.
+ *
+ * Pages Covered:
+ * - Terms of Service
+ * - Privacy Policy
+ * - Cookie Policy
+ * - Refund Policy
+ * - Warranty Information
+ *
+ * Design Pattern: Centered content card with max-width for readability
+ * Typography: Optimized line-height and spacing for long-form content
+ *
+ * @author Paweł Ryfiak
+ */
+
+/* ========================================
+   LEGAL PAGE LAYOUT
+   Full-width section with centered content card
+   ======================================== */
+
+/**
+ * Legal Section Container
+ * Features: Light background, minimum height, centered content
+ */
+.legal-section {
+    padding: 4rem 0;
+    min-height: 60vh;
+    background-color: #F5F5F5;
+}
+
+.legal-content {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 3rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.legal-content h1 {
+    color: var(--dark-blue);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    font-size: 2.5rem;
+}
+
+.legal-content h2 {
+    color: var(--dark-blue);
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.legal-content h2:first-child {
+    margin-top: 0;
+}
+
+.legal-content h3 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+}
+
+.legal-content p,
+.legal-content li {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+.legal-content ul,
+.legal-content ol {
+    padding-left: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.legal-content li {
+    margin-bottom: 0.5rem;
+}
+
+.legal-content a {
+    color: var(--accent-blue);
+    text-decoration: none;
+}
+
+.legal-content a:hover {
+    text-decoration: underline;
+}
+
+.legal-content strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.legal-content code {
+    background-color: #F5F5F5;
+    padding: 0.2rem 0.4rem;
+    border-radius: var(--radius-sm);
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+}
+
+.legal-updated {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+.legal-highlight {
+    background-color: #FFF9C4;
+    padding: 1rem;
+    border-left: 4px solid #FFC107;
+    margin: 1.5rem 0;
+    border-radius: var(--radius-sm);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .legal-section {
+        padding: 2rem 0;
+    }
+
+    .legal-content {
+        padding: 2rem 1.5rem;
+    }
+
+    .legal-content h1 {
+        font-size: 2rem;
+    }
+
+    .legal-content h2 {
+        font-size: 1.35rem;
+    }
+}
+

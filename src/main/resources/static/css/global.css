@@ -1,57 +1,80 @@
-/* Global CSS - Colors, Fonts, Spacing for Roometrix Application */
+/**
+ * GLOBAL CSS - Roometrix Application
+ *
+ * This file contains all global CSS variables, base styles, utility classes,
+ * and footer styles used throughout the Roometrix application.
+ *
+ * Contents:
+ * 1. CSS Variables (colors, spacing, shadows, transitions)
+ * 2. Global Reset & Base Styles
+ * 3. Button Styles (primary, secondary)
+ * 4. Form Controls (inputs, labels)
+ * 5. Utility Classes (text, background, container)
+ * 6. Footer Styles (global footer component)
+ *
+ * @author Paweł Ryfiak
+ */
+
+/* ========================================
+   CSS VARIABLES (Custom Properties)
+   Used throughout the application for consistency
+   ======================================== */
 
 :root {
-    /* Light Blue Palette */
+    /* Light Blue Palette - Main brand colors */
     --primary-blue: #E3F2FD;
     --primary-blue-dark: #BBDEFB;
     --primary-blue-darker: #90CAF9;
     --accent-blue: #64B5F6;
     --dark-blue: #2196F3;
 
-    /* Status Colors */
-    --status-green: #4CAF50;
-    --status-orange: #FF9800;
-    --status-red: #F44336;
-    --status-yellow: #FFC107;
+    /* Status Colors - Used for alerts, notifications, and status indicators */
+    --status-green: #4CAF50;   /* Success, active, online */
+    --status-orange: #FF9800;  /* Warning, pending */
+    --status-red: #F44336;     /* Error, danger, offline */
+    --status-yellow: #FFC107;  /* Caution, info */
 
-    /* Text Colors */
-    --text-primary: #212121;
-    --text-secondary: #757575;
-    --text-light: #BDBDBD;
+    /* Text Colors - Hierarchy for readability */
+    --text-primary: #212121;   /* Main text, headings */
+    --text-secondary: #757575; /* Descriptions, labels */
+    --text-light: #BDBDBD;     /* Disabled, placeholder */
 
-    /* Background Colors */
-    --bg-white: #FFFFFF;
-    --bg-light: #FAFAFA;
-    --bg-gray: #F5F5F5;
+    /* Background Colors - Layering and sections */
+    --bg-white: #FFFFFF;       /* Cards, containers */
+    --bg-light: #FAFAFA;       /* Page background */
+    --bg-gray: #F5F5F5;        /* Alternate sections */
 
-    /* Border & Shadow */
+    /* Border & Shadow - Depth and separation */
     --border-light: #E0E0E0;
     --border-medium: #BDBDBD;
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
-    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12);
-    --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.15);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);   /* Subtle elevation */
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12);   /* Standard cards */
+    --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.15);  /* Prominent elements */
 
-    /* Spacing */
-    --spacing-xs: 0.25rem;
-    --spacing-sm: 0.5rem;
-    --spacing-md: 1rem;
-    --spacing-lg: 1.5rem;
-    --spacing-xl: 2rem;
-    --spacing-xxl: 3rem;
+    /* Spacing - Consistent layout rhythm */
+    --spacing-xs: 0.25rem;  /* 4px */
+    --spacing-sm: 0.5rem;   /* 8px */
+    --spacing-md: 1rem;     /* 16px */
+    --spacing-lg: 1.5rem;   /* 24px */
+    --spacing-xl: 2rem;     /* 32px */
+    --spacing-xxl: 3rem;    /* 48px */
 
-    /* Border Radius */
-    --radius-sm: 6px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-pill: 50px;
+    /* Border Radius - Rounded corners for modern UI */
+    --radius-sm: 6px;       /* Small elements */
+    --radius-md: 12px;      /* Standard cards */
+    --radius-lg: 16px;      /* Large containers */
+    --radius-pill: 50px;    /* Buttons, pills */
 
-    /* Transitions */
-    --transition-fast: 0.15s ease;
-    --transition-normal: 0.3s ease;
-    --transition-slow: 0.5s ease;
+    /* Transitions - Smooth animations */
+    --transition-fast: 0.15s ease;    /* Quick feedback */
+    --transition-normal: 0.3s ease;   /* Standard interactions */
+    --transition-slow: 0.5s ease;     /* Complex animations */
 }
 
-/* Global Reset & Base Styles */
+/* ========================================
+   GLOBAL RESET & BASE STYLES
+   Normalize browser defaults and set base typography
+   ======================================== */
 * {
     margin: 0;
     padding: 0;
@@ -65,7 +88,15 @@ body {
     line-height: 1.6;
 }
 
-/* Button Styles */
+/* ========================================
+   BUTTON STYLES
+   Reusable button components with hover and active states
+   ======================================== */
+
+/**
+ * Primary Button - Main call-to-action
+ * Used for: Submit forms, primary actions, main navigation
+ */
 .btn-primary-custom {
     background-color: var(--dark-blue);
     color: white;
@@ -86,6 +117,15 @@ body {
     color: white;
 }
 
+.btn-primary-custom:active {
+    transform: translateY(0);
+}
+
+/**
+ * Secondary Button - Alternative actions
+ * Used for: Cancel, back, secondary options
+ * Features: Outlined style, inverse colors on hover
+ */
 .btn-secondary-custom {
     background-color: white;
     color: var(--dark-blue);
@@ -104,7 +144,15 @@ body {
     color: white;
 }
 
-/* Form Controls */
+/* ========================================
+   FORM CONTROLS
+   Styled inputs, labels, and form groups
+   ======================================== */
+
+/**
+ * Custom Form Control - Styled text inputs and textareas
+ * Features: Focus states, border animations, consistent sizing
+ */
 .form-control-custom {
     width: 100%;
     padding: 0.75rem 1rem;
@@ -114,12 +162,19 @@ body {
     transition: var(--transition-fast);
 }
 
+/**
+ * Form Control Focus State
+ * Visual feedback when input is active
+ */
 .form-control-custom:focus {
     outline: none;
     border-color: var(--dark-blue);
     box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
 }
 
+/**
+ * Form Label - Consistent label styling
+ */
 .form-label-custom {
     display: block;
     font-weight: 600;
@@ -127,15 +182,26 @@ body {
     margin-bottom: 0.5rem;
 }
 
+/**
+ * Form Group - Vertical spacing between form fields
+ */
 .form-group-custom {
     margin-bottom: 1.5rem;
 }
 
-/* Utility Classes */
+/* ========================================
+   UTILITY CLASSES
+   Helper classes for quick styling
+   ======================================== */
+
 .text-center {
     text-align: center;
 }
 
+/**
+ * Container - Centered content wrapper with max-width
+ * Used for: Page sections, content areas
+ */
 .container {
     width: 100%;
     max-width: 1200px;
@@ -143,94 +209,162 @@ body {
     padding: 0 1rem;
 }
 
+/* Text color utilities */
 .text-primary { color: var(--text-primary) !important; }
 .text-secondary { color: var(--text-secondary) !important; }
 .text-light { color: var(--text-light) !important; }
 
+/* Background color utilities */
 .bg-primary-blue { background-color: var(--primary-blue) !important; }
 .bg-white { background-color: var(--bg-white) !important; }
 
-.rounded-custom { border-radius: var(--radius-md); }
-.rounded-pill-custom { border-radius: var(--radius-pill); }
+/* ========================================
+   FOOTER STYLES
+   Global footer component used across public pages
+   ======================================== */
 
-.shadow-custom-sm { box-shadow: var(--shadow-sm); }
-.shadow-custom-md { box-shadow: var(--shadow-md); }
-.shadow-custom-lg { box-shadow: var(--shadow-lg); }
-
-.mb-custom { margin-bottom: var(--spacing-lg); }
-.mt-custom { margin-top: var(--spacing-lg); }
-.p-custom { padding: var(--spacing-lg); }
-
-/* Status Badge */
-.status-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-pill);
-    font-size: 0.875rem;
-    font-weight: 600;
+/**
+ * Global Footer - Dark footer with links and social media
+ * Layout: Multi-column (company info, quick links, contact)
+ * Features: Dark theme, hover effects, social icons
+ */
+.global-footer {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    padding: 4rem 0 2rem;
+    margin-top: 4rem;
 }
 
-.status-badge.success {
-    background-color: var(--status-green);
-    color: white;
+/**
+ * Footer Title - Section headings in footer
+ */
+.footer-title {
+    color: #ffffff;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
 }
 
-.status-badge.warning {
-    background-color: var(--status-orange);
-    color: white;
+/**
+ * Footer Text - Body text and contact information
+ */
+.footer-text {
+    color: #b0b0b0;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
 }
 
-.status-badge.danger {
-    background-color: var(--status-red);
-    color: white;
+.footer-text a {
+    color: #64B5F6;
+    text-decoration: none;
+    transition: color 0.3s;
 }
 
-.status-badge.info {
-    background-color: var(--accent-blue);
-    color: white;
+.footer-text a:hover {
+    color: #90CAF9;
 }
 
-/* Live Indicator */
-.live-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.75rem;
-    background-color: var(--status-green);
-    color: white;
-    border-radius: var(--radius-pill);
-    font-size: 0.875rem;
-    font-weight: 600;
+/**
+ * Social Links - Horizontal list of social media icons
+ */
+.social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
 
-.live-indicator::before {
-    content: '';
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background-color: white;
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.5;
-    }
-}
-
-/* Icon Wrapper */
-.icon-wrapper {
+/**
+ * Social Link - Individual social media icon button
+ * Features: Hover lift effect, background highlight
+ */
+.social-link {
+    color: #b0b0b0;
+    font-size: 1.75rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: var(--primary-blue);
-    color: var(--dark-blue);
-    font-size: 1.25rem;
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.social-link:hover {
+    transform: translateY(-3px);
+    color: #2196F3;
+    background-color: rgba(33, 150, 243, 0.1);
+}
+
+.social-link i {
+    font-size: 1.75rem;
+}
+
+/**
+ * Footer Links - Vertical list of navigation links
+ */
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 0.75rem;
+}
+
+/**
+ * Footer Link Item - Individual link with hover effect
+ * Animation: Subtle left padding increase on hover
+ */
+.footer-links a {
+    color: #b0b0b0;
+    text-decoration: none;
+    transition: color 0.3s;
+    font-size: 0.95rem;
+}
+
+.footer-links a:hover {
+    color: #2196F3;
+    padding-left: 4px;
+}
+
+/**
+ * Footer Bottom - Copyright and legal links section
+ * Layout: Centered, separated with top border
+ */
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 3rem;
+    padding-top: 2rem;
+    text-align: center;
+}
+
+.footer-bottom p {
+    color: #808080;
+    font-size: 0.875rem;
+    margin: 0.5rem 0;
+}
+
+/* ========================================
+   RESPONSIVE FOOTER
+   Mobile adjustments for footer layout
+   ======================================== */
+
+@media (max-width: 768px) {
+    .global-footer {
+        padding: 3rem 0 1.5rem;
+    }
+
+    .footer-title {
+        font-size: 1.125rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Center social links on mobile */
+    .social-links {
+        justify-content: center;
+    }
 }

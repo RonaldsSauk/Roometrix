@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
@@ -105,114 +106,12 @@
 
 <div th:replace="fragments/footer :: footer"></div>
 
+
+<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<style>
-    .store-section {
-        padding: 4rem 0;
-        min-height: 60vh;
-        background-color: var(--bg-light);
-    }
-
-    .page-title {
-        font-size: 3rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .page-subtitle {
-        font-size: 1.25rem;
-        color: var(--text-secondary);
-    }
-
-    .device-card {
-        background-color: white;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        transition: all 0.3s;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .device-card:hover {
-        transform: translateY(-5px);
-        box-shadow: var(--shadow-lg);
-    }
-
-    .device-card-image {
-        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
-        padding: 3rem;
-        text-align: center;
-        font-size: 5rem;
-    }
-
-    .device-card-content {
-        padding: 2rem;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .device-card-title {
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .device-card-description {
-        color: var(--text-secondary);
-        margin-bottom: 1rem;
-    }
-
-    .device-card-price {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .device-card-features {
-        list-style: none;
-        padding: 0;
-        margin-bottom: 1.5rem;
-        flex: 1;
-    }
-
-    .device-card-features li {
-        padding: 0.5rem 0;
-        color: var(--text-secondary);
-        border-bottom: 1px solid var(--border-light);
-    }
-
-    .device-card-features li:before {
-        content: "✓ ";
-        color: var(--status-green);
-        font-weight: 700;
-    }
-
-    .cta-card {
-        background-color: white;
-        padding: 3rem;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        max-width: 700px;
-        margin: 0 auto;
-    }
-
-    .cta-card h3 {
-        color: var(--dark-blue);
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-
-    .cta-card p {
-        color: var(--text-secondary);
-        margin-bottom: 1.5rem;
-    }
-</style>
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,264 @@
+/**
+ * AUTH PAGES STYLES - Roometrix Application
+ *
+ * Styles for all authentication and user account management pages.
+ * Provides a clean, centered card-based layout with consistent styling.
+ *
+ * Pages Covered:
+ * - Login page
+ * - Signup/Registration page
+ * - Password reset request
+ * - Password reset confirmation
+ * - Email verification
+ *
+ * Design Pattern: Centered card with gradient background
+ * Layout: Single-column, mobile-first responsive design
+ *
+ * @author Paweł Ryfiak
+ */
+
+/* ========================================
+   AUTH PAGE LAYOUT
+   Full-height centered container with gradient
+   ======================================== */
+
+/**
+ * Auth Page Container
+ * Full viewport height with vertical and horizontal centering
+ * Features: Gradient background, padding for mobile
+ */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%);
+    padding: 2rem;
+}
+
+/**
+ * Auth Card - Main content container
+ * Features: White background, rounded corners, shadow, max-width
+ */
+.auth-card {
+    background: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 3rem;
+    width: 100%;
+    max-width: 450px;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/**
+ * Auth Header - Top section with logo and title
+ */
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+/**
+ * Auth Logo - Brand name/icon in header
+ */
+.auth-logo {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--dark-blue);
+    margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+/* ========================================
+   AUTH TABS
+   Login/Signup switcher tabs
+   ======================================== */
+
+/**
+ * Auth Tabs Container - Tab navigation bar
+ */
+.auth-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border-light);
+    margin-bottom: 2rem;
+}
+
+/**
+ * Individual Auth Tab
+ * Features: Hover effects, active border, smooth transition
+ */
+.auth-tab {
+    flex: 1;
+    padding: 1rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition-normal);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.auth-tab.active {
+    color: var(--dark-blue);
+    border-bottom-color: var(--dark-blue);
+}
+
+.auth-tab:hover {
+    color: var(--accent-blue);
+}
+
+/* ========================================
+   FORM ELEMENTS
+   Styled inputs, labels, and buttons for auth forms
+   ======================================== */
+
+.form-label-custom {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.form-group-custom {
+    margin-bottom: 1.5rem;
+}
+
+.form-control-custom {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    transition: var(--transition-normal);
+}
+
+.form-control-custom:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+
+/**
+ * Submit Button - Full-width primary action button
+ */
+.btn-submit {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    background-color: var(--dark-blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition-normal);
+}
+
+.btn-submit:hover {
+    background-color: var(--primary-blue-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+}
+
+/* ========================================
+   AUTH FOOTER & MESSAGES
+   Links and status messages
+   ======================================== */
+
+.auth-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.auth-footer a {
+    color: var(--accent-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/**
+ * Error Message - Red alert for validation errors
+ */
+.error-message {
+    background-color: #FFEBEE;
+    color: var(--status-red);
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--status-red);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/**
+ * Success Message - Green confirmation message
+ */
+.success-message {
+    background-color: #E8F5E9;
+    color: var(--status-green);
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--status-green);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/**
+ * Info Message - Blue informational message
+ */
+.info-message {
+    background-color: #E3F2FD;
+    color: var(--accent-blue);
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--accent-blue);
+}
+
+.forgot-password-link {
+    text-align: right;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.forgot-password-link a {
+    color: var(--accent-blue);
+    text-decoration: none;
+}
+
+.forgot-password-link a:hover {
+    text-decoration: underline;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   Mobile adjustments for auth pages
+   ======================================== */
+
+@media (max-width: 576px) {
+    .auth-page {
+        padding: 1rem;
+    }
+
+    .auth-card {
+        padding: 2rem 1.5rem;
+    }
+
+    .auth-logo {
+        font-size: 1.75rem;
+    }
+}

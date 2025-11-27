@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
@@ -132,148 +133,12 @@
 
 <div th:replace="fragments/footer :: footer"></div>
 
+
+<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<style>
-    .demo-section {
-        padding: 4rem 0;
-        min-height: 60vh;
-    }
-
-    .page-title {
-        font-size: 3rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .page-subtitle {
-        font-size: 1.25rem;
-        color: var(--text-secondary);
-    }
-
-    .section-title {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 2rem;
-    }
-
-    .video-container {
-        max-width: 900px;
-        margin: 0 auto;
-    }
-
-    .video-placeholder {
-        background: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary-blue-dark) 100%);
-        border-radius: var(--radius-md);
-        padding: 8rem 2rem;
-        text-align: center;
-        color: white;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-    .video-placeholder:hover {
-        transform: scale(1.02);
-        box-shadow: var(--shadow-lg);
-    }
-
-    .video-play-button {
-        font-size: 4rem;
-        margin-bottom: 1rem;
-    }
-
-    .video-placeholder p {
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-    }
-
-    .demo-feature-card {
-        background-color: white;
-        padding: 2rem;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        text-align: center;
-        height: 100%;
-        transition: all 0.3s;
-    }
-
-    .demo-feature-card:hover {
-        transform: translateY(-5px);
-        box-shadow: var(--shadow-lg);
-    }
-
-    .demo-feature-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-    }
-
-    .demo-feature-title {
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .demo-feature-text {
-        color: var(--text-secondary);
-        margin: 0;
-    }
-
-    .screenshot-card {
-        background-color: white;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        transition: all 0.3s;
-    }
-
-    .screenshot-card:hover {
-        transform: translateY(-5px);
-        box-shadow: var(--shadow-lg);
-    }
-
-    .screenshot-placeholder {
-        background: linear-gradient(135deg, var(--primary-blue) 0%, #FFFFFF 100%);
-        padding: 4rem;
-        text-align: center;
-        font-size: 5rem;
-    }
-
-    .screenshot-title {
-        padding: 1rem 1.5rem 0.5rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin: 0;
-    }
-
-    .screenshot-description {
-        padding: 0 1.5rem 1.5rem;
-        color: var(--text-secondary);
-        margin: 0;
-    }
-
-    .demo-cta-card {
-        background-color: white;
-        padding: 3rem;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        max-width: 700px;
-        margin: 0 auto;
-    }
-
-    .demo-cta-card h3 {
-        color: var(--dark-blue);
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-
-    .demo-cta-card p {
-        color: var(--text-secondary);
-        margin-bottom: 2rem;
-    }
-</style>
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
 
 </body>
 </html>

@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
@@ -116,104 +117,12 @@
 
 <div th:replace="fragments/footer :: footer"></div>
 
+
+<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<style>
-    .about-section {
-        padding: 4rem 0;
-        min-height: 60vh;
-    }
-
-    .page-title {
-        font-size: 3rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .page-subtitle {
-        font-size: 1.25rem;
-        color: var(--text-secondary);
-    }
-
-    .section-title {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1.5rem;
-    }
-
-    .section-text {
-        font-size: 1.1rem;
-        color: var(--text-secondary);
-        line-height: 1.7;
-        margin-bottom: 1rem;
-    }
-
-    .image-placeholder {
-        background-color: var(--primary-blue);
-        border-radius: var(--radius-md);
-        padding: 4rem;
-        text-align: center;
-        font-size: 8rem;
-        box-shadow: var(--shadow-sm);
-    }
-
-    .value-card {
-        background-color: white;
-        padding: 2rem;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        text-align: center;
-        height: 100%;
-        transition: all 0.3s;
-    }
-
-    .value-card:hover {
-        transform: translateY(-5px);
-        box-shadow: var(--shadow-lg);
-    }
-
-    .value-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-    }
-
-    .value-title {
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 1rem;
-    }
-
-    .value-text {
-        color: var(--text-secondary);
-        margin: 0;
-    }
-
-    .team-card {
-        background-color: white;
-        padding: 2rem;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        text-align: center;
-    }
-
-    .team-avatar {
-        font-size: 5rem;
-        margin-bottom: 1rem;
-    }
-
-    .team-name {
-        font-weight: 700;
-        color: var(--dark-blue);
-        margin-bottom: 0.5rem;
-    }
-
-    .team-role {
-        color: var(--text-secondary);
-        margin: 0;
-    }
-</style>
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
 
 </body>
 </html>

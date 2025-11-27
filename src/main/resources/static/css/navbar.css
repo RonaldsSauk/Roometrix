@@ -79,6 +79,66 @@
     color: #2196F3;
 }
 
+.roometrix-navbar-language {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    margin-right: 1.5rem;
+    position: relative;
+}
+
+.roometrix-language-select {
+    padding: 0.6rem 0.8rem;
+    border: none;
+    background-color: transparent;
+    color: #212121;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+    box-shadow: 0 0 0 0 transparent;
+}
+
+.roometrix-language-select:focus-within {
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.15);
+}
+
+.roometrix-language-select:hover {
+    background-color: rgba(33, 150, 243, 0.08);
+    color: #2196F3;
+}
+
+.roometrix-language-select:focus {
+    background-color: rgba(33, 150, 243, 0.12);
+    color: #2196F3;
+}
+
+.roometrix-language-select option {
+    background-color: #FFFFFF;
+    color: #212121;
+    padding: 0.75rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.roometrix-language-select option:hover {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: #2196F3;
+}
+
+.roometrix-language-select option:checked {
+    background-color: #2196F3;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
 .roometrix-navbar-actions {
     display: flex;
     gap: 1rem;
@@ -134,7 +194,22 @@
     font-size: 1.5rem;
     cursor: pointer;
     color: #212121;
-    padding: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.roometrix-mobile-toggle:hover {
+    background-color: rgba(33, 150, 243, 0.08);
+    box-shadow: 0 0 0 8px rgba(33, 150, 243, 0.1);
+    color: #2196F3;
+}
+
+.roometrix-mobile-toggle:active {
+    background-color: rgba(33, 150, 243, 0.15);
+    box-shadow: 0 0 0 8px rgba(33, 150, 243, 0.15);
+    transform: scale(0.95);
 }
 
 .roometrix-mobile-menu {
@@ -158,9 +233,80 @@
     color: #2196F3;
 }
 
+.roometrix-mobile-language {
+    padding: 0.75rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.roometrix-mobile-language-label {
+    color: #757575;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.roometrix-language-select-mobile {
+    padding: 0.75rem;
+    border: none;
+    background-color: rgba(33, 150, 243, 0.08);
+    color: #212121;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+}
+
+.roometrix-language-select-mobile:focus {
+    background-color: rgba(33, 150, 243, 0.15);
+    color: #2196F3;
+}
+
+.roometrix-language-select-mobile option {
+    background-color: #FFFFFF;
+    color: #212121;
+    padding: 0.75rem;
+    font-weight: 500;
+}
+
+.roometrix-language-select-mobile option:hover {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: #2196F3;
+}
+
+.roometrix-language-select-mobile option:checked {
+    background-color: #2196F3;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Global language selector option styling */
+select[class*="language-select"] {
+    box-sizing: border-box;
+}
+
+select[class*="language-select"] option {
+    padding: 0.5rem 0.75rem;
+    line-height: 1.6;
+    border-radius: 4px;
+    margin: 2px 0;
+}
+
 /* Desktop: Show navbar, hide mobile */
 @media (min-width: 993px) {
     .roometrix-navbar-links {
+        display: flex !important;
+    }
+
+    .roometrix-navbar-language {
         display: flex !important;
     }
 
@@ -183,6 +329,10 @@
         display: none !important;
     }
 
+    .roometrix-navbar-language {
+        display: none !important;
+    }
+
     .roometrix-navbar-actions {
         display: none !important;
     }
@@ -193,6 +343,36 @@
 
     .roometrix-navbar-content {
         gap: 0.5rem;
+    }
+}
+
+/* Mobile menu active state - MUST BE AFTER media queries for specificity */
+@media (max-width: 992px) {
+    .roometrix-mobile-menu.active {
+        display: flex !important;
+        flex-direction: column !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        max-height: 1000px !important;
+        animation: slideDown 0.3s ease !important;
+    }
+}
+
+/* Force show active menu - highest specificity */
+.roometrix-mobile-menu.active {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* Slide down animation */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
