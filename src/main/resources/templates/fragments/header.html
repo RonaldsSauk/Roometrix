@@ -32,14 +32,8 @@
             </select>
         </div>
 
-        <!-- Plan badge - dynamically set class based on user's plan -->
-        <div th:if="${user != null and user.plan == 'Premium'}" class="plan-badge premium">
-            <span th:text="#{header.plan.premium}">Premium</span>
-        </div>
-        <div th:if="${user != null and user.plan == 'Enterprise'}" class="plan-badge enterprise">
-            <span th:text="#{header.plan.enterprise}">Enterprise</span>
-        </div>
-        <div th:if="${user == null or (user.plan != 'Premium' and user.plan != 'Enterprise')}" class="plan-badge">
+        <!-- Plan badge - default to Free (subscription plans not implemented yet) -->
+        <div th:if="${user != null}" class="plan-badge">
             <span th:text="#{header.plan.free}">Free</span>
         </div>
         <!-- User avatar with initials -->

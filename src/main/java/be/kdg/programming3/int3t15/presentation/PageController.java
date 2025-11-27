@@ -25,23 +25,9 @@ public class PageController {
     }
 
     /**
-     * Login page - public access
-     * Shows login form with tabs for login/signup
+     * Note: Login and registration are now handled by UserController
+     * GET & POST /login -> UserController
+     * GET & POST /register -> UserController
      */
-    @GetMapping("/login")
-    public String showLoginPage() {
-        log.info("Showing login page");
-        return "auth/login-dashboard";
-    }
-
-    /**
-     * Signup page - public access
-     * Shows registration form with tabs for login/signup
-     */
-    @GetMapping("/signup")
-    public String showSignupPage() {
-        log.info("Showing signup page");
-        return "auth/signup";
-    }
 }
 

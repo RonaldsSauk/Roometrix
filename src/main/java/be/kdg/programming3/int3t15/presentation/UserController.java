@@ -4,10 +4,9 @@ import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
 @Controller("/register")
 @Slf4j
@@ -23,34 +22,42 @@ public class UserController {
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("user", new User());
-        return "auth/register";
+        return "auth/signup";
     }
 
     @PostMapping("/register")
-    public String processRegisterForm(@ModelAttribute("user") User user, Model model) {
+    public String processRegisterForm(@ModelAttribute("user") User user, Model model, HttpSession session) {
 
         //check if email exists
         if ((userService.findByEmail(user.getEmail()) != null) &&
                 (userService.findByUsername(user.getUsername())) != null) {
             model.addAttribute("emailError", "Email already in use");
             log.info("Email {} already in use", user.getEmail());
-            return "auth/register";
+            model.addAttribute("user", user);
+            return "auth/signup";
         }
 
         //check if username exists
         if (userService.findByUsername(user.getUsername()) != null) {
             model.addAttribute("usernameError", "Username already in use");
             log.info("Username {} already in use", user.getUsername());
-            return "auth/register";
+            model.addAttribute("user", user);
+            return "auth/signup";
         }
+
         log.info("Registering user: {}", user.getUsername());
         userService.saveUser(user);
-        return "auth/register";
+
+        // Automatically log in the user after successful registration
+        session.setAttribute("loggedInUser", user);
+        log.info("User {} registered and logged in successfully", user.getUsername());
+
+        return "redirect:/pages/realtime-panel";
     }
 
     @GetMapping("/login")
     public String showLoginForm() {
-        return "auth/login";
+        return "auth/login-dashboard";
     }
 
     @PostMapping("/login")
@@ -64,18 +71,10 @@ public class UserController {
         if (user == null) {
             model.addAttribute("loginError", "Invalid email or password");
             log.info("Login failed for email: {}", email);
-            return "auth/login";
+            return "auth/login-dashboard";
         }
 
-        // Here you would normally check the password using a password encoder
 
-//        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-//
-//        if (encoder.matches(password, user.getPassword())) {
-//            session.setAttribute("loggedInUser", user);
-//            log.info("User {} logged in successfully", user.getUsername());
-//            return "redirect:/SensorData";
-//        }
 
 
 
@@ -83,9 +82,11 @@ public class UserController {
         if (password.equals(user.getPassword())) {
             session.setAttribute("loggedInUser", user);
             log.info("User {} logged in successfully", user.getUsername());
-            return "redirect:/";
+            return "redirect:/pages/realtime-panel";
         }
-        return "auth/login";
+
+        model.addAttribute("loginError", "Invalid email or password");
+        return "auth/login-dashboard";
     }
 
     @GetMapping("/index")
