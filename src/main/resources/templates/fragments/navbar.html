@@ -1,6 +1,6 @@
+﻿﻿<!DOCTYPE html>
 <!DOCTYPE html>
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <!-- Navbar Fragment - Include /css/navbar.css and /js/navbar.js in your page -->
 <nav th:fragment="navbar" class="roometrix-global-navbar">
     <div class="roometrix-navbar-container">
@@ -14,18 +14,18 @@
 
             <!-- Desktop Navigation -->
             <div class="roometrix-navbar-links">
-                <a href="/" class="roometrix-navbar-link">Home</a>
-                <a href="/about" class="roometrix-navbar-link">About</a>
-                <a href="/store" class="roometrix-navbar-link">Store</a>
-                <a href="/pricing" class="roometrix-navbar-link">Pricing</a>
-                <a href="/demo" class="roometrix-navbar-link">Demo</a>
-                <a href="/contact" class="roometrix-navbar-link">Contact</a>
-                <a href="/faq" class="roometrix-navbar-link">FAQ</a>
+                <a href="/" class="roometrix-navbar-link" th:text="#{nav.home}">Home</a>
+                <a href="/about" class="roometrix-navbar-link" th:text="#{nav.about}">About</a>
+                <a href="/store" class="roometrix-navbar-link" th:text="#{nav.store}">Store</a>
+                <a href="/pricing" class="roometrix-navbar-link" th:text="#{nav.pricing}">Pricing</a>
+                <a href="/demo" class="roometrix-navbar-link" th:text="#{nav.demo}">Demo</a>
+                <a href="/contact" class="roometrix-navbar-link" th:text="#{nav.contact}">Contact</a>
+                <a href="/faq" class="roometrix-navbar-link" th:text="#{nav.faq}">FAQ</a>
             </div>
 
             <!-- Language Selector (Desktop) -->
             <div class="roometrix-navbar-language">
-                <select class="roometrix-language-select" id="languageSelect">
+                <select class="roometrix-language-select" id="languageSelect" th:aria-label="#{app.language}">
                     <option value="en">🇬🇧 EN</option>
                     <option value="nl">🇳🇱 NL</option>
                     <option value="fr">🇫🇷 FR</option>
@@ -35,8 +35,8 @@
 
             <!-- Auth Buttons -->
             <div class="roometrix-navbar-actions">
-                <a href="/pages/login" class="roometrix-btn-secondary">Login</a>
-                <a href="/pages/signup" class="roometrix-btn-primary">Sign Up</a>
+                <a href="/pages/login" class="roometrix-btn-secondary" th:text="#{nav.login}">Login</a>
+                <a href="/pages/signup" class="roometrix-btn-primary" th:text="#{nav.signup}">Sign Up</a>
             </div>
 
             <!-- Mobile Menu Toggle -->

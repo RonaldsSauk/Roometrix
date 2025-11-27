@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <!-- Fragment definition for header component -->
 </head>
@@ -10,21 +10,21 @@
     <div class="header-left">
         <div class="header-logo" id="mobileMenuTrigger">
             <div class="header-logo-icon">R</div>
-            <span>Roometrix</span>
+            <span th:text="#{app.name}">Roometrix</span>
         </div>
         <div class="header-timestamp">
-            <span>Last updated: </span>
-            <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}">2025-11-26 20:00:00</span>
+            <span th:text="#{header.lastUpdated} + ': '">Last updated: </span>
+            <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}">2025-11-27 00:00:00</span>
         </div>
     </div>
     <div class="header-right">
-        <div class="live-indicator">
+        <div class="live-indicator" th:text="#{header.liveData}">
             Live Data
         </div>
 
         <!-- Language Selector -->
         <div class="header-language">
-            <select class="header-language-select" id="dashboardLanguageSelect">
+            <select class="header-language-select" id="dashboardLanguageSelect" th:aria-label="#{app.language}">
                 <option value="en">EN</option>
                 <option value="nl">NL</option>
                 <option value="fr">FR</option>
@@ -34,13 +34,13 @@
 
         <!-- Plan badge - dynamically set class based on user's plan -->
         <div th:if="${user != null and user.plan == 'Premium'}" class="plan-badge premium">
-            <span>Premium</span>
+            <span th:text="#{header.plan.premium}">Premium</span>
         </div>
         <div th:if="${user != null and user.plan == 'Enterprise'}" class="plan-badge enterprise">
-            <span>Enterprise</span>
+            <span th:text="#{header.plan.enterprise}">Enterprise</span>
         </div>
         <div th:if="${user == null or (user.plan != 'Premium' and user.plan != 'Enterprise')}" class="plan-badge">
-            <span>Free</span>
+            <span th:text="#{header.plan.free}">Free</span>
         </div>
         <!-- User avatar with initials -->
         <div class="user-avatar" th:title="${user != null ? user.username : 'User'}">

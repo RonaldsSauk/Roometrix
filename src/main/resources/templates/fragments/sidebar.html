@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+﻿﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 
 <aside th:fragment="sidebar" class="sidebar" id="sidebar">
     <!-- Close Button (Mobile Only) -->
@@ -15,56 +15,56 @@
     <nav class="sidebar-nav">
         <!-- DASHBOARDS Section -->
         <div class="nav-section">
-            <div class="nav-section-title">Dashboards</div>
+            <div class="nav-section-title" th:text="#{sidebar.dashboards}">Dashboards</div>
 
             <a href="/pages/realtime-panel" class="nav-item">
                 <div class="nav-item-icon">📊</div>
-                <div class="nav-item-text">Real-Time Panel</div>
+                <div class="nav-item-text" th:text="#{sidebar.realtimePanel}">Real-Time Panel</div>
             </a>
 
             <a href="/pages/occupancy-heatmap" class="nav-item">
                 <div class="nav-item-icon">🗺️</div>
-                <div class="nav-item-text">Occupancy Heatmap</div>
+                <div class="nav-item-text" th:text="#{sidebar.occupancyHeatmap}">Occupancy Heatmap</div>
             </a>
 
             <a href="/pages/time-trends" class="nav-item">
                 <div class="nav-item-icon">📈</div>
-                <div class="nav-item-text">Time-Series Trends</div>
+                <div class="nav-item-text" th:text="#{sidebar.timeSeriesTrends}">Time-Series Trends</div>
             </a>
 
             <a href="/pages/combined-metrics" class="nav-item">
                 <div class="nav-item-icon">📉</div>
-                <div class="nav-item-text">Combined Metrics</div>
+                <div class="nav-item-text" th:text="#{sidebar.combinedMetrics}">Combined Metrics</div>
             </a>
 
             <a href="/pages/distribution" class="nav-item">
                 <div class="nav-item-icon">📊</div>
-                <div class="nav-item-text">Distribution Analysis</div>
+                <div class="nav-item-text" th:text="#{sidebar.distributionAnalysis}">Distribution Analysis</div>
             </a>
 
             <a href="/pages/correlation" class="nav-item">
                 <div class="nav-item-icon">🔗</div>
-                <div class="nav-item-text">Correlation Analysis</div>
+                <div class="nav-item-text" th:text="#{sidebar.correlationAnalysis}">Correlation Analysis</div>
             </a>
 
             <a href="/pages/predictive-analytics" class="nav-item">
                 <div class="nav-item-icon">🔮</div>
-                <div class="nav-item-text">Predictive Analytics</div>
+                <div class="nav-item-text" th:text="#{sidebar.predictiveAnalytics}">Predictive Analytics</div>
             </a>
 
             <a href="/pages/forecast" class="nav-item">
                 <div class="nav-item-icon">⏰</div>
-                <div class="nav-item-text">24-Hour Forecast</div>
+                <div class="nav-item-text" th:text="#{sidebar.forecast24h}">24-Hour Forecast</div>
             </a>
         </div>
 
         <!-- STORE Section -->
         <div class="nav-section">
-            <div class="nav-section-title">Store</div>
+            <div class="nav-section-title" th:text="#{sidebar.store}">Store</div>
 
             <a href="/pages/store" class="nav-item">
                 <div class="nav-item-icon">🛒</div>
-                <div class="nav-item-text">Device Store</div>
+                <div class="nav-item-text" th:text="#{sidebar.deviceStore}">Device Store</div>
             </a>
 
             <a href="/pages/cart" class="nav-item">
@@ -74,42 +74,42 @@
 
             <a href="/pages/subscription-plans" class="nav-item">
                 <div class="nav-item-icon">💎</div>
-                <div class="nav-item-text">Subscription Plans</div>
+                <div class="nav-item-text" th:text="#{sidebar.subscriptionPlans}">Subscription Plans</div>
             </a>
         </div>
 
         <!-- ACCOUNT Section -->
         <div class="nav-section">
-            <div class="nav-section-title">Account</div>
+            <div class="nav-section-title" th:text="#{sidebar.account}">Account</div>
 
             <a href="/pages/subscription-management" class="nav-item">
                 <div class="nav-item-icon">⚙️</div>
-                <div class="nav-item-text">Manage Subscription</div>
+                <div class="nav-item-text" th:text="#{sidebar.manageSubscription}">Manage Subscription</div>
             </a>
 
             <a href="/pages/user-settings" class="nav-item">
                 <div class="nav-item-icon">👤</div>
-                <div class="nav-item-text">User Settings</div>
+                <div class="nav-item-text" th:text="#{sidebar.userSettings}">User Settings</div>
             </a>
         </div>
 
         <!-- SUPPORT Section -->
         <div class="nav-section">
-            <div class="nav-section-title">Support</div>
+            <div class="nav-section-title" th:text="#{sidebar.support}">Support</div>
 
             <a href="/pages/dashboard-support" class="nav-item">
                 <div class="nav-item-icon">💬</div>
-                <div class="nav-item-text">Contact Support</div>
+                <div class="nav-item-text" th:text="#{sidebar.contactSupport}">Contact Support</div>
             </a>
 
             <a href="/faq" class="nav-item" target="_blank">
                 <div class="nav-item-icon">❓</div>
-                <div class="nav-item-text">FAQ</div>
+                <div class="nav-item-text" th:text="#{nav.faq}">FAQ</div>
             </a>
 
             <a href="/pages/feedback" class="nav-item">
                 <div class="nav-item-icon">⭐</div>
-                <div class="nav-item-text">Give Feedback</div>
+                <div class="nav-item-text" th:text="#{sidebar.giveFeedback}">Give Feedback</div>
             </a>
         </div>
 
