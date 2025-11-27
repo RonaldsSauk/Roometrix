@@ -22,7 +22,7 @@ public class UserController {
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("user", new User());
-        return "auth/signup";
+        return "auth/register";
     }
 
     @PostMapping("/register")
@@ -34,7 +34,7 @@ public class UserController {
             model.addAttribute("emailError", "Email already in use");
             log.info("Email {} already in use", user.getEmail());
             model.addAttribute("user", user);
-            return "auth/signup";
+            return "auth/register";
         }
 
         //check if username exists
@@ -42,7 +42,7 @@ public class UserController {
             model.addAttribute("usernameError", "Username already in use");
             log.info("Username {} already in use", user.getUsername());
             model.addAttribute("user", user);
-            return "auth/signup";
+            return "auth/register";
         }
 
         log.info("Registering user: {}", user.getUsername());
@@ -57,7 +57,7 @@ public class UserController {
 
     @GetMapping("/login")
     public String showLoginForm() {
-        return "auth/login-dashboard";
+        return "auth/login";
     }
 
     @PostMapping("/login")
@@ -71,7 +71,7 @@ public class UserController {
         if (user == null) {
             model.addAttribute("loginError", "Invalid email or password");
             log.info("Login failed for email: {}", email);
-            return "auth/login-dashboard";
+            return "auth/login";
         }
 
 
@@ -86,7 +86,7 @@ public class UserController {
         }
 
         model.addAttribute("loginError", "Invalid email or password");
-        return "auth/login-dashboard";
+        return "auth/login";
     }
 
     @GetMapping("/index")
