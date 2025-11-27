@@ -5,6 +5,7 @@ import be.kdg.programming3.int3t15.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
@@ -70,5 +71,52 @@ public class UserServiceImpl implements UserService {
     @Override
     public User findByUsername(String username) {
         return userRepository.findByUsername(username);
+    }
+
+    @Override
+    public String generatePasswordResetToken(String email) {
+        User user = userRepository.findByEmail(email);
+        if (user == null) return null;
+
+        String token = UUID.randomUUID().toString();
+        user.setResetToken(token);
+        user.setTokenExpireAt(LocalDateTime.now().plusHours(24));
+
+        userRepository.save(user);
+        return token;
+    }
+
+    @Override
+    public boolean validatePasswordResetToken(String token) {
+        User user = userRepository.findByResetToken(token);
+
+        if (user == null) return false;
+        if (user.getTokenExpireAt() == null) return false;
+
+        return user.getTokenExpireAt().isAfter(LocalDateTime.now());
+    }
+
+    @Override
+    public boolean resetPasswordWithToken(String token, String newPassword) {
+        User user = userRepository.findByResetToken(token);
+
+        if (user == null) return false;
+        if (user.getTokenExpireAt() == null) return false;
+        if (user.getTokenExpireAt().isBefore(LocalDateTime.now())) return false;
+
+        // no hashing yet
+        user.setPassword(newPassword);
+
+        // clear token after use
+        user.setResetToken(null);
+        user.setTokenExpireAt(null);
+
+        userRepository.save(user);
+        return true;
+    }
+
+    @Override
+    public User findByResetToken(String token) {
+        return userRepository.findByResetToken(token);
     }
 }

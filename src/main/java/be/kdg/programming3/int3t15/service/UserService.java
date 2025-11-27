@@ -31,4 +31,10 @@ public interface UserService {
      * @return the user entity if found, null otherwise
      */
     User findByUsername(String username);
+
+    String generatePasswordResetToken(String email);
+    boolean validatePasswordResetToken(String token);
+    boolean resetPasswordWithToken(String token, String newPassword);
+    User findByResetToken(String token);
+
 }

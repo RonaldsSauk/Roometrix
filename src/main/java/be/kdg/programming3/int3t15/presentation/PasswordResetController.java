@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.service.EmailService;
 import be.kdg.programming3.int3t15.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +21,11 @@ import java.util.Map;
 public class PasswordResetController {
 
     private final UserService userService;
+    private final EmailService emailService;
 
-    public PasswordResetController(UserService userService) {
+    public PasswordResetController(UserService userService, EmailService emailService) {
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -54,25 +57,22 @@ public class PasswordResetController {
      * @return ResponseEntity with JSON body containing status and message
      */
     @PostMapping("/reset-request")
-    @ResponseBody
-    public ResponseEntity<Map<String, String>> requestPasswordReset(@RequestParam String email) {
-        Map<String, String> response = new HashMap<>();
+    public String requestPasswordReset(@RequestParam String email, Model model) {
 
-//        String token = userService.generatePasswordResetToken(email);
-//
-//        if (token != null) {
-//            response.put("message", "Password reset email sent successfully. Please check your email.");
-//            response.put("status", "success");
-//            log.info("Password reset requested for email: {}", email);
-//            return ResponseEntity.ok(response);
-//        } else {
-//            response.put("message", "Email address not found.");
-//            response.put("status", "error");
-//            log.warn("Password reset failed - email not found: {}", email);
-//            return ResponseEntity.badRequest().body(response);
-//        }
-        return null;
+        String token = userService.generatePasswordResetToken(email);
+
+        if (token == null) {
+            model.addAttribute("error", "Email address not found.");
+            return "auth/reset-request";
+        }
+
+        User user = userService.findByEmail(email);
+        emailService.sendPasswordResetEmail(email, user.getUsername(), token);
+
+        model.addAttribute("success", "Password reset email sent successfully.");
+        return "auth/reset-request";
     }
+
 
     /**
      * Displays the password reset form with the token pre-filled.
@@ -86,16 +86,23 @@ public class PasswordResetController {
      */
     @GetMapping("/reset")
     public String showResetForm(@RequestParam String token, Model model) {
-//        if (!userService.validatePasswordResetToken(token)) {
-//            model.addAttribute("error", "Invalid or expired password reset link.");
-//            log.warn("Invalid or expired token attempted: {}", token);
-//            return "auth/password-reset";
-//        }
-//
-//        User user = userService.findByPasswordResetToken(token);
-//        model.addAttribute("token", token);
-//        model.addAttribute("email", user.getEmail());
+
+        if (!userService.validatePasswordResetToken(token)) {
+            model.addAttribute("error", "Invalid or expired password reset link.");
+            return "auth/password-reset";
+        }
+
+        User user = userService.findByResetToken(token);
+
+        model.addAttribute("token", token);
+        model.addAttribute("email", user.getEmail());
+
         return "auth/password-reset";
+    }
+
+    @GetMapping("/reset-request")
+    public String showResetRequestPage() {
+        return "auth/reset-request";
     }
 
     /**
@@ -119,28 +126,20 @@ public class PasswordResetController {
             @RequestParam String confirmPassword,
             Model model) {
 
-        // Validate passwords match
         if (!newPassword.equals(confirmPassword)) {
             model.addAttribute("error", "Passwords do not match.");
             model.addAttribute("token", token);
             model.addAttribute("email", email);
-            log.warn("Password reset failed - passwords don't match for email: {}", email);
             return "auth/password-reset";
         }
 
-        // Reset password with token validation
-//        boolean success = userService.resetPasswordWithToken(token, newPassword);
-//
-//        if (success) {
-//            model.addAttribute("success", "Password reset successfully. You can now log in with your new password.");
-//            log.info("Password reset successfully for email: {}", email);
-//        } else {
-//            model.addAttribute("error", "Password reset failed. The link may have expired.");
-//            model.addAttribute("token", token);
-//            model.addAttribute("email", email);
-//            log.error("Password reset failed for email: {}", email);
-//        }
+        boolean success = userService.resetPasswordWithToken(token, newPassword);
 
+        if (!success) {
+            model.addAttribute("error", "Password reset failed. Token may be invalid or expired.");
+            return "auth/password-reset";
+        }
+        model.addAttribute("success", "Password reset successfully! You can now log in.");
         return "auth/password-reset";
     }
 }
