@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.service.EmailService;
 import be.kdg.programming3.int3t15.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final  EmailService emailService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, EmailService emailService) {
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     @GetMapping("/register")
@@ -29,8 +32,7 @@ public class UserController {
     public String processRegisterForm(@ModelAttribute("user") User user, Model model, HttpSession session) {
 
         //check if email exists
-        if ((userService.findByEmail(user.getEmail()) != null) &&
-                (userService.findByUsername(user.getUsername())) != null) {
+        if ((userService.findByEmail(user.getEmail()) != null)) {
             model.addAttribute("emailError", "Email already in use");
             log.info("Email {} already in use", user.getEmail());
             model.addAttribute("user", user);
@@ -47,6 +49,13 @@ public class UserController {
 
         log.info("Registering user: {}", user.getUsername());
         userService.saveUser(user);
+
+        try {
+            emailService.sendAccountCreationEmail(user.getEmail(), user.getUsername());
+        } catch (Exception e) {
+            log.error("Could not send registration confirmation email to {}", user.getEmail());
+            // do NOT fail registration
+        }
 
         // Automatically log in the user after successful registration
         session.setAttribute("loggedInUser", user);
