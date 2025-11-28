@@ -2,7 +2,9 @@ package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.EmailService;
+import be.kdg.programming3.int3t15.service.LoginAttemptService;
 import be.kdg.programming3.int3t15.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -16,10 +18,12 @@ public class UserController {
 
     private final UserService userService;
     private final  EmailService emailService;
+    private final LoginAttemptService loginAttemptService;
 
-    public UserController(UserService userService, EmailService emailService) {
+    public UserController(UserService userService, EmailService emailService, LoginAttemptService loginAttemptService) {
         this.userService = userService;
         this.emailService = emailService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/register")
@@ -73,29 +77,41 @@ public class UserController {
     public String processLoginForm(@RequestParam String email,
                                    @RequestParam String password,
                                    Model model,
+                                   HttpServletRequest request,
                                    HttpSession session) {
 
-        User user = userService.findByEmail(email);
+        String ip = request.getRemoteAddr();
 
-        if (user == null) {
-            model.addAttribute("loginError", "Invalid email or password");
-            log.info("Login failed for email: {}", email);
+        if (loginAttemptService.isBlocked(ip)) {
+            long minutes = loginAttemptService.getMinutesLeft(ip);
+            model.addAttribute("loginError", "Too many attempts. Try again in " + minutes + " minutes.");
             return "auth/login";
         }
 
+        User user = userService.findByEmail(email);
 
+        if (user == null || !password.equals(user.getPassword())) {
+            loginAttemptService.recordFailedAttempt(ip);
+            model.addAttribute("loginError", "Invalid email or password");
+            return "auth/login";
+        }
 
+        // SUCCESS
+        loginAttemptService.recordSuccess(ip);
+        session.setAttribute("loggedInUser", user);
+        return "redirect:/pages/realtime-panel";
 
 
         // For development purposes only (not secure)
-        if (password.equals(user.getPassword())) {
-            session.setAttribute("loggedInUser", user);
-            log.info("User {} logged in successfully", user.getUsername());
-            return "redirect:/pages/realtime-panel";
-        }
-
-        model.addAttribute("loginError", "Invalid email or password");
-        return "auth/login";
+//        if (password.equals(user.getPassword())) {
+//            loginAttemptService.recordSuccess(ip);
+//            session.setAttribute("loggedInUser", user);
+//            log.info("User {} logged in successfully", user.getUsername());
+//            return "redirect:/pages/realtime-panel";
+//        }
+//
+//        model.addAttribute("loginError", "Invalid email or password");
+//        return "auth/login";
     }
 
     @GetMapping("/index")
