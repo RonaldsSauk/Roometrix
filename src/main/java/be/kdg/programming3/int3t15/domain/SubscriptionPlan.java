@@ -3,6 +3,8 @@ package be.kdg.programming3.int3t15.domain;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Entity representing subscription plans offered by the company
@@ -27,11 +29,18 @@ public class SubscriptionPlan {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(precision = 3, scale = 2)
+    private BigDecimal discount = BigDecimal.ZERO; // 0.00 to 1.00 (0% to 100%)
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "subscriptionPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("displayOrder ASC")
+    private List<SubscriptionPlanBulletPoint> bulletPoints = new ArrayList<>();
 
     public SubscriptionPlan() {
     }
@@ -99,6 +108,14 @@ public class SubscriptionPlan {
         this.active = active;
     }
 
+    public BigDecimal getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(BigDecimal discount) {
+        this.discount = discount;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -113,6 +130,14 @@ public class SubscriptionPlan {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<SubscriptionPlanBulletPoint> getBulletPoints() {
+        return bulletPoints;
+    }
+
+    public void setBulletPoints(List<SubscriptionPlanBulletPoint> bulletPoints) {
+        this.bulletPoints = bulletPoints;
     }
 }
 

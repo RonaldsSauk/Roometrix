@@ -44,6 +44,12 @@
                             <div class="device-card-description" th:text="${product.shortDescription}">
                                 Product description goes here.
                             </div>
+
+                            <!-- Bullet Points -->
+                            <ul class="product-features" th:if="${!#lists.isEmpty(product.bulletPoints)}">
+                                <li th:each="bullet : ${product.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                            </ul>
+
                             <div class="device-card-price">
                                 <!-- Show discount badge if discount exists -->
                                 <span th:if="${product.discount != null && product.discount > 0}"
@@ -127,21 +133,11 @@
     </div>
 </div>
 
+<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Store JavaScript -->
-<script>
-function addToCart(productId) {
-    // TODO: Implement actual cart functionality
-    alert('Product ' + productId + ' added to cart!\nCart functionality coming soon.');
-    console.log('Adding product to cart:', productId);
-
-    // Future implementation:
-    // - Send AJAX request to backend to add item to cart
-    // - Update cart badge counter
-    // - Show success notification
-}
-</script>
+<!-- Store Dashboard JavaScript -->
+<script src="/js/store-dashboard.js"></script>
 
 <!-- Load sidebar JavaScript -->
 <script src="/js/sidebar.js"></script>

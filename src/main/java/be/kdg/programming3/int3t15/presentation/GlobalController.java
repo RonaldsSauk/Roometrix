@@ -1,7 +1,9 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.Product;
+import be.kdg.programming3.int3t15.domain.SubscriptionPlan;
 import be.kdg.programming3.int3t15.service.ProductService;
+import be.kdg.programming3.int3t15.service.SubscriptionPlanService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,9 +22,11 @@ import java.util.List;
 public class GlobalController {
 
     private final ProductService productService;
+    private final SubscriptionPlanService subscriptionPlanService;
 
-    public GlobalController(ProductService productService) {
+    public GlobalController(ProductService productService, SubscriptionPlanService subscriptionPlanService) {
         this.productService = productService;
+        this.subscriptionPlanService = subscriptionPlanService;
     }
 
     /**
@@ -111,8 +115,13 @@ public class GlobalController {
      * Pricing page (global, public)
      */
     @GetMapping("/pricing")
-    public String showPricingPage() {
-        log.info("Showing pricing page");
+    public String showPricingPage(Model model) {
+        // Load active subscription plans from database
+        List<SubscriptionPlan> plans = subscriptionPlanService.getAllActivePlans();
+        model.addAttribute("plans", plans);
+        model.addAttribute("subscriptionPlanService", subscriptionPlanService); // For icon helper method
+
+        log.info("Showing pricing page with {} plans", plans.size());
         return "public/pricing";
     }
 

@@ -38,6 +38,12 @@
                         <p class="device-card-description" th:text="${product.shortDescription}">
                             Product description
                         </p>
+
+                        <!-- Bullet Points -->
+                        <ul class="product-features" th:if="${!#lists.isEmpty(product.bulletPoints)}">
+                            <li th:each="bullet : ${product.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                        </ul>
+
                         <div class="device-card-price">
                             <!-- Show discount badge if discount exists -->
                             <span th:if="${product.discount != null && product.discount > 0}"

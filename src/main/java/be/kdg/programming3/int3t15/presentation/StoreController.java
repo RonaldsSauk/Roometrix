@@ -1,8 +1,10 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.Product;
+import be.kdg.programming3.int3t15.domain.SubscriptionPlan;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.ProductService;
+import be.kdg.programming3.int3t15.service.SubscriptionPlanService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -22,14 +24,16 @@ import java.util.List;
 public class StoreController {
 
     private final ProductService productService;
+    private final SubscriptionPlanService subscriptionPlanService;
 
-    public StoreController(ProductService productService) {
+    public StoreController(ProductService productService, SubscriptionPlanService subscriptionPlanService) {
         this.productService = productService;
+        this.subscriptionPlanService = subscriptionPlanService;
     }
 
     /**
      * Subscription Plans Page
-     * Shows three-tier pricing plans (Free, Premium, Enterprise)
+     * Shows pricing plans loaded from database
      */
     @GetMapping("/subscription-plans")
     public String showSubscriptionPlans(Model model, HttpSession session) {
@@ -39,7 +43,12 @@ public class StoreController {
             model.addAttribute("user", user);
         }
 
-        log.info("Showing subscription plans page");
+        // Load active subscription plans from database
+        List<SubscriptionPlan> plans = subscriptionPlanService.getAllActivePlans();
+        model.addAttribute("plans", plans);
+        model.addAttribute("subscriptionPlanService", subscriptionPlanService); // For icon helper method
+
+        log.info("Showing subscription plans page with {} plans", plans.size());
         return "shop/subscription-plans";
     }
 

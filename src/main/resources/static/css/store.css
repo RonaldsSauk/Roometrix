@@ -28,3 +28,41 @@
     }
 }
 
+/* Bullet Points / Features List Styling */
+.product-features, .plan-features-list, .plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+}
+
+.product-features li, .plan-feature-item, .feature-included {
+    padding: 0.4rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.product-features li::before, .plan-feature-item::before, .feature-included::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #198754;
+    font-weight: bold;
+}
+
+.feature-excluded {
+    padding: 0.4rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+    color: #6c757d;
+    text-decoration: line-through;
+}
+
+.feature-excluded::before {
+    content: "✗";
+    position: absolute;
+    left: 0;
+    color: #dc3545;
+    font-weight: bold;
+}
+

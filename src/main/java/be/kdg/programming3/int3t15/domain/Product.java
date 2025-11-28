@@ -3,6 +3,8 @@ package be.kdg.programming3.int3t15.domain;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Entity representing a product in the store
@@ -35,6 +37,10 @@ public class Product {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("displayOrder ASC")
+    private List<ProductBulletPoint> bulletPoints = new ArrayList<>();
 
     public Product() {
     }
@@ -125,4 +131,14 @@ public class Product {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public List<ProductBulletPoint> getBulletPoints() {
+        return bulletPoints;
+    }
+
+    public void setBulletPoints(List<ProductBulletPoint> bulletPoints) {
+        this.bulletPoints = bulletPoints;
+    }
 }
+
+

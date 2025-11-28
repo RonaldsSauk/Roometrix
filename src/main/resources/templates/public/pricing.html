@@ -12,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
 
@@ -27,83 +28,54 @@
 
         <div class="row g-4">
 
-            <!-- Free Plan -->
-            <div class="col-lg-4 fade-in-delay-1">
-                <div class="plan-card">
+            <!-- Dynamic Plans from Database -->
+            <div class="col-lg-4" th:each="plan, iterStat : ${plans}"
+                 th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
+                <div class="plan-card" th:classappend="${iterStat.index == 1 ? 'featured' : ''}">
+                    <div th:if="${iterStat.index == 1}" class="plan-badge">Most Popular</div>
+
                     <div class="plan-card-header">
-                        <h3 class="plan-card-title">Free</h3>
+                        <div class="text-center mb-2" style="font-size: 2.5rem;" th:text="${subscriptionPlanService.getPlanIcon(plan.title)}">📋</div>
+                        <h3 class="plan-card-title" th:text="${plan.title}">Plan Name</h3>
+
+                        <!-- Show discount badge if discount exists -->
+                        <span th:if="${plan.discount != null && plan.discount > 0}"
+                              class="badge bg-danger mb-2"
+                              th:text="'-' + ${#numbers.formatDecimal(plan.discount * 100, 1, 0) + '%'}">-10%</span>
+
                         <div class="plan-card-price">
-                            <span class="plan-price">$0</span>
+                            <!-- Show original price (strikethrough) if discount exists -->
+                            <div th:if="${plan.discount != null && plan.discount > 0}">
+                                <span class="text-muted text-decoration-line-through" style="font-size: 0.6em;">
+                                    €<span th:text="${#numbers.formatDecimal(plan.pricePerMonth, 1, 2)}">0.00</span>
+                                </span>
+                            </div>
+
+                            <span class="plan-price">
+                                €<span th:text="${plan.discount != null && plan.discount > 0 ?
+                                    #numbers.formatDecimal(plan.pricePerMonth * (1 - plan.discount), 1, 2) :
+                                    #numbers.formatDecimal(plan.pricePerMonth, 1, 2)}">0.00</span>
+                            </span>
                             <span class="plan-period">/month</span>
                         </div>
-                        <p class="plan-card-description">Perfect for getting started</p>
+                        <p class="plan-card-description" th:text="${plan.shortDescription}">Plan description</p>
                     </div>
                     <div class="plan-card-body">
-                        <ul class="plan-features">
-                            <li class="feature-included">Up to 5 sensors</li>
-                            <li class="feature-included">Basic analytics</li>
-                            <li class="feature-included">24-hour data history</li>
-                            <li class="feature-included">Email alerts</li>
-                            <li class="feature-excluded">Advanced analytics</li>
-                            <li class="feature-excluded">API access</li>
-                            <li class="feature-excluded">Priority support</li>
+                        <!-- Bullet Points -->
+                        <ul class="plan-features" th:if="${!#lists.isEmpty(plan.bulletPoints)}">
+                            <li class="feature-included" th:each="bullet : ${plan.bulletPoints}" th:text="${bullet.text}">Feature</li>
                         </ul>
-                        <a href="/register" class="btn btn-secondary-custom w-100">Get Started</a>
+
+                        <a th:href="@{/register(plan=${plan.id})}" class="btn btn-primary-custom w-100">Get Started</a>
                     </div>
                 </div>
             </div>
 
-            <!-- Premium Plan -->
-            <div class="col-lg-4 fade-in-delay-2">
-                <div class="plan-card featured">
-                    <div class="plan-badge">Most Popular</div>
-                    <div class="plan-card-header">
-                        <h3 class="plan-card-title">Premium</h3>
-                        <div class="plan-card-price">
-                            <span class="plan-price">$49</span>
-                            <span class="plan-period">/month</span>
-                        </div>
-                        <p class="plan-card-description">For growing businesses</p>
-                    </div>
-                    <div class="plan-card-body">
-                        <ul class="plan-features">
-                            <li class="feature-included">Up to 50 sensors</li>
-                            <li class="feature-included">Advanced analytics</li>
-                            <li class="feature-included">30-day data history</li>
-                            <li class="feature-included">Email & SMS alerts</li>
-                            <li class="feature-included">API access</li>
-                            <li class="feature-included">Priority support</li>
-                            <li class="feature-excluded">Custom integrations</li>
-                        </ul>
-                        <a href="/register?plan=premium" class="btn btn-primary-custom w-100">Start Free Trial</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Enterprise Plan -->
-            <div class="col-lg-4 fade-in-delay-3">
-                <div class="plan-card">
-                    <div class="plan-card-header">
-                        <h3 class="plan-card-title">Enterprise</h3>
-                        <div class="plan-card-price">
-                            <span class="plan-price">$199</span>
-                            <span class="plan-period">/month</span>
-                        </div>
-                        <p class="plan-card-description">For large organizations</p>
-                    </div>
-                    <div class="plan-card-body">
-                        <ul class="plan-features">
-                            <li class="feature-included">Unlimited sensors</li>
-                            <li class="feature-included">Predictive analytics</li>
-                            <li class="feature-included">Unlimited data history</li>
-                            <li class="feature-included">All alert types</li>
-                            <li class="feature-included">Full API access</li>
-                            <li class="feature-included">24/7 dedicated support</li>
-                            <li class="feature-included">Custom integrations</li>
-                            <li class="feature-included">On-premise deployment</li>
-                        </ul>
-                        <a href="/contact" class="btn btn-secondary-custom w-100">Contact Sales</a>
-                    </div>
+            <!-- Show message if no plans available -->
+            <div class="col-12" th:if="${#lists.isEmpty(plans)}">
+                <div class="alert alert-info text-center">
+                    <strong>No subscription plans available at the moment.</strong>
+                    <p class="mb-0">Please check back later or contact support.</p>
                 </div>
             </div>
 
