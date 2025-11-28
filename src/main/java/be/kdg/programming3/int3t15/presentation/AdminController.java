@@ -811,7 +811,7 @@ public class AdminController {
         int sentCount = 0;
         for (User recipient : recipients) {
             try {
-                emailService.sendEmail(recipient.getEmail(), subject, message);
+                //emailService.sendEmail(recipient.getEmail(), subject, message);
                 sentCount++;
             } catch (Exception e) {
                 log.error("Failed to send email to {}: {}", recipient.getEmail(), e.getMessage());
