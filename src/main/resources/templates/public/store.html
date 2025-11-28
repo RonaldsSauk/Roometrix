@@ -27,66 +27,30 @@
 
         <div class="row g-4">
 
-            <!-- Product 1 -->
-            <div class="col-md-6 col-lg-4 fade-in-delay-1">
+            <!-- Dynamic Products from Database -->
+            <div class="col-md-6 col-lg-4" th:each="product, iterStat : ${products}"
+                 th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
                 <div class="device-card">
-                    <div class="device-card-image">📟</div>
+                    <div class="device-card-image" th:text="${productService.getProductIcon(product.title)}">📟</div>
                     <div class="device-card-content">
-                        <h5 class="device-card-title">Multi-Sensor Pro</h5>
-                        <p class="device-card-description">
-                            All-in-one sensor: Temperature, Humidity, CO₂, Noise, Air Quality
+                        <h5 class="device-card-title" th:text="${product.title}">Product Title</h5>
+                        <p class="device-card-description" th:text="${product.shortDescription}">
+                            Product description
                         </p>
-                        <div class="device-card-price">$299.99</div>
-                        <ul class="device-card-features">
-                            <li>5-in-1 monitoring</li>
-                            <li>WiFi & Bluetooth</li>
-                            <li>2-year battery life</li>
-                            <li>Cloud connectivity</li>
-                        </ul>
-                        <a href="/pages/product-details?productId=RMX-MSP-001" class="btn btn-primary-custom w-100">View Details</a>
+                        <div class="device-card-price">
+                            €<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                        </div>
+                        <a th:href="@{/pages/product-details(productId=${product.id})}"
+                           class="btn btn-primary-custom w-100">View Details</a>
                     </div>
                 </div>
             </div>
 
-            <!-- Product 2 -->
-            <div class="col-md-6 col-lg-4 fade-in-delay-2">
-                <div class="device-card">
-                    <div class="device-card-image">👥</div>
-                    <div class="device-card-content">
-                        <h5 class="device-card-title">Occupancy Sensor</h5>
-                        <p class="device-card-description">
-                            Real-time people counting and occupancy tracking
-                        </p>
-                        <div class="device-card-price">$149.99</div>
-                        <ul class="device-card-features">
-                            <li>PIR motion detection</li>
-                            <li>Privacy-first design</li>
-                            <li>95% accuracy</li>
-                            <li>Easy installation</li>
-                        </ul>
-                        <a href="/pages/product-details?productId=RMX-OCC-002" class="btn btn-primary-custom w-100">View Details</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product 3 -->
-            <div class="col-md-6 col-lg-4 fade-in-delay-3">
-                <div class="device-card">
-                    <div class="device-card-image">📡</div>
-                    <div class="device-card-content">
-                        <h5 class="device-card-title">Gateway Hub</h5>
-                        <p class="device-card-description">
-                            Central hub for connecting multiple sensors
-                        </p>
-                        <div class="device-card-price">$249.99</div>
-                        <ul class="device-card-features">
-                            <li>Supports 50+ sensors</li>
-                            <li>Ethernet & WiFi</li>
-                            <li>Local data storage</li>
-                            <li>Edge computing</li>
-                        </ul>
-                        <a href="/pages/product-details?productId=RMX-HUB-003" class="btn btn-primary-custom w-100">View Details</a>
-                    </div>
+            <!-- Show message if no products available -->
+            <div class="col-12" th:if="${#lists.isEmpty(products)}">
+                <div class="alert alert-info text-center">
+                    <strong>No products available at the moment.</strong>
+                    <p class="mb-0">Please check back later or contact support.</p>
                 </div>
             </div>
 

@@ -30,130 +30,37 @@
                 <p class="text-secondary" th:text="#{shop.store.subtitle}">Purchase additional sensors and monitoring devices for your Roometrix system</p>
             </div>
 
-            <!-- Device Cards -->
+            <!-- Device Cards - Dynamic from Database -->
             <div class="row g-4 mb-4">
-
-                <!-- Multi-Sensor Device -->
-                <div class="col-lg-4 fade-in-delay-1">
+                <div class="col-lg-4" th:each="product, iterStat : ${products}"
+                     th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
                     <div class="device-card">
-                        <div class="device-card-image">
+                        <div class="device-card-image" th:text="${productService.getProductIcon(product.title)}">
                             📟
                         </div>
                         <div class="device-card-body">
-                            <div class="device-card-title">Roometrix Multi-Sensor Pro</div>
-                            <div class="device-card-description">
-                                All-in-one environmental sensor measuring temperature, humidity, CO₂, noise, and air quality.
-                                Perfect for comprehensive room monitoring with wireless connectivity and long battery life.
+                            <div class="device-card-title" th:text="${product.title}">Product Title</div>
+                            <div class="device-card-description" th:text="${product.shortDescription}">
+                                Product description goes here.
                             </div>
-                            <div class="device-card-price">$299.99</div>
+                            <div class="device-card-price">
+                                €<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                            </div>
                             <div class="device-card-footer">
-                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
+                                <button class="btn btn-primary-custom w-100"
+                                        th:onclick="'addToCart(' + ${product.id} + ')'">
+                                    Add to Cart
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Occupancy Sensor -->
-                <div class="col-lg-4 fade-in-delay-2">
-                    <div class="device-card">
-                        <div class="device-card-image">
-                            👥
-                        </div>
-                        <div class="device-card-body">
-                            <div class="device-card-title">Smart Occupancy Sensor</div>
-                            <div class="device-card-description">
-                                High-precision PIR sensor with AI-powered people counting.
-                                Tracks real-time occupancy levels with 95% accuracy.
-                                Battery-powered with 2-year lifespan.
-                            </div>
-                            <div class="device-card-price">$149.99</div>
-                            <div class="device-card-footer">
-                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CO2 Monitor -->
-                <div class="col-lg-4 fade-in-delay-3">
-                    <div class="device-card">
-                        <div class="device-card-image">
-                            🌫️
-                        </div>
-                        <div class="device-card-body">
-                            <div class="device-card-title">Professional CO₂ Monitor</div>
-                            <div class="device-card-description">
-                                Industrial-grade CO₂ sensor with NDIR technology.
-                                Measures 0-5000 ppm with ±30 ppm accuracy.
-                                Includes visual alerts and USB-C power.
-                            </div>
-                            <div class="device-card-price">$199.99</div>
-                            <div class="device-card-footer">
-                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Additional Devices -->
-            <div class="row g-4 mb-4 fade-in-delay-4">
-
-                <div class="col-lg-4">
-                    <div class="device-card">
-                        <div class="device-card-image">
-                            🌡️
-                        </div>
-                        <div class="device-card-body">
-                            <div class="device-card-title">Temperature & Humidity Sensor</div>
-                            <div class="device-card-description">
-                                Compact wireless sensor for accurate temperature and humidity monitoring.
-                                ±0.3°C and ±2% RH accuracy.
-                            </div>
-                            <div class="device-card-price">$79.99</div>
-                            <div class="device-card-footer">
-                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4">
-                    <div class="device-card">
-                        <div class="device-card-image">
-                            🔊
-                        </div>
-                        <div class="device-card-body">
-                            <div class="device-card-title">Acoustic Noise Monitor</div>
-                            <div class="device-card-description">
-                                Professional-grade sound level meter with A-weighting.
-                                Measures 30-130 dB with real-time frequency analysis.
-                            </div>
-                            <div class="device-card-price">$179.99</div>
-                            <div class="device-card-footer">
-                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4">
-                    <div class="device-card">
-                        <div class="device-card-image">
-                            📡
-                        </div>
-                        <div class="device-card-body">
-                            <div class="device-card-title">Gateway Hub</div>
-                            <div class="device-card-description">
-                                Central hub for connecting up to 50 sensors.
-                                Supports WiFi, Ethernet, and cellular connectivity with local data storage.
-                            </div>
-                            <div class="device-card-price">$249.99</div>
-                            <div class="device-card-footer">
-                                <button class="btn btn-primary-custom w-100">Add to Cart</button>
-                            </div>
-                        </div>
+                <!-- Show message if no products available -->
+                <div class="col-12" th:if="${#lists.isEmpty(products)}">
+                    <div class="alert alert-info text-center">
+                        <strong>No products available at the moment.</strong>
+                        <p class="mb-0">Please check back later or contact support.</p>
                     </div>
                 </div>
 
@@ -204,11 +111,22 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+<!-- Store JavaScript -->
+<script>
+function addToCart(productId) {
+    // TODO: Implement actual cart functionality
+    alert('Product ' + productId + ' added to cart!\nCart functionality coming soon.');
+    console.log('Adding product to cart:', productId);
 
-<!-- Bootstrap JS -->
+    // Future implementation:
+    // - Send AJAX request to backend to add item to cart
+    // - Update cart badge counter
+    // - Show success notification
+}
+</script>
 
-<!-- Load navbar JavaScript -->
-<script src="/js/navbar.js"></script>
+<!-- Load sidebar JavaScript -->
+<script src="/js/sidebar.js"></script>
 
 </body>
 </html>

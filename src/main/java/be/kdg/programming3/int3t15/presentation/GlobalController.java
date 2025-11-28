@@ -1,11 +1,15 @@
 package be.kdg.programming3.int3t15.presentation;
 
+import be.kdg.programming3.int3t15.domain.Product;
+import be.kdg.programming3.int3t15.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 /**
  * Controller for global public pages (not in dashboard)
@@ -14,6 +18,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @Slf4j
 public class GlobalController {
+
+    private final ProductService productService;
+
+    public GlobalController(ProductService productService) {
+        this.productService = productService;
+    }
 
     /**
      * Homepage (root path)
@@ -87,8 +97,13 @@ public class GlobalController {
      * Store page (global, public)
      */
     @GetMapping("/store")
-    public String showStorePage() {
-        log.info("Showing global store page");
+    public String showStorePage(Model model) {
+        // Load active products from database
+        List<Product> products = productService.getAllActiveProducts();
+        model.addAttribute("products", products);
+        model.addAttribute("productService", productService); // For icon helper method
+
+        log.info("Showing global store page with {} products", products.size());
         return "public/store";
     }
 
