@@ -27,6 +27,9 @@ public class Product {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(precision = 3, scale = 2)
+    private BigDecimal discount = BigDecimal.ZERO; // 0.00 to 1.00 (0% to 100%)
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -99,6 +102,14 @@ public class Product {
         this.active = active;
     }
 
+    public BigDecimal getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(BigDecimal discount) {
+        this.discount = discount;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -115,5 +126,3 @@ public class Product {
         this.updatedAt = updatedAt;
     }
 }
-
-

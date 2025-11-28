@@ -3,6 +3,7 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.*;
 import be.kdg.programming3.int3t15.repository.*;
 import be.kdg.programming3.int3t15.service.EmailService;
+import be.kdg.programming3.int3t15.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -29,6 +30,7 @@ public class AdminController {
     private final OfferRepository offerRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final ProductService productService;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
@@ -36,7 +38,8 @@ public class AdminController {
                           SubscriptionPlanBulletPointRepository subscriptionPlanBulletPointRepository,
                           OfferRepository offerRepository,
                           UserRepository userRepository,
-                          EmailService emailService) {
+                          EmailService emailService,
+                          ProductService productService) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
         this.subscriptionPlanRepository = subscriptionPlanRepository;
@@ -44,6 +47,7 @@ public class AdminController {
         this.offerRepository = offerRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.productService = productService;
     }
 
     /**
@@ -91,7 +95,7 @@ public class AdminController {
     }
 
     /**
-     * Products Management Page
+     * Products Management Page - CRUD for products
      */
     @GetMapping("/products")
     public String showProductsPage(HttpSession session, Model model) {
@@ -99,13 +103,149 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        log.info("Admin accessing products page");
+        User user = (User) session.getAttribute("loggedInUser");
 
-        // Mock empty list (no database required)
-        List<Product> products = new java.util.ArrayList<>();
+        // Load all products (including inactive) from database
+        List<Product> products = productService.getAllProducts();
         model.addAttribute("products", products);
+        model.addAttribute("user", user);
 
-        return "admin/admin-products";
+        log.info("Admin {} viewing product management with {} products", user.getEmail(), products.size());
+        return "admin/products";
+    }
+
+    /**
+     * Create a new product
+     */
+    @PostMapping("/products/create")
+    public String createProduct(@RequestParam String title,
+                                @RequestParam BigDecimal pricePerMonth,
+                                @RequestParam(required = false) String shortDescription,
+                                @RequestParam(required = false, defaultValue = "0") BigDecimal discount,
+                                @RequestParam(defaultValue = "true") boolean active,
+                                RedirectAttributes redirectAttributes,
+                                HttpSession session) {
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        try {
+            Product product = new Product(title, pricePerMonth, shortDescription);
+            product.setActive(active);
+            product.setDiscount(discount);
+            productService.saveProduct(product);
+
+            redirectAttributes.addFlashAttribute("success", "Product '" + title + "' created successfully!");
+            log.info("Admin {} created product: {}", user.getEmail(), title);
+        } catch (Exception e) {
+            log.error("Error creating product", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to create product: " + e.getMessage());
+        }
+
+        return "redirect:/admin/products";
+    }
+
+    /**
+     * Update an existing product
+     */
+    @PostMapping("/products/update")
+    public String updateProduct(@RequestParam Long productId,
+                                @RequestParam String title,
+                                @RequestParam BigDecimal pricePerMonth,
+                                @RequestParam(required = false) String shortDescription,
+                                @RequestParam(required = false, defaultValue = "0") BigDecimal discount,
+                                @RequestParam(defaultValue = "true") boolean active,
+                                RedirectAttributes redirectAttributes,
+                                HttpSession session) {
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        try {
+            Product product = productService.getProductById(productId)
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
+            product.setTitle(title);
+            product.setPricePerMonth(pricePerMonth);
+            product.setShortDescription(shortDescription);
+            product.setDiscount(discount);
+            product.setActive(active);
+
+            productService.saveProduct(product);
+
+            redirectAttributes.addFlashAttribute("success", "Product '" + title + "' updated successfully!");
+            log.info("Admin {} updated product: {}", user.getEmail(), title);
+        } catch (Exception e) {
+            log.error("Error updating product", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to update product: " + e.getMessage());
+        }
+
+        return "redirect:/admin/products";
+    }
+
+    /**
+     * Delete a product
+     */
+    @PostMapping("/products/delete")
+    public String deleteProduct(@RequestParam Long productId,
+                                RedirectAttributes redirectAttributes,
+                                HttpSession session) {
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        try {
+            Product product = productService.getProductById(productId)
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
+            String productTitle = product.getTitle();
+            productService.deleteProduct(productId);
+
+            redirectAttributes.addFlashAttribute("success", "Product '" + productTitle + "' deleted successfully!");
+            log.info("Admin {} deleted product: {}", user.getEmail(), productTitle);
+        } catch (Exception e) {
+            log.error("Error deleting product", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to delete product: " + e.getMessage());
+        }
+
+        return "redirect:/admin/products";
+    }
+
+    /**
+     * Toggle product active status
+     */
+    @PostMapping("/products/toggle-active")
+    public String toggleProductActive(@RequestParam Long productId,
+                                      RedirectAttributes redirectAttributes,
+                                      HttpSession session) {
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        try {
+            Product product = productService.getProductById(productId)
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
+            product.setActive(!product.isActive());
+            productService.saveProduct(product);
+
+            String status = product.isActive() ? "activated" : "deactivated";
+            redirectAttributes.addFlashAttribute("success", "Product '" + product.getTitle() + "' " + status + "!");
+            log.info("Admin {} {} product: {}", user.getEmail(), status, product.getTitle());
+        } catch (Exception e) {
+            log.error("Error toggling product active status", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to update product status: " + e.getMessage());
+        }
+
+        return "redirect:/admin/products";
     }
 
     /**
@@ -332,16 +472,27 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        Product original = productRepository.findById(id).orElse(null);
-        if (original != null) {
+        User user = (User) session.getAttribute("loggedInUser");
+
+        try {
+            Product original = productService.getProductById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
             Product duplicate = new Product(
                 original.getTitle() + " (Copy)",
                 original.getPricePerMonth(),
                 original.getShortDescription()
             );
-            productRepository.save(duplicate);
-            log.info("Admin duplicated product: {}", original.getTitle());
-            redirectAttributes.addFlashAttribute("success", "Product duplicated successfully");
+            duplicate.setActive(original.isActive());
+            duplicate.setDiscount(original.getDiscount()); // Copy discount!
+
+            productService.saveProduct(duplicate);
+
+            log.info("Admin {} duplicated product: {}", user.getEmail(), original.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Product '" + original.getTitle() + "' duplicated successfully!");
+        } catch (Exception e) {
+            log.error("Error duplicating product", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to duplicate product: " + e.getMessage());
         }
 
         return "redirect:/admin/products";

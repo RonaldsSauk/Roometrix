@@ -12,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/utility.css}">
     <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
 
@@ -44,7 +45,24 @@
                                 Product description goes here.
                             </div>
                             <div class="device-card-price">
-                                €<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                <!-- Show discount badge if discount exists -->
+                                <span th:if="${product.discount != null && product.discount > 0}"
+                                      class="badge bg-danger mb-2"
+                                      th:text="'-' + ${#numbers.formatDecimal(product.discount * 100, 1, 0) + '%'}">-10%</span>
+
+                                <!-- Show original price (strikethrough) if discount exists -->
+                                <div th:if="${product.discount != null && product.discount > 0}">
+                                    <span class="text-muted text-decoration-line-through">
+                                        €<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                    </span>
+                                </div>
+
+                                <!-- Show final price (with or without discount) -->
+                                <div>
+                                    €<span th:text="${product.discount != null && product.discount > 0 ?
+                                        #numbers.formatDecimal(product.pricePerMonth * (1 - product.discount), 1, 2) :
+                                        #numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                </div>
                             </div>
                             <div class="device-card-footer">
                                 <button class="btn btn-primary-custom w-100"
