@@ -71,4 +71,18 @@ public class UserServiceImpl implements UserService {
     public User findByUsername(String username) {
         return userRepository.findByUsername(username);
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Updates an existing user's information in the database.
+     * Note: This does NOT update the password. Use a separate method for password changes.
+     *
+     * @param user the user entity with updated information
+     * @return the updated user entity
+     */
+    @Override
+    public User updateUser(User user) {
+        return userRepository.save(user);
+    }
 }

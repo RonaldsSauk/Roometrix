@@ -33,7 +33,46 @@ public class Subscription {
 
     @Column(name = "trial_end_date") private LocalDate trialEndDate;
 
+    @Column(name = "billing_cycle", length = 20)
+    private String billingCycle = "MONTHLY"; // MONTHLY, QUARTERLY, YEARLY
+
+    @Column(name = "payment_method", length = 20)
+    private String paymentMethod; // CARD, PAYPAL, BANCONTACT
+
     @Column(name = "created_at") private java.time.LocalDateTime createdAt;
     @Column(name = "updated_at") private java.time.LocalDateTime updatedAt;
 
+    // Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
+    public SubscriptionType getSubscriptionType() { return subscriptionType; }
+    public void setSubscriptionType(SubscriptionType subscriptionType) { this.subscriptionType = subscriptionType; }
+
+    public LocalDate getStartDate() { return startDate; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+
+    public LocalDate getEndDate() { return endDate; }
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+
+    public SubscriptionStatus getStatus() { return status; }
+    public void setStatus(SubscriptionStatus status) { this.status = status; }
+
+    public LocalDate getTrialEndDate() { return trialEndDate; }
+    public void setTrialEndDate(LocalDate trialEndDate) { this.trialEndDate = trialEndDate; }
+
+    public String getBillingCycle() { return billingCycle; }
+    public void setBillingCycle(String billingCycle) { this.billingCycle = billingCycle; }
+
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+
+    public java.time.LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(java.time.LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public java.time.LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(java.time.LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

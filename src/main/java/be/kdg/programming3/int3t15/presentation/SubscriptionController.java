@@ -33,19 +33,8 @@ public class SubscriptionController {
         return "user/subscription-management";
     }
 
-    /**
-     * Billing settings page
-     */
-    @GetMapping("/billing-settings")
-    public String showBillingSettings(Model model, HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
-
-        log.info("Showing billing settings page");
-        return "user/billing-settings";
-    }
+    // Note: Billing settings page has been moved to UserSettingsController
+    // to integrate with UserDetails for address management
 
     /**
      * Handle subscription upgrade
@@ -85,46 +74,6 @@ public class SubscriptionController {
         return "user/subscription-management";
     }
 
-    /**
-     * Handle payment method update
-     */
-    @PostMapping("/billing/update-payment")
-    public String updatePaymentMethod(@RequestParam String cardNumber,
-                                      @RequestParam String expiry,
-                                      @RequestParam String cvv,
-                                      Model model,
-                                      HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-
-        log.info("Payment method update requested by user: {}",
-                 user != null ? user.getEmail() : "unknown");
-
-        model.addAttribute("user", user);
-        model.addAttribute("paymentSuccess", "Payment method updated successfully");
-
-        return "user/billing-settings";
-    }
-
-    /**
-     * Handle billing address update
-     */
-    @PostMapping("/billing/update-address")
-    public String updateBillingAddress(@RequestParam String fullName,
-                                       @RequestParam String address1,
-                                       @RequestParam(required = false) String address2,
-                                       @RequestParam String city,
-                                       @RequestParam String postalCode,
-                                       @RequestParam String country,
-                                       Model model,
-                                       HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-
-        log.info("Billing address update requested by user: {}",
-                 user != null ? user.getEmail() : "unknown");
-
-        model.addAttribute("user", user);
-        model.addAttribute("addressSuccess", "Billing address updated successfully");
-
-        return "user/billing-settings";
-    }
+    // Note: Payment method and billing address management have been moved to UserSettingsController
+    // for better integration with UserDetails entity and database persistence
 }

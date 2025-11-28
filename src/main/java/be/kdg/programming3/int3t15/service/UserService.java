@@ -31,4 +31,12 @@ public interface UserService {
      * @return the user entity if found, null otherwise
      */
     User findByUsername(String username);
+
+    /**
+     * Updates an existing user in the database.
+     *
+     * @param user the user entity to update
+     * @return the updated user entity
+     */
+    User updateUser(User user);
 }
