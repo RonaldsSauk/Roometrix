@@ -1,5 +1,6 @@
 package be.kdg.programming3.int3t15.presentation;
 
+import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import jakarta.servlet.http.HttpSession;
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.text.DecimalFormat;
 
 /**
  * Controller for all dashboard pages
@@ -37,12 +40,23 @@ public class DashboardController {
             model.addAttribute("user", user);
         }
 
-        // Add mock sensor data - replace with actual service calls
-        model.addAttribute("temperature", 22.5);
-        model.addAttribute("humidity", 45);
-        model.addAttribute("co2", 420);
-        model.addAttribute("noise", 55);
+        SensorData latest = sensorDataService.getLatestSensorData();
 
+        DecimalFormat df = new DecimalFormat("#0.0");
+
+        // Add mock sensor data - replace with actual service calls
+        if (latest != null) {
+            model.addAttribute("temperature", df.format(latest.getTemperatureLast()));
+            model.addAttribute("humidity", df.format(latest.getHumidityLast()));
+            model.addAttribute("co2", df.format(latest.getCo2Last()));
+            model.addAttribute("noise", df.format(latest.getNoiseLast()));
+        } else {
+
+            model.addAttribute("temperature", "--");
+            model.addAttribute("humidity", "--");
+            model.addAttribute("co2", "--");
+            model.addAttribute("noise", "--");
+        }
         log.info("Showing real-time panel dashboard");
         return "dashboard/realtime-panel";
     }
