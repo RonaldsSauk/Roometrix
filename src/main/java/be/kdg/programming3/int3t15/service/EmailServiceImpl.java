@@ -62,20 +62,25 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendPasswordResetEmail(String to, String username, String resetToken) {
         try {
+            String resetLink = "http://localhost:8081/password/reset?token=" + resetToken;
+            String resetLink2 = "http://10.134.178.165:8081/password/reset?token=" + resetToken;
+
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom("roometrixcompany@gmail.com");
             message.setTo(to);
             message.setSubject("Roometrix - Password Reset Request");
             message.setText(String.format(
                     "Hello %s,\n\n" +
-                    "We received a request to reset your password for your Roometrix account.\n\n" +
-                    "Your password reset token is: %s\n\n" +
-                    "If you did not request a password reset, please ignore this email or contact support if you have concerns.\n\n" +
-                    "This token will expire in 24 hours.\n\n" +
-                    "Best regards,\n" +
-                    "The Roometrix Team",
+                            "We received a request to reset your Roometrix account password.\n\n" +
+                            "Click the link below to reset your password if you are on local host:\n%s\n\n" +
+                            "Click the link below to reset your password if you are on the serverIP:\n%s\n\n" +
+                            "If you did not request this, simply ignore this message.\n\n" +
+                            "This link will expire in 24 hours.\n\n" +
+                            "Best regards,\n" +
+                            "The Roometrix Team",
                     username,
-                    resetToken
+                    resetLink,
+                    resetLink2
             ));
 
             mailSender.send(message);
@@ -86,4 +91,3 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 }
-

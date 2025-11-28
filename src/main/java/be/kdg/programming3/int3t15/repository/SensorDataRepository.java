@@ -7,4 +7,5 @@ import java.util.List;
 
 @Repository
 public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
+    SensorData findTopByOrderByTimestampDesc();
 }

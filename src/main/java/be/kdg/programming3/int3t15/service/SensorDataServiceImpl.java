@@ -16,20 +16,13 @@ public class SensorDataServiceImpl implements SensorDataService {
     }
 
 
-
-
-    @Override
-    public SensorData addSensorData(SensorData sensorData) {
-        return null;
-    }
-
     @Override
     public List<SensorData> findAllSensorData() {
         return sensorDataRepository.findAll();
     }
 
     @Override
-    public SensorData findSensorDataById(SensorData data) {
-        return null;
+    public SensorData getLatestSensorData() {
+        return  sensorDataRepository.findTopByOrderByTimestampDesc();
     }
 }

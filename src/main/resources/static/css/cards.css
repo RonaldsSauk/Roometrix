@@ -474,3 +474,169 @@
     color: var(--text-primary);
 }
 
+.testimonial-card {
+    transition: transform 0.3s ease;
+}
+
+.testimonial-card:hover {
+    transform: translateY(-6px);
+}
+
+.avatar-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--dark-blue);
+    color: white;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.testimonial-text {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* Default testimonial card style */
+.testimonial-card {
+    transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease,
+            border-color 0.25s ease,
+            opacity 0.25s ease;
+    border: 2px solid transparent;
+}
+
+/* Accent highlight (applied by JS) */
+.testimonial-card.active-hover {
+    transform: scale(1.05);
+    border-color: var(--dark-blue);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    opacity: 1;
+}
+
+
+/* Other cards dim while hovering */
+.testimonial-card.dimmed {
+    opacity: 0.6;
+    transform: scale(0.98);
+}
+.testimonials-section {
+    background: #f7f9fb; /* ultra-light gray */
+}
+
+.testimonial-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* pushes author to bottom */
+    height: 100%; /* ensures equal height cards */
+}
+
+.testimonial-card .testimonial-text {
+    flex-grow: 1; /* takes remaining space */
+}
+
+
+/*=========HOW IT WORKS SECTION ==========*/
+/* Section background */
+.how-it-works-section {
+    background: linear-gradient(180deg, #ffffff, #f9fbff);
+}
+
+/* Timeline container */
+.timeline {
+    position: relative;
+    max-width: 850px;
+    margin: 0 auto;
+    padding-left: 20px;
+}
+
+/* Vertical line */
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--dark-blue);
+    opacity: 0.15;
+    border-radius: 6px;
+}
+
+/* Step container */
+.timeline-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+/* Number bubble */
+.timeline-icon {
+    background: var(--dark-blue);
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Content */
+.timeline-content {
+    background: white;
+    padding: 1.2rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    flex-grow: 1;
+}
+
+.timeline-title {
+    color: var(--dark-blue);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.timeline-description {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* RESPONSIVE: On mobile, remove horizontal offset */
+@media (max-width: 576px) {
+    .timeline::before {
+        left: 22px;
+    }
+    .timeline-step {
+        flex-direction: row;
+    }
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 6px;
+
+    /* Solid Roometrix blue */
+    background: rgba(25, 85, 170, 1);
+    opacity: 0.25; /* slightly softer, clean SaaS look */
+}
+
+
+
+

@@ -1,7 +1,10 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.service.EmailService;
+import be.kdg.programming3.int3t15.service.LoginAttemptService;
 import be.kdg.programming3.int3t15.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -14,9 +17,13 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final  EmailService emailService;
+    private final LoginAttemptService loginAttemptService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, EmailService emailService, LoginAttemptService loginAttemptService) {
         this.userService = userService;
+        this.emailService = emailService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/register")
@@ -29,8 +36,7 @@ public class UserController {
     public String processRegisterForm(@ModelAttribute("user") User user, Model model, HttpSession session) {
 
         //check if email exists
-        if ((userService.findByEmail(user.getEmail()) != null) &&
-                (userService.findByUsername(user.getUsername())) != null) {
+        if ((userService.findByEmail(user.getEmail()) != null)) {
             model.addAttribute("emailError", "Email already in use");
             log.info("Email {} already in use", user.getEmail());
             model.addAttribute("user", user);
@@ -48,6 +54,13 @@ public class UserController {
         log.info("Registering user: {}", user.getUsername());
         userService.saveUser(user);
 
+        try {
+            emailService.sendAccountCreationEmail(user.getEmail(), user.getUsername());
+        } catch (Exception e) {
+            log.error("Could not send registration confirmation email to {}", user.getEmail());
+            // do NOT fail registration
+        }
+
         // Automatically log in the user after successful registration
         session.setAttribute("loggedInUser", user);
         log.info("User {} registered and logged in successfully", user.getUsername());
@@ -64,36 +77,35 @@ public class UserController {
     public String processLoginForm(@RequestParam String email,
                                    @RequestParam String password,
                                    Model model,
+                                   HttpServletRequest request,
                                    HttpSession session) {
 
-        User user = userService.findByEmail(email);
+        String ip = request.getRemoteAddr();
 
-        if (user == null) {
-            model.addAttribute("loginError", "Invalid email or password");
-            log.info("Login failed for email: {}", email);
+        if (loginAttemptService.isBlocked(ip)) {
+            long minutes = loginAttemptService.getMinutesLeft(ip);
+            model.addAttribute("loginError", "Too many attempts. Try again in " + minutes + " minutes.");
             return "auth/login";
         }
 
+        User user = userService.findByEmail(email);
 
-
-
-
-        // For development purposes only (not secure)
-        if (password.equals(user.getPassword())) {
-            session.setAttribute("loggedInUser", user);
-            log.info("User {} logged in successfully", user.getUsername());
-
-            // Redirect admin users to admin panel (case-insensitive role check)
-            if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
-                log.info("Admin user {} redirected to admin panel", user.getUsername());
-                return "redirect:/admin/dashboard";
-            }
-
-            return "redirect:/pages/realtime-panel";
+        if (user == null || !password.equals(user.getPassword())) {
+            loginAttemptService.recordFailedAttempt(ip);
+            model.addAttribute("loginError", "Invalid email or password");
+            return "auth/login";
         }
 
-        model.addAttribute("loginError", "Invalid email or password");
-        return "auth/login";
+        // SUCCESS
+        loginAttemptService.recordSuccess(ip);
+        session.setAttribute("loggedInUser", user);
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            log.info("Admin user {} redirected to admin panel", user.getUsername());
+            return "redirect:/admin/dashboard";
+        }else{
+            log.info("User {} logged in successfully", user.getUsername());
+            return "redirect:/pages/realtime-panel";
+        }
     }
 
     @GetMapping("/index")
