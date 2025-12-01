@@ -63,7 +63,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendPasswordResetEmail(String to, String username, String resetToken) {
         try {
             String resetLink = "http://localhost:8081/password/reset?token=" + resetToken;
-            String resetLink2 = "http://10.134.178.165:8081/password/reset?token=" + resetToken;
+            String resetLink2 = "http://10.134.178.165:80/password/reset?token=" + resetToken;
 
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom("roometrixcompany@gmail.com");
