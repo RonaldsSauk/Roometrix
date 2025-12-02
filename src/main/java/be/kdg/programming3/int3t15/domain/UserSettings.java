@@ -5,11 +5,12 @@ import java.time.LocalDateTime;
 @Table(name = "user_settings", schema = "rm")
 public class UserSettings {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_setting_id")
-    private Long id;
+    @Column(name = "user_id")
+    private Long userId;
+
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @MapsId
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
     @Column(length = 10)
     private String language = "en";
@@ -47,8 +48,8 @@ public class UserSettings {
         }
         this.updatedAt = LocalDateTime.now();
     }
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
     public String getLanguage() { return language; }

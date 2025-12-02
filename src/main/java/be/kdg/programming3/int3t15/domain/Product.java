@@ -17,14 +17,17 @@ public class Product {
     @Column(name = "product_id")
     private Long id;
 
-    @Column(nullable = false)
-    private String title;
+    @Column(name = "name", nullable = false)
+    private String name;
 
-    @Column(name = "price_per_month", nullable = false)
-    private BigDecimal pricePerMonth;
+    @Column(name = "base_price", nullable = false)
+    private BigDecimal basePrice;
 
-    @Column(name = "short_description", columnDefinition = "TEXT")
-    private String shortDescription;
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "device_count")
+    private Integer deviceCount = 1;
 
     @Column(nullable = false)
     private boolean active = true;
@@ -45,11 +48,12 @@ public class Product {
     public Product() {
     }
 
-    public Product(String title, BigDecimal pricePerMonth, String shortDescription) {
-        this.title = title;
-        this.pricePerMonth = pricePerMonth;
-        this.shortDescription = shortDescription;
+    public Product(String name, BigDecimal basePrice, String description) {
+        this.name = name;
+        this.basePrice = basePrice;
+        this.description = description;
         this.active = true;
+        this.deviceCount = 1;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
@@ -76,28 +80,36 @@ public class Product {
         this.id = id;
     }
 
-    public String getTitle() {
-        return title;
+    public String getName() {
+        return name;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public BigDecimal getPricePerMonth() {
-        return pricePerMonth;
+    public BigDecimal getBasePrice() {
+        return basePrice;
     }
 
-    public void setPricePerMonth(BigDecimal pricePerMonth) {
-        this.pricePerMonth = pricePerMonth;
+    public void setBasePrice(BigDecimal basePrice) {
+        this.basePrice = basePrice;
     }
 
-    public String getShortDescription() {
-        return shortDescription;
+    public String getDescription() {
+        return description;
     }
 
-    public void setShortDescription(String shortDescription) {
-        this.shortDescription = shortDescription;
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Integer getDeviceCount() {
+        return deviceCount;
+    }
+
+    public void setDeviceCount(Integer deviceCount) {
+        this.deviceCount = deviceCount;
     }
 
     public boolean isActive() {

@@ -162,14 +162,14 @@
                         <label class="form-label-custom" th:text="#{admin.promotions.form.selectProduct}">Select Product</label>
                         <select name="targetId" class="form-control-custom" id="productSelect">
                             <option value="">-- Select Product --</option>
-                            <option th:each="product : ${products}" th:value="${product.id}" th:text="${product.title}">Product</option>
+                            <option th:each="product : ${products}" th:value="${product.id}" th:text="${product.name}">Product</option>
                         </select>
                     </div>
                     <div class="form-group-custom form-group-hidden" id="planSelectGroup">
                         <label class="form-label-custom" th:text="#{admin.promotions.form.selectPlan}">Select Plan</label>
                         <select name="targetId" class="form-control-custom" id="planSelect">
                             <option value="">-- Select Plan --</option>
-                            <option th:each="plan : ${plans}" th:value="${plan.id}" th:text="${plan.title}">Plan</option>
+                            <option th:each="plan : ${plans}" th:value="${plan.id}" th:text="${plan.name}">Plan</option>
                         </select>
                     </div>
                 </div>

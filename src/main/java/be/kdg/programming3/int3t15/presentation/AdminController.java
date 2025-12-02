@@ -4,7 +4,7 @@ import be.kdg.programming3.int3t15.domain.*;
 import be.kdg.programming3.int3t15.repository.*;
 import be.kdg.programming3.int3t15.service.EmailService;
 import be.kdg.programming3.int3t15.service.ProductService;
-import be.kdg.programming3.int3t15.service.SubscriptionPlanService;
+import be.kdg.programming3.int3t15.service.PlanService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -27,32 +27,32 @@ public class AdminController {
 
     private final ProductRepository productRepository;
     private final ProductBulletPointRepository productBulletPointRepository;
-    private final SubscriptionPlanRepository subscriptionPlanRepository;
-    private final SubscriptionPlanBulletPointRepository subscriptionPlanBulletPointRepository;
+    private final PlanRepository planRepository;
+    private final PlanBulletPointRepository planBulletPointRepository;
     private final OfferRepository offerRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final ProductService productService;
-    private final SubscriptionPlanService subscriptionPlanService;
+    private final PlanService planService;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
-                          SubscriptionPlanRepository subscriptionPlanRepository,
-                          SubscriptionPlanBulletPointRepository subscriptionPlanBulletPointRepository,
+                          PlanRepository planRepository,
+                          PlanBulletPointRepository planBulletPointRepository,
                           OfferRepository offerRepository,
                           UserRepository userRepository,
                           EmailService emailService,
                           ProductService productService,
-                          SubscriptionPlanService subscriptionPlanService) {
+                          PlanService planService) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
-        this.subscriptionPlanRepository = subscriptionPlanRepository;
-        this.subscriptionPlanBulletPointRepository = subscriptionPlanBulletPointRepository;
+        this.planRepository = planRepository;
+        this.planBulletPointRepository = planBulletPointRepository;
         this.offerRepository = offerRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
         this.productService = productService;
-        this.subscriptionPlanService = subscriptionPlanService;
+        this.planService = planService;
     }
 
     /**
@@ -174,9 +174,9 @@ public class AdminController {
             Product product = productService.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-            product.setTitle(title);
-            product.setPricePerMonth(pricePerMonth);
-            product.setShortDescription(shortDescription);
+            product.setName(title);
+            product.setBasePrice(pricePerMonth);
+            product.setDescription(shortDescription);
             product.setDiscount(discount);
             product.setActive(active);
 
@@ -209,7 +209,7 @@ public class AdminController {
             Product product = productService.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-            String productTitle = product.getTitle();
+            String productTitle = product.getName();
             productService.deleteProduct(productId);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + productTitle + "' deleted successfully!");
@@ -243,8 +243,8 @@ public class AdminController {
             productService.saveProduct(product);
 
             String status = product.isActive() ? "activated" : "deactivated";
-            redirectAttributes.addFlashAttribute("success", "Product '" + product.getTitle() + "' " + status + "!");
-            log.info("Admin {} {} product: {}", user.getEmail(), status, product.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Product '" + product.getName() + "' " + status + "!");
+            log.info("Admin {} {} product: {}", user.getEmail(), status, product.getName());
         } catch (Exception e) {
             log.error("Error toggling product active status", e);
             redirectAttributes.addFlashAttribute("error", "Failed to update product status: " + e.getMessage());
@@ -275,8 +275,8 @@ public class AdminController {
             ProductBulletPoint bulletPoint = new ProductBulletPoint(product, text, displayOrder);
             productBulletPointRepository.save(bulletPoint);
 
-            redirectAttributes.addFlashAttribute("success", "Bullet point added to '" + product.getTitle() + "'!");
-            log.info("Admin {} added bullet point to product: {}", user.getEmail(), product.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Bullet point added to '" + product.getName() + "'!");
+            log.info("Admin {} added bullet point to product: {}", user.getEmail(), product.getName());
         } catch (Exception e) {
             log.error("Error adding bullet point", e);
             redirectAttributes.addFlashAttribute("error", "Failed to add bullet point: " + e.getMessage());
@@ -328,7 +328,7 @@ public class AdminController {
      * Subscription Plans Management Page - CRUD for subscription plans
      */
     @GetMapping("/subscription-plans")
-    public String showSubscriptionPlansPage(HttpSession session, Model model) {
+    public String showPlansPage(HttpSession session, Model model) {
         if (!checkAdmin(session, model)) {
             return "redirect:/login";
         }
@@ -336,9 +336,9 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         // Load all subscription plans (including inactive) from database
-        List<SubscriptionPlan> plans = subscriptionPlanService.getAllPlans();
+        List<Plan> plans = planService.getAllPlans();
         model.addAttribute("plans", plans);
-        model.addAttribute("subscriptionPlanService", subscriptionPlanService); // For icon helper
+        model.addAttribute("planService", planService); // For icon helper
         model.addAttribute("user", user);
 
         log.info("Admin {} viewing subscription plans management with {} plans", user.getEmail(), plans.size());
@@ -349,7 +349,7 @@ public class AdminController {
      * Create a new subscription plan
      */
     @PostMapping("/subscription-plans/create")
-    public String createSubscriptionPlan(@RequestParam String title,
+    public String createPlan(@RequestParam String title,
                                         @RequestParam BigDecimal pricePerMonth,
                                         @RequestParam(required = false) String shortDescription,
                                         @RequestParam(required = false, defaultValue = "0") BigDecimal discount,
@@ -363,10 +363,9 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            SubscriptionPlan plan = new SubscriptionPlan(title, pricePerMonth, shortDescription);
+            Plan plan = new Plan(title, pricePerMonth, shortDescription);
             plan.setActive(active);
-            plan.setDiscount(discount);
-            subscriptionPlanService.savePlan(plan);
+            plan.setDiscount(discount); planService.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' created successfully!");
             log.info("Admin {} created subscription plan: {}", user.getEmail(), title);
@@ -382,7 +381,7 @@ public class AdminController {
      * Update an existing subscription plan
      */
     @PostMapping("/subscription-plans/update")
-    public String updateSubscriptionPlan(@RequestParam Long planId,
+    public String updatePlan(@RequestParam Long planId,
                                         @RequestParam String title,
                                         @RequestParam BigDecimal pricePerMonth,
                                         @RequestParam(required = false) String shortDescription,
@@ -397,16 +396,14 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            SubscriptionPlan plan = subscriptionPlanService.getPlanById(planId)
+            Plan plan = planService.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            plan.setTitle(title);
-            plan.setPricePerMonth(pricePerMonth);
-            plan.setShortDescription(shortDescription);
+            plan.setName(title);
+            plan.setPrice(pricePerMonth);
+            plan.setDescription(shortDescription);
             plan.setDiscount(discount);
-            plan.setActive(active);
-
-            subscriptionPlanService.savePlan(plan);
+            plan.setActive(active); planService.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' updated successfully!");
             log.info("Admin {} updated subscription plan: {}", user.getEmail(), title);
@@ -422,7 +419,7 @@ public class AdminController {
      * Delete a subscription plan
      */
     @PostMapping("/subscription-plans/delete")
-    public String deleteSubscriptionPlan(@RequestParam Long planId,
+    public String deletePlan(@RequestParam Long planId,
                                         RedirectAttributes redirectAttributes,
                                         HttpSession session) {
         if (!checkAdmin(session, new ExtendedModelMap())) {
@@ -432,11 +429,10 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            SubscriptionPlan plan = subscriptionPlanService.getPlanById(planId)
+            Plan plan = planService.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            String planTitle = plan.getTitle();
-            subscriptionPlanService.deletePlan(planId);
+            String planTitle = plan.getName(); planService.deletePlan(planId);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + planTitle + "' deleted successfully!");
             log.info("Admin {} deleted subscription plan: {}", user.getEmail(), planTitle);
@@ -452,7 +448,7 @@ public class AdminController {
      * Toggle subscription plan active status
      */
     @PostMapping("/subscription-plans/toggle-active")
-    public String toggleSubscriptionPlanActive(@RequestParam Long planId,
+    public String togglePlanActive(@RequestParam Long planId,
                                               RedirectAttributes redirectAttributes,
                                               HttpSession session) {
         if (!checkAdmin(session, new ExtendedModelMap())) {
@@ -462,15 +458,14 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            SubscriptionPlan plan = subscriptionPlanService.getPlanById(planId)
+            Plan plan = planService.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            plan.setActive(!plan.isActive());
-            subscriptionPlanService.savePlan(plan);
+            plan.setActive(!plan.isActive()); planService.savePlan(plan);
 
             String status = plan.isActive() ? "activated" : "deactivated";
-            redirectAttributes.addFlashAttribute("success", "Subscription plan '" + plan.getTitle() + "' " + status + "!");
-            log.info("Admin {} {} subscription plan: {}", user.getEmail(), status, plan.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Subscription plan '" + plan.getName() + "' " + status + "!");
+            log.info("Admin {} {} subscription plan: {}", user.getEmail(), status, plan.getName());
         } catch (Exception e) {
             log.error("Error toggling subscription plan active status", e);
             redirectAttributes.addFlashAttribute("error", "Failed to update subscription plan status: " + e.getMessage());
@@ -483,7 +478,7 @@ public class AdminController {
      * Duplicate a subscription plan
      */
     @PostMapping("/subscription-plans/{id}/duplicate")
-    public String duplicateSubscriptionPlan(@PathVariable Long id,
+    public String duplicatePlan(@PathVariable Long id,
                                            HttpSession session,
                                            RedirectAttributes redirectAttributes) {
         if (!checkAdmin(session, new ExtendedModelMap())) {
@@ -493,21 +488,19 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            SubscriptionPlan original = subscriptionPlanService.getPlanById(id)
+            Plan original = planService.getPlanById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            SubscriptionPlan duplicate = new SubscriptionPlan(
-                original.getTitle() + " (Copy)",
-                original.getPricePerMonth(),
-                original.getShortDescription()
+            Plan duplicate = new Plan(
+                original.getName() + " (Copy)",
+                original.getPrice(),
+                original.getDescription()
             );
             duplicate.setActive(original.isActive());
-            duplicate.setDiscount(original.getDiscount());
+            duplicate.setDiscount(original.getDiscount()); planService.savePlan(duplicate);
 
-            subscriptionPlanService.savePlan(duplicate);
-
-            redirectAttributes.addFlashAttribute("success", "Subscription plan '" + original.getTitle() + "' duplicated successfully!");
-            log.info("Admin {} duplicated subscription plan: {}", user.getEmail(), original.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Subscription plan '" + original.getName() + "' duplicated successfully!");
+            log.info("Admin {} duplicated subscription plan: {}", user.getEmail(), original.getName());
         } catch (Exception e) {
             log.error("Error duplicating subscription plan", e);
             redirectAttributes.addFlashAttribute("error", "Failed to duplicate subscription plan: " + e.getMessage());
@@ -520,7 +513,7 @@ public class AdminController {
      * Add bullet point to subscription plan
      */
     @PostMapping("/subscription-plans/bullet-points/add")
-    public String addSubscriptionPlanBulletPoint(@RequestParam Long planId,
+    public String addPlanBulletPoint(@RequestParam Long planId,
                                                  @RequestParam String text,
                                                  @RequestParam(required = false, defaultValue = "0") Integer displayOrder,
                                                  RedirectAttributes redirectAttributes,
@@ -532,14 +525,13 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            SubscriptionPlan plan = subscriptionPlanService.getPlanById(planId)
+            Plan plan = planService.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            SubscriptionPlanBulletPoint bulletPoint = new SubscriptionPlanBulletPoint(plan, text, displayOrder);
-            subscriptionPlanBulletPointRepository.save(bulletPoint);
+            PlanBulletPoint bulletPoint = new PlanBulletPoint(plan, text, displayOrder); planBulletPointRepository.save(bulletPoint);
 
-            redirectAttributes.addFlashAttribute("success", "Bullet point added to '" + plan.getTitle() + "'!");
-            log.info("Admin {} added bullet point to subscription plan: {}", user.getEmail(), plan.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Bullet point added to '" + plan.getName() + "'!");
+            log.info("Admin {} added bullet point to subscription plan: {}", user.getEmail(), plan.getName());
         } catch (Exception e) {
             log.error("Error adding bullet point to subscription plan", e);
             redirectAttributes.addFlashAttribute("error", "Failed to add bullet point: " + e.getMessage());
@@ -552,7 +544,7 @@ public class AdminController {
      * Delete bullet point from subscription plan
      */
     @PostMapping("/subscription-plans/bullet-points/delete")
-    public String deleteSubscriptionPlanBulletPoint(@RequestParam Long bulletPointId,
+    public String deletePlanBulletPoint(@RequestParam Long bulletPointId,
                                                     RedirectAttributes redirectAttributes,
                                                     HttpSession session) {
         if (!checkAdmin(session, new ExtendedModelMap())) {
@@ -561,8 +553,7 @@ public class AdminController {
 
         User user = (User) session.getAttribute("loggedInUser");
 
-        try {
-            subscriptionPlanBulletPointRepository.deleteById(bulletPointId);
+        try { planBulletPointRepository.deleteById(bulletPointId);
 
             redirectAttributes.addFlashAttribute("success", "Bullet point deleted!");
             log.info("Admin {} deleted subscription plan bullet point: {}", user.getEmail(), bulletPointId);
@@ -579,8 +570,8 @@ public class AdminController {
      */
     @GetMapping("/subscription-plans/{id}/bullet-points")
     @ResponseBody
-    public List<SubscriptionPlanBulletPoint> getSubscriptionPlanBulletPoints(@PathVariable Long id) {
-        SubscriptionPlan plan = subscriptionPlanService.getPlanById(id).orElse(null);
+    public List<PlanBulletPoint> getPlanBulletPoints(@PathVariable Long id) {
+        Plan plan = planService.getPlanById(id).orElse(null);
         if (plan != null) {
             return plan.getBulletPoints();
         }
@@ -620,7 +611,7 @@ public class AdminController {
         // Mock empty lists (no database required)
         List<Offer> offers = new java.util.ArrayList<>();
         List<Product> products = new java.util.ArrayList<>();
-        List<SubscriptionPlan> plans = new java.util.ArrayList<>();
+        List<Plan> plans = new java.util.ArrayList<>();
 
         model.addAttribute("offers", offers);
         model.addAttribute("products", products);
@@ -715,17 +706,17 @@ public class AdminController {
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             Product duplicate = new Product(
-                original.getTitle() + " (Copy)",
-                original.getPricePerMonth(),
-                original.getShortDescription()
+                original.getName() + " (Copy)",
+                original.getBasePrice(),
+                original.getDescription()
             );
             duplicate.setActive(original.isActive());
             duplicate.setDiscount(original.getDiscount()); // Copy discount!
 
             productService.saveProduct(duplicate);
 
-            log.info("Admin {} duplicated product: {}", user.getEmail(), original.getTitle());
-            redirectAttributes.addFlashAttribute("success", "Product '" + original.getTitle() + "' duplicated successfully!");
+            log.info("Admin {} duplicated product: {}", user.getEmail(), original.getName());
+            redirectAttributes.addFlashAttribute("success", "Product '" + original.getName() + "' duplicated successfully!");
         } catch (Exception e) {
             log.error("Error duplicating product", e);
             redirectAttributes.addFlashAttribute("error", "Failed to duplicate product: " + e.getMessage());

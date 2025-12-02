@@ -59,7 +59,7 @@ public class ProductService {
      * @return Saved product
      */
     public Product saveProduct(Product product) {
-        log.info("Saving product: {}", product.getTitle());
+        log.info("Saving product: {}", product.getName());
         return productRepository.save(product);
     }
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
@@ -36,12 +36,12 @@
                 <div class="col-lg-4" th:each="product, iterStat : ${products}"
                      th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
                     <div class="device-card">
-                        <div class="device-card-image" th:text="${productService.getProductIcon(product.title)}">
-                            📟
+                        <div class="device-card-image" th:text="${productService.getProductIcon(product.name)}">
+                            ??
                         </div>
                         <div class="device-card-body">
-                            <div class="device-card-title" th:text="${product.title}">Product Title</div>
-                            <div class="device-card-description" th:text="${product.shortDescription}">
+                            <div class="device-card-title" th:text="${product.name}">Product Title</div>
+                            <div class="device-card-description" th:text="${product.description}">
                                 Product description goes here.
                             </div>
 
@@ -59,15 +59,15 @@
                                 <!-- Show original price (strikethrough) if discount exists -->
                                 <div th:if="${product.discount != null && product.discount > 0}">
                                     <span class="text-muted text-decoration-line-through">
-                                        €<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                        �<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                                     </span>
                                 </div>
 
                                 <!-- Show final price (with or without discount) -->
                                 <div>
-                                    €<span th:text="${product.discount != null && product.discount > 0 ?
-                                        #numbers.formatDecimal(product.pricePerMonth * (1 - product.discount), 1, 2) :
-                                        #numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                    �<span th:text="${product.discount != null && product.discount > 0 ?
+                                        #numbers.formatDecimal(product.basePrice * (1 - product.discount), 1, 2) :
+                                        #numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                                 </div>
                             </div>
                             <div class="device-card-footer">
@@ -97,28 +97,28 @@
                         <h5 class="mb-4 text-center">Why Choose Roometrix Devices?</h5>
                         <div class="row g-4">
                             <div class="col-md-3 text-center">
-                                <div class="icon-wrapper mb-3">✓</div>
+                                <div class="icon-wrapper mb-3">?</div>
                                 <h6>Plug & Play</h6>
                                 <p class="text-secondary" style="font-size: 0.875rem;">
                                     Auto-discovery and instant setup. No technical expertise required.
                                 </p>
                             </div>
                             <div class="col-md-3 text-center">
-                                <div class="icon-wrapper mb-3">🔋</div>
+                                <div class="icon-wrapper mb-3">??</div>
                                 <h6>Long Battery Life</h6>
                                 <p class="text-secondary" style="font-size: 0.875rem;">
                                     Up to 2 years on a single battery charge with smart power management.
                                 </p>
                             </div>
                             <div class="col-md-3 text-center">
-                                <div class="icon-wrapper mb-3">📶</div>
+                                <div class="icon-wrapper mb-3">??</div>
                                 <h6>Wireless Connectivity</h6>
                                 <p class="text-secondary" style="font-size: 0.875rem;">
                                     WiFi, Bluetooth, and Zigbee support for flexible deployment.
                                 </p>
                             </div>
                             <div class="col-md-3 text-center">
-                                <div class="icon-wrapper mb-3">🛡️</div>
+                                <div class="icon-wrapper mb-3">???</div>
                                 <h6>2-Year Warranty</h6>
                                 <p class="text-secondary" style="font-size: 0.875rem;">
                                     Comprehensive warranty with free replacements and 24/7 support.

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
@@ -35,8 +35,8 @@
                     <div th:if="${iterStat.index == 1}" class="plan-badge">Most Popular</div>
 
                     <div class="plan-card-header">
-                        <div class="text-center mb-2" style="font-size: 2.5rem;" th:text="${subscriptionPlanService.getPlanIcon(plan.title)}">📋</div>
-                        <h3 class="plan-card-title" th:text="${plan.title}">Plan Name</h3>
+                        <div class="text-center mb-2" style="font-size: 2.5rem;" th:text="${planService.getPlanIcon(plan.name)}">??</div>
+                        <h3 class="plan-card-title" th:text="${plan.name}">Plan Name</h3>
 
                         <!-- Show discount badge if discount exists -->
                         <span th:if="${plan.discount != null && plan.discount > 0}"
@@ -47,18 +47,18 @@
                             <!-- Show original price (strikethrough) if discount exists -->
                             <div th:if="${plan.discount != null && plan.discount > 0}">
                                 <span class="text-muted text-decoration-line-through" style="font-size: 0.6em;">
-                                    €<span th:text="${#numbers.formatDecimal(plan.pricePerMonth, 1, 2)}">0.00</span>
+                                    �<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
                                 </span>
                             </div>
 
                             <span class="plan-price">
-                                €<span th:text="${plan.discount != null && plan.discount > 0 ?
-                                    #numbers.formatDecimal(plan.pricePerMonth * (1 - plan.discount), 1, 2) :
-                                    #numbers.formatDecimal(plan.pricePerMonth, 1, 2)}">0.00</span>
+                                �<span th:text="${plan.discount != null && plan.discount > 0 ?
+                                    #numbers.formatDecimal(plan.price * (1 - plan.discount), 1, 2) :
+                                    #numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
                             </span>
                             <span class="plan-period">/month</span>
                         </div>
-                        <p class="plan-card-description" th:text="${plan.shortDescription}">Plan description</p>
+                        <p class="plan-card-description" th:text="${plan.description}">Plan description</p>
                     </div>
                     <div class="plan-card-body">
                         <!-- Bullet Points -->

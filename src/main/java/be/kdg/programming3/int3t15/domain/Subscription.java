@@ -1,11 +1,10 @@
 package be.kdg.programming3.int3t15.domain;
 
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
-import be.kdg.programming3.int3t15.domain.Enums.SubscriptionType;
 
 import java.time.LocalDate;
 import jakarta.persistence.*;
-import java.time.LocalDate;
+
 
 @Entity
 @Table(name = "subscriptions", schema = "rm")
@@ -19,9 +18,9 @@ public class Subscription {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "plan_code", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private SubscriptionType subscriptionType;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "plan_id", nullable = false)
+    private Plan plan;
 
     @Column(name = "start_date", nullable = false) private LocalDate startDate;
 
@@ -49,8 +48,8 @@ public class Subscription {
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
 
-    public SubscriptionType getSubscriptionType() { return subscriptionType; }
-    public void setSubscriptionType(SubscriptionType subscriptionType) { this.subscriptionType = subscriptionType; }
+    public Plan getPlan() { return plan; }
+    public void setPlan(Plan plan) { this.plan = plan; }
 
     public LocalDate getStartDate() { return startDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
@@ -32,10 +32,10 @@
             <div class="col-md-6 col-lg-4" th:each="product, iterStat : ${products}"
                  th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
                 <div class="device-card">
-                    <div class="device-card-image" th:text="${productService.getProductIcon(product.title)}">📟</div>
+                    <div class="device-card-image" th:text="${productService.getProductIcon(product.name)}">??</div>
                     <div class="device-card-content">
-                        <h5 class="device-card-title" th:text="${product.title}">Product Title</h5>
-                        <p class="device-card-description" th:text="${product.shortDescription}">
+                        <h5 class="device-card-title" th:text="${product.name}">Product Title</h5>
+                        <p class="device-card-description" th:text="${product.description}">
                             Product description
                         </p>
 
@@ -53,15 +53,15 @@
                             <!-- Show original price (strikethrough) if discount exists -->
                             <div th:if="${product.discount != null && product.discount > 0}">
                                 <span class="text-muted text-decoration-line-through">
-                                    €<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                    �<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                                 </span>
                             </div>
 
                             <!-- Show final price (with or without discount) -->
                             <div>
-                                €<span th:text="${product.discount != null && product.discount > 0 ?
-                                    #numbers.formatDecimal(product.pricePerMonth * (1 - product.discount), 1, 2) :
-                                    #numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span>
+                                �<span th:text="${product.discount != null && product.discount > 0 ?
+                                    #numbers.formatDecimal(product.basePrice * (1 - product.discount), 1, 2) :
+                                    #numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                             </div>
                         </div>
                         <a th:href="@{/pages/product-details(productId=${product.id})}"

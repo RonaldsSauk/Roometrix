@@ -9,8 +9,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.ResponseEntity;
 
 import java.text.DecimalFormat;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Controller for all dashboard pages
@@ -59,6 +64,35 @@ public class DashboardController {
         }
         log.info("Showing real-time panel dashboard");
         return "dashboard/realtime-panel";
+    }
+
+    /**
+     * REST endpoint for fetching latest sensor data
+     * Used by AJAX calls to update the dashboard in real-time
+     */
+    @GetMapping("/api/latest-sensor-data")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getLatestSensorData() {
+        SensorData latest = sensorDataService.getLatestSensorData();
+        Map<String, Object> response = new HashMap<>();
+
+        if (latest != null) {
+            DecimalFormat df = new DecimalFormat("#0.0");
+
+            response.put("temperature", latest.getTemperatureLast() != null ? df.format(latest.getTemperatureLast()) : "--");
+            response.put("humidity", latest.getHumidityLast() != null ? df.format(latest.getHumidityLast()) : "--");
+            response.put("co2", latest.getCo2Last() != null ? df.format(latest.getCo2Last()) : "--");
+            response.put("noise", latest.getNoiseLast() != null ? df.format(latest.getNoiseLast()) : "--");
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            response.put("timestamp", latest.getTimestamp().format(formatter));
+            response.put("success", true);
+        } else {
+            response.put("success", false);
+            response.put("message", "No sensor data available");
+        }
+
+        return ResponseEntity.ok(response);
     }
 
     /**

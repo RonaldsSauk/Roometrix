@@ -19,6 +19,8 @@ public class User {
     @Column(nullable = false) private String role;
     @Column(name = "reset_token") private String resetToken;
     @Column(name = "token_expire_at") private LocalDateTime tokenExpireAt;
+    @Column(name = "created_at") private LocalDateTime createdAt;
+    @Column(name = "updated_at") private LocalDateTime updatedAt;
 
     public User(String username, String email, String password, String role) {
         this.username = username;

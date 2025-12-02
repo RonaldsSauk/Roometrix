@@ -161,9 +161,9 @@
                             <tbody>
                                 <tr th:each="product : ${products}">
                                     <td th:text="${product.id}">1</td>
-                                    <td class="fs-4" th:text="${product.title != null ? (product.title.toLowerCase().contains('multi-sensor') || product.title.toLowerCase().contains('pro') ? '📟' : product.title.toLowerCase().contains('occupancy') ? '👥' : product.title.toLowerCase().contains('co2') || product.title.toLowerCase().contains('co₂') ? '🌫️' : product.title.toLowerCase().contains('temperature') || product.title.toLowerCase().contains('humidity') ? '🌡️' : product.title.toLowerCase().contains('noise') || product.title.toLowerCase().contains('acoustic') ? '🔊' : product.title.toLowerCase().contains('gateway') || product.title.toLowerCase().contains('hub') ? '📡' : '📊') : '🔌'}">📟</td>
-                                    <td th:text="${product.title}">Product Title</td>
-                                    <td>€<span th:text="${#numbers.formatDecimal(product.pricePerMonth, 1, 2)}">0.00</span></td>
+                                    <td class="fs-4" th:text="${product.name != null ? (product.name.toLowerCase().contains('multi-sensor') || product.name.toLowerCase().contains('pro') ? '📟' : product.name.toLowerCase().contains('occupancy') ? '👥' : product.name.toLowerCase().contains('co2') || product.name.toLowerCase().contains('co₂') ? '🌫️' : product.name.toLowerCase().contains('temperature') || product.name.toLowerCase().contains('humidity') ? '🌡️' : product.name.toLowerCase().contains('noise') || product.name.toLowerCase().contains('acoustic') ? '🔊' : product.name.toLowerCase().contains('gateway') || product.name.toLowerCase().contains('hub') ? '📡' : '📊') : '🔌'}">📟</td>
+                                    <td th:text="${product.name}">Product Title</td>
+                                    <td>€<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span></td>
                                     <td>
                                         <span th:if="${product.discount != null && product.discount > 0}"
                                               class="badge bg-success"
@@ -172,7 +172,7 @@
                                               class="text-muted">—</span>
                                     </td>
                                     <td>
-                                        <span th:text="${#strings.abbreviate(product.shortDescription, 50)}">Description...</span>
+                                        <span th:text="${#strings.abbreviate(product.description, 50)}">Description...</span>
                                     </td>
                                     <td>
                                         <span th:if="${product.active}" class="badge bg-success">Active</span>
@@ -184,9 +184,9 @@
                                             <!-- Edit Button -->
                                             <button class="btn btn-edit edit-product-btn"
                                                     th:attr="data-product-id=${product.id},
-                                                             data-product-title=${product.title},
-                                                             data-product-price=${product.pricePerMonth},
-                                                             data-product-description=${product.shortDescription},
+                                                             data-product-title=${product.name},
+                                                             data-product-price=${product.basePrice},
+                                                             data-product-description=${product.description},
                                                              data-product-discount=${product.discount},
                                                              data-product-active=${product.active}"
                                                     data-bs-toggle="modal"
@@ -215,7 +215,7 @@
                                             <!-- Delete Button -->
                                             <button class="btn btn-delete delete-product-btn"
                                                     th:attr="data-product-id=${product.id},
-                                                             data-product-title=${product.title}"
+                                                             data-product-title=${product.name}"
                                                     type="button"
                                                     title="Delete product">
                                                 <i class="bi bi-trash"></i>

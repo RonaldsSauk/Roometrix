@@ -70,9 +70,9 @@
                             <tbody>
                                 <tr th:each="plan : ${plans}">
                                     <td th:text="${plan.id}">1</td>
-                                    <td class="fs-4" th:text="${subscriptionPlanService.getPlanIcon(plan.title)}">📋</td>
-                                    <td th:text="${plan.title}">Plan Title</td>
-                                    <td>€<span th:text="${#numbers.formatDecimal(plan.pricePerMonth, 1, 2)}">0.00</span></td>
+                                    <td class="fs-4" th:text="${planService.getPlanIcon(plan.name)}">📋</td>
+                                    <td th:text="${plan.name}">Plan Name</td>
+                                    <td>€<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span></td>
                                     <td>
                                         <span th:if="${plan.discount != null && plan.discount > 0}"
                                               class="badge bg-success"
@@ -81,7 +81,7 @@
                                               class="text-muted">—</span>
                                     </td>
                                     <td>
-                                        <span th:text="${#strings.abbreviate(plan.shortDescription, 50)}">Description...</span>
+                                        <span th:text="${#strings.abbreviate(plan.description, 50)}">Description...</span>
                                     </td>
                                     <td>
                                         <span th:if="${plan.active}" class="badge bg-success">Active</span>
@@ -93,9 +93,9 @@
                                             <!-- Edit Button -->
                                             <button class="btn btn-edit edit-plan-btn"
                                                     th:data-plan-id="${plan.id}"
-                                                    th:data-plan-title="${plan.title}"
-                                                    th:data-plan-price="${plan.pricePerMonth}"
-                                                    th:data-plan-description="${plan.shortDescription}"
+                                                    th:data-plan-title="${plan.name}"
+                                                    th:data-plan-price="${plan.price}"
+                                                    th:data-plan-description="${plan.description}"
                                                     th:data-plan-discount="${plan.discount}"
                                                     th:data-plan-active="${plan.active}"
                                                     th:attr="data-plan-bullet-points=${#strings.defaultString(#strings.listJoin(plan.bulletPoints.![id + '###' + text], '|||'), '')}"
@@ -125,7 +125,7 @@
                                             <!-- Delete Button -->
                                             <button class="btn btn-delete delete-plan-btn"
                                                     th:attr="data-plan-id=${plan.id},
-                                                             data-plan-title=${plan.title}"
+                                                             data-plan-title=${plan.name}"
                                                     type="button"
                                                     title="Delete plan">
                                                 <i class="bi bi-trash"></i>
