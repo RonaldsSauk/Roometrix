@@ -29,7 +29,7 @@ public class DashboardController {
     }
 
     /**
-     * Real-Time Sensor Panel Dashboard
+     * Real-Time Devices Panel Dashboard
      * Shows current sensor readings, charts, and active alerts
      */
     @GetMapping("/realtime-panel")

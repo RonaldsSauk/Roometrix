@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "sensors", schema = "rm")
-public class Sensor {
+public class Devices {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

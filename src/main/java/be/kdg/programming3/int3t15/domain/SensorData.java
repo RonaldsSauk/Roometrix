@@ -13,8 +13,8 @@ public class SensorData {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sensor_id", nullable = false)
-    private Sensor sensor;
+    @JoinColumn(name = "device_id", nullable = false)
+    private Devices device;
 
     @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
@@ -48,8 +48,8 @@ public class SensorData {
         return id;
     }
 
-    public Sensor getSensor() {
-        return sensor;
+    public Devices getDevice() {
+        return device;
     }
 
     public LocalDateTime getTimestamp() {
