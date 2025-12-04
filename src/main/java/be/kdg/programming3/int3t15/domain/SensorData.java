@@ -14,11 +14,7 @@ public class SensorData {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "device_id", nullable = false)
-    private Device device;
-
-    // Keep sensor_id for backward compatibility during migration
-    @Column(name = "sensor_id", insertable = false, updatable = false)
-    private Long sensorId;
+    private Devices device;
 
     @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
@@ -52,16 +48,8 @@ public class SensorData {
         return id;
     }
 
-    public Device getDevice() {
+    public Devices getDevice() {
         return device;
-    }
-
-    public void setDevice(Device device) {
-        this.device = device;
-    }
-
-    public Long getSensorId() {
-        return sensorId;
     }
 
     public LocalDateTime getTimestamp() {
