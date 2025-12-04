@@ -2,7 +2,11 @@ package be.kdg.programming3.int3t15.repository;
 
 import be.kdg.programming3.int3t15.domain.SensorData;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -14,12 +18,32 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
     SensorData findTopByOrderByTimestampDesc();
 
     /**
-     * Find all sensor readings by device
+     * Find all sensor readings by device using native query to avoid joining sensors table
      */
-    List<SensorData> findByDeviceId(Long deviceId);
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp ASC", nativeQuery = true)
+    List<SensorData> findByDeviceIdNative(@Param("deviceId") Long deviceId);
 
     /**
      * Find latest sensor reading by device
      */
-    SensorData findTopByDeviceIdOrderByTimestampDesc(Long deviceId);
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp DESC LIMIT 1", nativeQuery = true)
+    SensorData findTopByDeviceIdOrderByTimestampDescNative(@Param("deviceId") Long deviceId);
+
+    /**
+     * Find sensor readings by device after a specific timestamp
+     */
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId AND timestamp > :startTime ORDER BY timestamp ASC", nativeQuery = true)
+    List<SensorData> findByDeviceIdAndTimestampAfterNative(@Param("deviceId") Long deviceId, @Param("startTime") LocalDateTime startTime);
+
+    /**
+     * Find latest sensor readings for all devices (one per device)
+     */
+    @Query(value = "SELECT DISTINCT ON (device_id) * FROM rm.sensorreadings ORDER BY device_id, timestamp DESC", nativeQuery = true)
+    List<SensorData> findLatestReadingsForAllDevices();
+
+    /**
+     * Find all distinct device IDs
+     */
+    @Query(value = "SELECT DISTINCT device_id FROM rm.sensorreadings ORDER BY device_id", nativeQuery = true)
+    List<Long> findAllDistinctDeviceIds();
 }

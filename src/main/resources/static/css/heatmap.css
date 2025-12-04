@@ -1,0 +1,151 @@
+/* Occupancy Heatmap CSS - Room visualization styles */
+
+/* Heatmap Grid Layout */
+.heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    padding: 16px 0;
+}
+
+/* Room Box Styling */
+.room-box {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.room-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.room-box:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.room-box .room-name {
+    font-size: 0.85rem;
+    opacity: 0.95;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.room-box .occupancy-count {
+    font-size: 2.5rem;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.room-box .occupancy-max {
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.room-box .room-details {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* Heatmap Legend */
+.heatmap-legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    padding: 16px;
+    flex-wrap: wrap;
+}
+
+.heatmap-legend .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.heatmap-legend .color-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+/* Loading State */
+.loading-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    color: var(--text-secondary);
+}
+
+/* Summary Stats */
+.summary-stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.stat-badge {
+    background: rgba(0,0,0,0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+/* Occupancy Colors - for JavaScript reference */
+.occupancy-low { background-color: #22c55e; }
+.occupancy-medium { background-color: #eab308; }
+.occupancy-high { background-color: #f97316; }
+.occupancy-critical { background-color: #ef4444; }
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .heatmap-grid {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 12px;
+    }
+
+    .room-box {
+        padding: 12px;
+    }
+
+    .room-box .occupancy-count {
+        font-size: 2rem;
+    }
+
+    .room-box .room-name {
+        font-size: 0.75rem;
+    }
+
+    .heatmap-legend {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .heatmap-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+

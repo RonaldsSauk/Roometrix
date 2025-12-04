@@ -4,32 +4,423 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Slf4j
-@Controller("/SensorData")
+@Controller
 @RequestMapping
 public class SensorDataController {
-    SensorDataService sensorDataService;
+
+    private final SensorDataService sensorDataService;
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public SensorDataController(SensorDataService sensorDataService) {
         this.sensorDataService = sensorDataService;
     }
 
+    // ==================== VIEW ENDPOINTS ====================
+
     @GetMapping("/SensorData")
     public String showSensorData(Model model) {
-
         List<SensorData> sensorData = sensorDataService.findAllSensorData();
         log.info("Found sensor data {}", sensorData.size());
-
         model.addAttribute("sensor", sensorData);
         return "SensorData";
     }
 
+    // ==================== API ENDPOINTS ====================
+
+    /**
+     * Get time series data for a specific metric
+     * @param deviceId Device ID (default: 101)
+     * @param period Time period: 24h, 7d, or 30d
+     * @param metric Metric type: temperature, humidity, co2, noise, occupancy, or all
+     * @return JSON data formatted for Chart.js
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/time-series")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getTimeSeriesData(
+            @PathVariable Long deviceId,
+            @RequestParam(defaultValue = "7d") String period,
+            @RequestParam(defaultValue = "all") String metric) {
+
+        log.info("Fetching time-series data for device {} with period {} and metric {}", deviceId, period, metric);
+
+        List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, period);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("deviceId", deviceId);
+        response.put("period", period);
+
+        List<String> labels = new ArrayList<>();
+        Map<String, List<Object>> datasets = new LinkedHashMap<>();
+
+        datasets.put("temperature", new ArrayList<>());
+        datasets.put("humidity", new ArrayList<>());
+        datasets.put("co2", new ArrayList<>());
+        datasets.put("noise", new ArrayList<>());
+        datasets.put("occupancy", new ArrayList<>());
+
+        for (SensorData reading : data) {
+            labels.add(reading.getTimestamp().format(DATE_FORMATTER));
+            datasets.get("temperature").add(reading.getTemperatureLast());
+            datasets.get("humidity").add(reading.getHumidityLast());
+            datasets.get("co2").add(reading.getCo2Last());
+            datasets.get("noise").add(reading.getNoiseLast());
+            datasets.get("occupancy").add(reading.getOccupancyLast());
+        }
+
+        response.put("labels", labels);
+
+        if ("all".equals(metric)) {
+            response.put("datasets", datasets);
+        } else {
+            Map<String, List<Object>> filteredDataset = new HashMap<>();
+            filteredDataset.put(metric, datasets.getOrDefault(metric, new ArrayList<>()));
+            response.put("datasets", filteredDataset);
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get room occupancy heatmap data
+     * Returns latest occupancy for all devices/rooms
+     */
+    @GetMapping("/api/sensor-data/rooms/occupancy-heatmap")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getRoomOccupancyHeatmap() {
+        log.info("Fetching room occupancy heatmap data");
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+
+        List<SensorData> latestReadings = sensorDataService.findLatestReadingsForAllDevices();
+        List<Map<String, Object>> rooms = new ArrayList<>();
+
+        Map<Long, String> roomNames = Map.of(
+                101L, "Conference Room A",
+                102L, "Conference Room B",
+                103L, "Open Office",
+                104L, "Meeting Room 1",
+                105L, "Meeting Room 2",
+                106L, "Lobby",
+                107L, "Cafeteria",
+                108L, "Training Room"
+        );
+
+        Map<Long, Integer> roomCapacities = Map.of(
+                101L, 20,
+                102L, 15,
+                103L, 50,
+                104L, 8,
+                105L, 8,
+                106L, 30,
+                107L, 40,
+                108L, 25
+        );
+
+        for (SensorData reading : latestReadings) {
+            Long deviceId = reading.getDeviceId();
+
+            Map<String, Object> room = new LinkedHashMap<>();
+            Integer occupancy = reading.getOccupancyLast() != null ? reading.getOccupancyLast() : 0;
+
+            room.put("deviceId", deviceId);
+            room.put("roomName", roomNames.getOrDefault(deviceId, "Room " + deviceId));
+            room.put("occupancy", occupancy);
+
+            int maxCapacity = roomCapacities.getOrDefault(deviceId, 30);
+            room.put("maxCapacity", maxCapacity);
+
+            double percentage = maxCapacity > 0 ? (occupancy * 100.0) / maxCapacity : 0;
+            room.put("percentage", Math.round(percentage * 10) / 10.0);
+
+            room.put("temperature", reading.getTemperatureLast());
+            room.put("humidity", reading.getHumidityLast());
+            room.put("co2", reading.getCo2Last());
+            room.put("noise", reading.getNoiseLast());
+            room.put("timestamp", reading.getTimestamp() != null ?
+                    reading.getTimestamp().format(DATE_FORMATTER) : null);
+
+            rooms.add(room);
+        }
+
+        response.put("rooms", rooms);
+        response.put("totalRooms", rooms.size());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get combined metrics data (normalized for multi-line chart)
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/combined-metrics")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getCombinedMetrics(
+            @PathVariable Long deviceId,
+            @RequestParam(defaultValue = "24h") String period) {
+
+        log.info("Fetching combined metrics for device {} with period {}", deviceId, period);
+
+        List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, period);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("deviceId", deviceId);
+        response.put("period", period);
+
+        List<String> labels = new ArrayList<>();
+        List<Map<String, Object>> datasets = new ArrayList<>();
+
+        List<Double> temperatureData = new ArrayList<>();
+        List<Double> humidityData = new ArrayList<>();
+        List<Double> co2Data = new ArrayList<>();
+        List<Double> noiseData = new ArrayList<>();
+        List<Double> occupancyData = new ArrayList<>();
+
+        for (SensorData reading : data) {
+            labels.add(reading.getTimestamp().format(DATE_FORMATTER));
+            temperatureData.add(reading.getTemperatureLast());
+            humidityData.add(reading.getHumidityLast());
+            co2Data.add(reading.getCo2Last());
+            noiseData.add(reading.getNoiseLast());
+            occupancyData.add(reading.getOccupancyLast() != null ? reading.getOccupancyLast().doubleValue() : null);
+        }
+
+        datasets.add(createDataset("Temperature", temperatureData, "#1565C0", "°C"));
+        datasets.add(createDataset("Humidity", humidityData, "#2E7D32", "%"));
+        datasets.add(createDataset("CO₂", co2Data, "#F57C00", "ppm"));
+        datasets.add(createDataset("Noise", noiseData, "#C62828", "dB"));
+        datasets.add(createDataset("Occupancy", occupancyData, "#7B1FA2", "people"));
+
+        response.put("labels", labels);
+        response.put("datasets", datasets);
+        response.put("statistics", calculateStatistics(temperatureData, humidityData, co2Data, noiseData, occupancyData));
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get placeholder data for distribution charts
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/distribution")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getDistributionData(@PathVariable Long deviceId) {
+        log.info("Fetching distribution data (placeholder) for device {}", deviceId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("placeholder", true);
+        response.put("message", "Distribution analysis coming soon");
+
+        response.put("temperatureDistribution", generateMockHistogramData(18, 26, 10));
+        response.put("humidityDistribution", generateMockHistogramData(30, 70, 10));
+        response.put("co2Distribution", generateMockHistogramData(300, 600, 10));
+        response.put("noiseDistribution", generateMockHistogramData(40, 70, 10));
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get placeholder data for correlation analysis
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/correlation")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getCorrelationData(@PathVariable Long deviceId) {
+        log.info("Fetching correlation data (placeholder) for device {}", deviceId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("placeholder", true);
+        response.put("message", "Correlation analysis coming soon");
+
+        Map<String, Map<String, Double>> correlationMatrix = new LinkedHashMap<>();
+        String[] metrics = {"Temperature", "Humidity", "CO₂", "Noise", "Occupancy"};
+
+        for (String metric1 : metrics) {
+            Map<String, Double> row = new LinkedHashMap<>();
+            for (String metric2 : metrics) {
+                if (metric1.equals(metric2)) {
+                    row.put(metric2, 1.0);
+                } else {
+                    row.put(metric2, Math.round((Math.random() * 2 - 1) * 100) / 100.0);
+                }
+            }
+            correlationMatrix.put(metric1, row);
+        }
+
+        response.put("correlationMatrix", correlationMatrix);
+        response.put("scatterData", generateMockScatterData());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get placeholder data for predictive analytics
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/predictive")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getPredictiveData(@PathVariable Long deviceId) {
+        log.info("Fetching predictive data (placeholder) for device {}", deviceId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("placeholder", true);
+        response.put("message", "Predictive analytics coming soon");
+
+        response.put("comfortIndex", 78);
+        response.put("safetyIndex", 92);
+        response.put("comfortForecast", generateMockForecastData(12, 70, 85));
+        response.put("safetyForecast", generateMockForecastData(12, 85, 98));
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get placeholder data for 24-hour forecast
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/forecast")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getForecastData(@PathVariable Long deviceId) {
+        log.info("Fetching forecast data (placeholder) for device {}", deviceId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("placeholder", true);
+        response.put("message", "24-hour forecast coming soon");
+
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < 24; i++) {
+            labels.add(String.format("%02d:00", i));
+        }
+
+        List<Map<String, Object>> datasets = new ArrayList<>();
+        datasets.add(createDataset("Temperature", generateMockForecastData(24, 18, 26), "#1565C0", "°C"));
+        datasets.add(createDataset("CO₂", generateMockForecastData(24, 350, 550), "#F57C00", "ppm"));
+        datasets.add(createDataset("Occupancy", generateMockForecastData(24, 10, 95), "#7B1FA2", "people"));
+
+        response.put("labels", labels);
+        response.put("datasets", datasets);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==================== HELPER METHODS ====================
+
+    private Map<String, Object> createDataset(String label, List<Double> data, String color, String unit) {
+        Map<String, Object> dataset = new LinkedHashMap<>();
+        dataset.put("label", label);
+        dataset.put("data", data);
+        dataset.put("borderColor", color);
+        dataset.put("backgroundColor", color + "20");
+        dataset.put("unit", unit);
+        dataset.put("fill", false);
+        dataset.put("tension", 0.4);
+        return dataset;
+    }
+
+    private Map<String, Object> calculateStatistics(List<Double> temperature, List<Double> humidity,
+                                                     List<Double> co2, List<Double> noise, List<Double> occupancy) {
+        Map<String, Object> stats = new LinkedHashMap<>();
+        stats.put("temperature", calculateMetricStats(temperature, "°C"));
+        stats.put("humidity", calculateMetricStats(humidity, "%"));
+        stats.put("co2", calculateMetricStats(co2, "ppm"));
+        stats.put("noise", calculateMetricStats(noise, "dB"));
+        stats.put("occupancy", calculateMetricStats(occupancy, ""));
+        return stats;
+    }
+
+    private Map<String, Object> calculateMetricStats(List<Double> data, String unit) {
+        Map<String, Object> stats = new LinkedHashMap<>();
+
+        List<Double> nonNullData = data.stream()
+                .filter(Objects::nonNull)
+                .toList();
+
+        if (nonNullData.isEmpty()) {
+            stats.put("min", "--");
+            stats.put("max", "--");
+            stats.put("avg", "--");
+            stats.put("unit", unit);
+            return stats;
+        }
+
+        double min = nonNullData.stream().min(Double::compare).orElse(0.0);
+        double max = nonNullData.stream().max(Double::compare).orElse(0.0);
+        double avg = nonNullData.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+
+        stats.put("min", Math.round(min * 10) / 10.0);
+        stats.put("max", Math.round(max * 10) / 10.0);
+        stats.put("avg", Math.round(avg * 10) / 10.0);
+        stats.put("unit", unit);
+
+        return stats;
+    }
+
+    private Map<String, Object> generateMockHistogramData(double min, double max, int bins) {
+        Map<String, Object> histData = new LinkedHashMap<>();
+        List<String> labels = new ArrayList<>();
+        List<Integer> data = new ArrayList<>();
+
+        double binSize = (max - min) / bins;
+        Random random = new Random(42);
+
+        for (int i = 0; i < bins; i++) {
+            double binStart = min + (i * binSize);
+            double binEnd = binStart + binSize;
+            labels.add(String.format("%.1f-%.1f", binStart, binEnd));
+            data.add(random.nextInt(50) + 10);
+        }
+
+        histData.put("labels", labels);
+        histData.put("data", data);
+        return histData;
+    }
+
+    private Map<String, Object> generateMockScatterData() {
+        Map<String, Object> scatterData = new LinkedHashMap<>();
+        Random random = new Random(42);
+
+        List<Map<String, Double>> tempOccupancy = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            Map<String, Double> point = new HashMap<>();
+            point.put("x", 18 + random.nextDouble() * 8);
+            point.put("y", 10.0 + random.nextDouble() * 80);
+            tempOccupancy.add(point);
+        }
+        scatterData.put("temperatureVsOccupancy", tempOccupancy);
+
+        List<Map<String, Double>> co2Occupancy = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            Map<String, Double> point = new HashMap<>();
+            point.put("x", 350 + random.nextDouble() * 200);
+            point.put("y", 10.0 + random.nextDouble() * 80);
+            co2Occupancy.add(point);
+        }
+        scatterData.put("co2VsOccupancy", co2Occupancy);
+
+        return scatterData;
+    }
+
+    private List<Double> generateMockForecastData(int points, double min, double max) {
+        List<Double> data = new ArrayList<>();
+        Random random = new Random(42);
+
+        double current = min + (max - min) / 2;
+        for (int i = 0; i < points; i++) {
+            current += (random.nextDouble() - 0.5) * (max - min) * 0.2;
+            current = Math.max(min, Math.min(max, current));
+            data.add(Math.round(current * 10) / 10.0);
+        }
+
+        return data;
+    }
 }
