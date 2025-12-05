@@ -3,8 +3,8 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.Product;
 import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.User;
-import be.kdg.programming3.int3t15.service.ProductService;
-import be.kdg.programming3.int3t15.service.PlanService;
+import be.kdg.programming3.int3t15.service.ProductServiceImpl;
+import be.kdg.programming3.int3t15.service.PlanServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -23,12 +23,12 @@ import java.util.List;
 @RequestMapping("/pages")
 public class StoreController {
 
-    private final ProductService productService;
-    private final PlanService planService;
+    private final ProductServiceImpl productServiceImpl;
+    private final PlanServiceImpl planServiceImpl;
 
-    public StoreController(ProductService productService, PlanService planService) {
-        this.productService = productService;
-        this.planService = planService;
+    public StoreController(ProductServiceImpl productServiceImpl, PlanServiceImpl planServiceImpl) {
+        this.productServiceImpl = productServiceImpl;
+        this.planServiceImpl = planServiceImpl;
     }
 
     /**
@@ -44,9 +44,9 @@ public class StoreController {
         }
 
         // Load active subscription plans from database
-        List<Plan> plans = planService.getAllActivePlans();
+        List<Plan> plans = planServiceImpl.getAllActivePlans();
         model.addAttribute("plans", plans);
-        model.addAttribute("planService", planService); // For icon helper method
+        model.addAttribute("planService", planServiceImpl); // For icon helper method
 
         log.info("Showing subscription plans page with {} plans", plans.size());
         return "shop/subscription-plans";
@@ -65,9 +65,9 @@ public class StoreController {
         }
 
         // Load active products from database
-        List<Product> products = productService.getAllActiveProducts();
+        List<Product> products = productServiceImpl.getAllActiveProducts();
         model.addAttribute("products", products);
-        model.addAttribute("productService", productService); // For icon helper method
+        model.addAttribute("productService", productServiceImpl); // For icon helper method
 
         log.info("Showing device store page with {} products", products.size());
         return "shop/store-dashboard";

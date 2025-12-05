@@ -3,8 +3,8 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.*;
 import be.kdg.programming3.int3t15.repository.*;
 import be.kdg.programming3.int3t15.service.EmailService;
-import be.kdg.programming3.int3t15.service.ProductService;
-import be.kdg.programming3.int3t15.service.PlanService;
+import be.kdg.programming3.int3t15.service.PlanServiceImpl;
+import be.kdg.programming3.int3t15.service.ProductServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -32,8 +32,8 @@ public class AdminController {
     private final OfferRepository offerRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
-    private final ProductService productService;
-    private final PlanService planService;
+    private final ProductServiceImpl productServiceImpl;
+    private final PlanServiceImpl planServiceImpl;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
@@ -42,8 +42,8 @@ public class AdminController {
                           OfferRepository offerRepository,
                           UserRepository userRepository,
                           EmailService emailService,
-                          ProductService productService,
-                          PlanService planService) {
+                          ProductServiceImpl productServiceImpl,
+                          PlanServiceImpl planServiceImpl) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
         this.planRepository = planRepository;
@@ -51,8 +51,8 @@ public class AdminController {
         this.offerRepository = offerRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
-        this.productService = productService;
-        this.planService = planService;
+        this.productServiceImpl = productServiceImpl;
+        this.planServiceImpl = planServiceImpl;
     }
 
     /**
@@ -111,7 +111,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         // Load all products (including inactive) from database
-        List<Product> products = productService.getAllProducts();
+        List<Product> products = productServiceImpl.getAllProducts();
         model.addAttribute("products", products);
         model.addAttribute("user", user);
 
@@ -140,7 +140,7 @@ public class AdminController {
             Product product = new Product(title, pricePerMonth, shortDescription);
             product.setActive(active);
             product.setDiscount(discount);
-            productService.saveProduct(product);
+            productServiceImpl.saveProduct(product);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + title + "' created successfully!");
             log.info("Admin {} created product: {}", user.getEmail(), title);
@@ -171,7 +171,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             product.setName(title);
@@ -180,7 +180,7 @@ public class AdminController {
             product.setDiscount(discount);
             product.setActive(active);
 
-            productService.saveProduct(product);
+            productServiceImpl.saveProduct(product);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + title + "' updated successfully!");
             log.info("Admin {} updated product: {}", user.getEmail(), title);
@@ -206,11 +206,11 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             String productTitle = product.getName();
-            productService.deleteProduct(productId);
+            productServiceImpl.deleteProduct(productId);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + productTitle + "' deleted successfully!");
             log.info("Admin {} deleted product: {}", user.getEmail(), productTitle);
@@ -236,11 +236,11 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             product.setActive(!product.isActive());
-            productService.saveProduct(product);
+            productServiceImpl.saveProduct(product);
 
             String status = product.isActive() ? "activated" : "deactivated";
             redirectAttributes.addFlashAttribute("success", "Product '" + product.getName() + "' " + status + "!");
@@ -269,7 +269,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             ProductBulletPoint bulletPoint = new ProductBulletPoint(product, text, displayOrder);
@@ -317,7 +317,7 @@ public class AdminController {
     @GetMapping("/products/{id}/bullet-points")
     @ResponseBody
     public List<ProductBulletPoint> getProductBulletPoints(@PathVariable Long id) {
-        Product product = productService.getProductById(id).orElse(null);
+        Product product = productServiceImpl.getProductById(id).orElse(null);
         if (product != null) {
             return product.getBulletPoints();
         }
@@ -336,9 +336,9 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         // Load all subscription plans (including inactive) from database
-        List<Plan> plans = planService.getAllPlans();
+        List<Plan> plans = planServiceImpl.getAllPlans();
         model.addAttribute("plans", plans);
-        model.addAttribute("planService", planService); // For icon helper
+        model.addAttribute("planService", planServiceImpl); // For icon helper
         model.addAttribute("user", user);
 
         log.info("Admin {} viewing subscription plans management with {} plans", user.getEmail(), plans.size());
@@ -365,7 +365,7 @@ public class AdminController {
         try {
             Plan plan = new Plan(title, pricePerMonth, shortDescription);
             plan.setActive(active);
-            plan.setDiscount(discount); planService.savePlan(plan);
+            plan.setDiscount(discount); planServiceImpl.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' created successfully!");
             log.info("Admin {} created subscription plan: {}", user.getEmail(), title);
@@ -396,14 +396,14 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
             plan.setName(title);
             plan.setPrice(pricePerMonth);
             plan.setDescription(shortDescription);
             plan.setDiscount(discount);
-            plan.setActive(active); planService.savePlan(plan);
+            plan.setActive(active); planServiceImpl.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' updated successfully!");
             log.info("Admin {} updated subscription plan: {}", user.getEmail(), title);
@@ -429,10 +429,10 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            String planTitle = plan.getName(); planService.deletePlan(planId);
+            String planTitle = plan.getName(); planServiceImpl.deletePlan(planId);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + planTitle + "' deleted successfully!");
             log.info("Admin {} deleted subscription plan: {}", user.getEmail(), planTitle);
@@ -458,10 +458,10 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            plan.setActive(!plan.isActive()); planService.savePlan(plan);
+            plan.setActive(!plan.isActive()); planServiceImpl.savePlan(plan);
 
             String status = plan.isActive() ? "activated" : "deactivated";
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + plan.getName() + "' " + status + "!");
@@ -488,7 +488,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan original = planService.getPlanById(id)
+            Plan original = planServiceImpl.getPlanById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
             Plan duplicate = new Plan(
@@ -497,7 +497,7 @@ public class AdminController {
                 original.getDescription()
             );
             duplicate.setActive(original.isActive());
-            duplicate.setDiscount(original.getDiscount()); planService.savePlan(duplicate);
+            duplicate.setDiscount(original.getDiscount()); planServiceImpl.savePlan(duplicate);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + original.getName() + "' duplicated successfully!");
             log.info("Admin {} duplicated subscription plan: {}", user.getEmail(), original.getName());
@@ -525,7 +525,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
             PlanBulletPoint bulletPoint = new PlanBulletPoint(plan, text, displayOrder); planBulletPointRepository.save(bulletPoint);
@@ -571,7 +571,7 @@ public class AdminController {
     @GetMapping("/subscription-plans/{id}/bullet-points")
     @ResponseBody
     public List<PlanBulletPoint> getPlanBulletPoints(@PathVariable Long id) {
-        Plan plan = planService.getPlanById(id).orElse(null);
+        Plan plan = planServiceImpl.getPlanById(id).orElse(null);
         if (plan != null) {
             return plan.getBulletPoints();
         }
@@ -702,7 +702,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product original = productService.getProductById(id)
+            Product original = productServiceImpl.getProductById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             Product duplicate = new Product(
@@ -713,7 +713,7 @@ public class AdminController {
             duplicate.setActive(original.isActive());
             duplicate.setDiscount(original.getDiscount()); // Copy discount!
 
-            productService.saveProduct(duplicate);
+            productServiceImpl.saveProduct(duplicate);
 
             log.info("Admin {} duplicated product: {}", user.getEmail(), original.getName());
             redirectAttributes.addFlashAttribute("success", "Product '" + original.getName() + "' duplicated successfully!");

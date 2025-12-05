@@ -1,5 +1,7 @@
 package be.kdg.programming3.int3t15.service;
 
+import be.kdg.programming3.int3t15.domain.ContactMessage;
+
 /**
  * Service interface for sending emails to users.
  * Provides methods for sending account-related emails such as
@@ -29,5 +31,21 @@ public interface EmailService {
      * @throws IllegalArgumentException if any parameter is null or empty
      */
     void sendPasswordResetEmail(String to, String username, String resetToken);
+
+    /**
+     * Sends a contact form notification email to the admin.
+     * The email contains all the details submitted by the customer.
+     *
+     * @param contactMessage the contact message containing all form data
+     */
+    void sendContactFormToAdmin(ContactMessage contactMessage);
+
+    /**
+     * Sends a confirmation email to the customer after submitting a contact form.
+     * The email confirms receipt and informs that someone will respond soon.
+     *
+     * @param contactMessage the contact message containing customer's data
+     */
+    void sendContactConfirmationToCustomer(ContactMessage contactMessage);
 }
 
