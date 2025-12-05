@@ -502,6 +502,154 @@ public class SensorDataController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Get realtime data with metric changes (comparison to 1 hour ago)
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/realtime")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getRealtimeData(@PathVariable Long deviceId) {
+        log.info("Fetching realtime data with changes for device {}", deviceId);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+
+        // Get latest reading
+        SensorData latest = sensorDataService.findLatestByDeviceId(deviceId);
+
+        // Get reading from ~1 hour ago
+        java.time.LocalDateTime oneHourAgo = java.time.LocalDateTime.now().minusHours(1);
+        List<SensorData> hourAgoReadings = sensorDataService.findByDeviceIdWithTimeRange(deviceId, "24h");
+        SensorData hourAgoReading = hourAgoReadings.stream()
+                .filter(r -> r.getTimestamp() != null && r.getTimestamp().isBefore(oneHourAgo))
+                .reduce((first, second) -> second) // Get the last one before 1 hour ago
+                .orElse(null);
+
+        if (latest != null) {
+            response.put("timestamp", latest.getTimestamp() != null ?
+                    latest.getTimestamp().format(DATE_FORMATTER) : null);
+
+            // Temperature
+            Map<String, Object> tempData = new LinkedHashMap<>();
+            tempData.put("value", latest.getTemperatureLast());
+            tempData.put("unit", "°C");
+            if (hourAgoReading != null && latest.getTemperatureLast() != null && hourAgoReading.getTemperatureLast() != null) {
+                double change = latest.getTemperatureLast() - hourAgoReading.getTemperatureLast();
+                tempData.put("change", Math.round(change * 10) / 10.0);
+                tempData.put("direction", change >= 0 ? "up" : "down");
+            }
+            response.put("temperature", tempData);
+
+            // Humidity
+            Map<String, Object> humidityData = new LinkedHashMap<>();
+            humidityData.put("value", latest.getHumidityLast());
+            humidityData.put("unit", "%");
+            if (hourAgoReading != null && latest.getHumidityLast() != null && hourAgoReading.getHumidityLast() != null) {
+                double change = latest.getHumidityLast() - hourAgoReading.getHumidityLast();
+                humidityData.put("change", Math.round(change * 10) / 10.0);
+                humidityData.put("direction", change >= 0 ? "up" : "down");
+            }
+            response.put("humidity", humidityData);
+
+            // CO2
+            Map<String, Object> co2Data = new LinkedHashMap<>();
+            co2Data.put("value", latest.getCo2Last());
+            co2Data.put("unit", "ppm");
+            if (hourAgoReading != null && latest.getCo2Last() != null && hourAgoReading.getCo2Last() != null) {
+                double change = latest.getCo2Last() - hourAgoReading.getCo2Last();
+                co2Data.put("change", Math.round(change));
+                co2Data.put("direction", change >= 0 ? "up" : "down");
+            }
+            response.put("co2", co2Data);
+
+            // Noise
+            Map<String, Object> noiseData = new LinkedHashMap<>();
+            noiseData.put("value", latest.getNoiseLast());
+            noiseData.put("unit", "dB");
+            if (hourAgoReading != null && latest.getNoiseLast() != null && hourAgoReading.getNoiseLast() != null) {
+                double change = latest.getNoiseLast() - hourAgoReading.getNoiseLast();
+                noiseData.put("change", Math.round(change * 10) / 10.0);
+                noiseData.put("direction", change >= 0 ? "up" : "down");
+            }
+            response.put("noise", noiseData);
+
+            // Occupancy
+            Map<String, Object> occupancyData = new LinkedHashMap<>();
+            occupancyData.put("value", latest.getOccupancyLast());
+            occupancyData.put("unit", "");
+            if (hourAgoReading != null && latest.getOccupancyLast() != null && hourAgoReading.getOccupancyLast() != null) {
+                int change = latest.getOccupancyLast() - hourAgoReading.getOccupancyLast();
+                occupancyData.put("change", change);
+                occupancyData.put("direction", change >= 0 ? "up" : "down");
+            }
+            response.put("occupancy", occupancyData);
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get threshold exceedance events for combined metrics page
+     */
+    @GetMapping("/api/sensor-data/{deviceId}/threshold-events")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getThresholdEvents(
+            @PathVariable Long deviceId,
+            @RequestParam(defaultValue = "24h") String period) {
+        log.info("Fetching threshold events for device {} with period {}", deviceId, period);
+
+        List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, period);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+        response.put("period", period);
+
+        // Define thresholds
+        final double TEMP_HIGH = 26.0, TEMP_LOW = 18.0;
+        final double HUMIDITY_HIGH = 70.0, HUMIDITY_LOW = 30.0;
+        final double CO2_HIGH = 1000.0;
+        final double NOISE_HIGH = 70.0;
+        final int OCCUPANCY_HIGH = 50;
+
+        int tempExceedances = 0, humidityExceedances = 0, co2Exceedances = 0;
+        int noiseExceedances = 0, occupancyExceedances = 0;
+
+        for (SensorData reading : data) {
+            if (reading.getTemperatureLast() != null &&
+                (reading.getTemperatureLast() > TEMP_HIGH || reading.getTemperatureLast() < TEMP_LOW)) {
+                tempExceedances++;
+            }
+            if (reading.getHumidityLast() != null &&
+                (reading.getHumidityLast() > HUMIDITY_HIGH || reading.getHumidityLast() < HUMIDITY_LOW)) {
+                humidityExceedances++;
+            }
+            if (reading.getCo2Last() != null && reading.getCo2Last() > CO2_HIGH) {
+                co2Exceedances++;
+            }
+            if (reading.getNoiseLast() != null && reading.getNoiseLast() > NOISE_HIGH) {
+                noiseExceedances++;
+            }
+            if (reading.getOccupancyLast() != null && reading.getOccupancyLast() > OCCUPANCY_HIGH) {
+                occupancyExceedances++;
+            }
+        }
+
+        // Prepare data for bar chart
+        response.put("labels", List.of("Temperature", "Humidity", "CO₂", "Noise", "Occupancy"));
+        response.put("data", List.of(tempExceedances, humidityExceedances, co2Exceedances, noiseExceedances, occupancyExceedances));
+        response.put("totalReadings", data.size());
+
+        // Thresholds info for tooltip
+        response.put("thresholds", Map.of(
+            "temperature", String.format("%.0f-%.0f°C", TEMP_LOW, TEMP_HIGH),
+            "humidity", String.format("%.0f-%.0f%%", HUMIDITY_LOW, HUMIDITY_HIGH),
+            "co2", String.format("<%.0f ppm", CO2_HIGH),
+            "noise", String.format("<%.0f dB", NOISE_HIGH),
+            "occupancy", String.format("<%d people", OCCUPANCY_HIGH)
+        ));
+
+        return ResponseEntity.ok(response);
+    }
+
     // ==================== HELPER METHODS ====================
 
     private Map<String, Object> createDataset(String label, List<Double> data, String color, String unit) {
