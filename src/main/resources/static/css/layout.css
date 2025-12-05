@@ -156,6 +156,7 @@
     border: 2px solid var(--status-green);
     font-weight: 600;
     font-size: 0.875rem;
+    transition: all 0.3s ease;
 }
 
 .live-indicator::before {
@@ -166,6 +167,40 @@
     background-color: var(--status-green);
     border-radius: 50%;
     animation: pulse 2s infinite;
+    transition: background-color 0.3s ease;
+}
+
+/* Live Indicator States */
+.live-indicator.status-green {
+    background-color: #E8F5E9;
+    color: #16a34a;
+    border-color: #16a34a;
+}
+
+.live-indicator.status-green::before {
+    background-color: #16a34a;
+}
+
+.live-indicator.status-yellow {
+    background-color: #FEF9C3;
+    color: #ca8a04;
+    border-color: #ca8a04;
+}
+
+.live-indicator.status-yellow::before {
+    background-color: #ca8a04;
+}
+
+.live-indicator.status-red {
+    background-color: #FEE2E2;
+    color: #dc2626;
+    border-color: #dc2626;
+    animation: none;
+}
+
+.live-indicator.status-red::before {
+    background-color: #dc2626;
+    animation: none;
 }
 
 @keyframes pulse {

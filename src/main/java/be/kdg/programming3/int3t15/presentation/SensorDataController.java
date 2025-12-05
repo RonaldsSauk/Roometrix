@@ -92,7 +92,7 @@ public class SensorDataController {
 
     /**
      * Get room occupancy heatmap data
-     * Returns latest occupancy for all devices/rooms
+     * Returns latest occupancy for all devices/rooms with data freshness status
      */
     @GetMapping("/api/sensor-data/rooms/occupancy-heatmap")
     @ResponseBody
@@ -101,6 +101,7 @@ public class SensorDataController {
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("success", true);
+        response.put("serverTime", java.time.LocalDateTime.now().toString());
 
         List<SensorData> latestReadings = sensorDataService.findLatestReadingsForAllDevices();
         List<Map<String, Object>> rooms = new ArrayList<>();
@@ -127,6 +128,13 @@ public class SensorDataController {
                 108L, 25
         );
 
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        java.time.LocalDateTime twoMinutesAgo = now.minusMinutes(2);
+
+        int freshSensors = 0;
+        int staleSensors = 0;
+        int offlineSensors = 0;
+
         for (SensorData reading : latestReadings) {
             Long deviceId = reading.getDeviceId();
 
@@ -147,14 +155,51 @@ public class SensorDataController {
             room.put("humidity", reading.getHumidityLast());
             room.put("co2", reading.getCo2Last());
             room.put("noise", reading.getNoiseLast());
+
+            // Add both formatted and ISO timestamp for frontend processing
             room.put("timestamp", reading.getTimestamp() != null ?
                     reading.getTimestamp().format(DATE_FORMATTER) : null);
+            room.put("timestampISO", reading.getTimestamp() != null ?
+                    reading.getTimestamp().toString() : null);
+
+            // Calculate data freshness for each sensor
+            String sensorStatus = "offline";
+            if (reading.getTimestamp() != null) {
+                if (reading.getTimestamp().isAfter(twoMinutesAgo)) {
+                    sensorStatus = "fresh";
+                    freshSensors++;
+                } else {
+                    sensorStatus = "stale";
+                    staleSensors++;
+                }
+            } else {
+                offlineSensors++;
+            }
+            room.put("dataStatus", sensorStatus);
 
             rooms.add(room);
         }
 
         response.put("rooms", rooms);
         response.put("totalRooms", rooms.size());
+
+        // Overall data status: green (all fresh), yellow (some stale), red (all offline/stale)
+        String overallStatus;
+        if (freshSensors == rooms.size() && rooms.size() > 0) {
+            overallStatus = "green";
+        } else if (freshSensors > 0) {
+            overallStatus = "yellow";
+        } else {
+            overallStatus = "red";
+        }
+
+        response.put("dataStatus", Map.of(
+                "overall", overallStatus,
+                "fresh", freshSensors,
+                "stale", staleSensors,
+                "offline", offlineSensors,
+                "total", rooms.size()
+        ));
 
         return ResponseEntity.ok(response);
     }

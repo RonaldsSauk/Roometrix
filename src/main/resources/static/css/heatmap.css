@@ -1,5 +1,71 @@
 /* Occupancy Heatmap CSS - Room visualization styles */
 
+/* Data Status Dot for individual sensors */
+.data-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.data-status-dot.fresh {
+    background: #22c55e;
+    box-shadow: 0 0 4px #22c55e;
+}
+
+.data-status-dot.stale {
+    background: #eab308;
+    box-shadow: 0 0 4px #eab308;
+}
+
+.data-status-dot.offline {
+    background: #ef4444;
+    box-shadow: 0 0 4px #ef4444;
+}
+
+/* Room box header for status indicator */
+.room-box-header {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.room-box-header .data-status-dot {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+}
+
+/* Stale/Offline data visual indicators on room boxes */
+.room-box.stale-data {
+    opacity: 0.85;
+}
+
+.room-box.stale-data::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(0,0,0,0.03) 10px,
+        rgba(0,0,0,0.03) 20px
+    );
+    pointer-events: none;
+    border-radius: 12px;
+}
+
+.room-box.offline-data {
+    opacity: 0.6;
+    filter: grayscale(30%);
+}
+
 /* Heatmap Grid Layout */
 .heatmap-grid {
     display: grid;
@@ -140,6 +206,11 @@
 
     .heatmap-legend {
         gap: 16px;
+    }
+
+    .live-data-status {
+        font-size: 0.8rem;
+        padding: 6px 12px;
     }
 }
 

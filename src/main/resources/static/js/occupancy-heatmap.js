@@ -28,6 +28,65 @@ function getStatusBadge(percentage) {
 }
 
 /**
+ * Get data freshness badge for individual sensor
+ * @param {string} status - fresh, stale, or offline
+ * @returns {string} - HTML string for data status indicator
+ */
+function getDataStatusBadge(status) {
+    switch (status) {
+        case 'fresh':
+            return '<span class="data-status-dot fresh" title="Data is current (< 2 min)"></span>';
+        case 'stale':
+            return '<span class="data-status-dot stale" title="Data is stale (> 2 min)"></span>';
+        case 'offline':
+        default:
+            return '<span class="data-status-dot offline" title="Sensor offline"></span>';
+    }
+}
+
+/**
+ * Get sensor status text with badge for table display
+ * @param {string} status - fresh, stale, or offline
+ * @returns {string} - HTML string for status cell
+ */
+function getSensorStatusText(status) {
+    switch (status) {
+        case 'fresh':
+            return '<span class="status-badge success">Live</span>';
+        case 'stale':
+            return '<span class="status-badge warning">Delayed</span>';
+        case 'offline':
+        default:
+            return '<span class="status-badge danger">Offline</span>';
+    }
+}
+
+/**
+ * Update the live data status indicator in header
+ * @param {object} dataStatus - Status object from API
+ */
+function updateLiveDataStatus(dataStatus) {
+    const indicator = document.getElementById('liveDataIndicator');
+    if (!indicator) return;
+
+    // Remove all status classes
+    indicator.classList.remove('status-green', 'status-yellow', 'status-red');
+
+    // Add appropriate status class
+    indicator.classList.add('status-' + dataStatus.overall);
+
+    // Update text based on status
+    const statusTexts = {
+        green: 'Live Data',
+        yellow: 'Data Delayed',
+        red: 'Offline'
+    };
+
+    indicator.textContent = statusTexts[dataStatus.overall] || 'Live Data';
+    indicator.title = `${dataStatus.fresh}/${dataStatus.total} sensors current`;
+}
+
+/**
  * Load and render heatmap data from API
  */
 async function loadHeatmapData() {
@@ -43,6 +102,8 @@ async function loadHeatmapData() {
         const rooms = data.rooms;
         const container = document.getElementById('occupancyHeatmap');
         const tableBody = document.getElementById('roomTableBody');
+
+        // Note: Live data status indicator is updated by live-data-status.js globally
 
         // Calculate summary stats
         let totalOccupancy = 0;
@@ -72,10 +133,13 @@ async function loadHeatmapData() {
                 container.innerHTML = '<div class="loading-placeholder">No room data available</div>';
             } else {
                 container.innerHTML = rooms.map(room => `
-                    <div class="room-box"
+                    <div class="room-box ${room.dataStatus === 'stale' ? 'stale-data' : ''} ${room.dataStatus === 'offline' ? 'offline-data' : ''}"
                          style="background: ${getOccupancyColor(room.percentage)}"
                          onclick="showRoomDetails(${room.deviceId})"
                          title="${room.roomName}: ${room.occupancy}/${room.maxCapacity} (${room.percentage}%)">
+                        <div class="room-box-header">
+                            ${getDataStatusBadge(room.dataStatus)}
+                        </div>
                         <span class="room-name">${room.roomName}</span>
                         <span class="occupancy-count">${room.occupancy}</span>
                         <span class="occupancy-max">/ ${room.maxCapacity}</span>
@@ -91,20 +155,29 @@ async function loadHeatmapData() {
         // Render table
         if (tableBody) {
             if (rooms.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No data available</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center">No data available</td></tr>';
             } else {
                 tableBody.innerHTML = rooms.map(room => `
-                    <tr>
-                        <td><strong>${room.roomName}</strong></td>
+                    <tr class="${room.dataStatus === 'stale' ? 'table-warning' : ''} ${room.dataStatus === 'offline' ? 'table-danger' : ''}">
+                        <td>
+                            <strong>${room.roomName}</strong>
+                        </td>
                         <td>${room.occupancy}</td>
                         <td>${room.maxCapacity}</td>
                         <td>${getStatusBadge(room.percentage)} ${room.percentage}%</td>
                         <td>${room.temperature ? room.temperature.toFixed(1) + '°C' : '--'}</td>
                         <td>${room.co2 ? Math.round(room.co2) + ' ppm' : '--'}</td>
                         <td>${room.timestamp || '--'}</td>
+                        <td>${getSensorStatusText(room.dataStatus)}</td>
                     </tr>
                 `).join('');
             }
+        }
+
+        // Update last refresh time
+        const lastRefreshEl = document.getElementById('lastRefresh');
+        if (lastRefreshEl) {
+            lastRefreshEl.textContent = new Date().toLocaleTimeString();
         }
 
     } catch (error) {
@@ -113,6 +186,8 @@ async function loadHeatmapData() {
         if (container) {
             container.innerHTML = '<div class="loading-placeholder">Error loading data. Please try again.</div>';
         }
+        // Update status to red on error
+        updateLiveDataStatus({ overall: 'red', fresh: 0, total: 0 });
     }
 }
 
@@ -136,8 +211,8 @@ function initOccupancyHeatmap() {
     // Load data immediately
     loadHeatmapData();
 
-    // Auto-refresh every 30 seconds
-    setInterval(loadHeatmapData, 30000);
+    // Listen for global refresh events from live-data-status.js
+    window.addEventListener('liveDataRefresh', loadHeatmapData);
 }
 
 // Initialize when DOM is ready
@@ -148,6 +223,7 @@ window.OccupancyHeatmap = {
     loadHeatmapData,
     showRoomDetails,
     getOccupancyColor,
-    getStatusBadge
+    getStatusBadge,
+    getDataStatusBadge
 };
 

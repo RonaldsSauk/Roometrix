@@ -18,7 +18,7 @@
         </div>
     </div>
     <div class="header-right">
-        <div class="live-indicator" th:text="#{header.liveData}">
+        <div class="live-indicator" id="liveDataIndicator" th:text="#{header.liveData}">
             Live Data
         </div>
 
@@ -42,6 +42,8 @@
             <span th:if="${user == null}">U</span>
         </div>
     </div>
+    <!-- Live Data Status Script - loaded with header -->
+    <script th:src="@{/js/live-data-status.js}"></script>
 </header>
 
 <!-- Admin User Preview Mode Banner -->

@@ -674,21 +674,33 @@ function setupPeriodButtons(chartType, initFunction) {
  */
 function initPageCharts() {
     const path = window.location.pathname;
+    let refreshFunction = null;
 
     if (path.includes('time-trends')) {
         initTimeTrendsCharts();
         setupPeriodButtons('time-trends', initTimeTrendsCharts);
+        refreshFunction = () => initTimeTrendsCharts();
     } else if (path.includes('combined-metrics')) {
         initCombinedMetricsChart();
         setupPeriodButtons('combined-metrics', initCombinedMetricsChart);
+        refreshFunction = () => initCombinedMetricsChart();
     } else if (path.includes('distribution')) {
         initDistributionCharts();
+        refreshFunction = () => initDistributionCharts();
     } else if (path.includes('correlation')) {
         initCorrelationCharts();
+        refreshFunction = () => initCorrelationCharts();
     } else if (path.includes('predictive')) {
         initPredictiveCharts();
+        refreshFunction = () => initPredictiveCharts();
     } else if (path.includes('forecast')) {
         initForecastCharts();
+        refreshFunction = () => initForecastCharts();
+    }
+
+    // Listen for global refresh events from live-data-status.js
+    if (refreshFunction) {
+        window.addEventListener('liveDataRefresh', refreshFunction);
     }
 }
 
