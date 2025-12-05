@@ -37,10 +37,11 @@ public class SensorDataController {
     // ==================== API ENDPOINTS ====================
 
     /**
-     * Get time series data for a specific metric
+     * Get time series data for a specific metric with data aggregation
      * @param deviceId Device ID (default: 101)
      * @param period Time period: 24h, 7d, or 30d
      * @param metric Metric type: temperature, humidity, co2, noise, occupancy, or all
+     * @param points Number of data points to return (for responsive display)
      * @return JSON data formatted for Chart.js
      */
     @GetMapping("/api/sensor-data/{deviceId}/time-series")
@@ -48,16 +49,21 @@ public class SensorDataController {
     public ResponseEntity<Map<String, Object>> getTimeSeriesData(
             @PathVariable Long deviceId,
             @RequestParam(defaultValue = "7d") String period,
-            @RequestParam(defaultValue = "all") String metric) {
+            @RequestParam(defaultValue = "all") String metric,
+            @RequestParam(defaultValue = "24") int points) {
 
-        log.info("Fetching time-series data for device {} with period {} and metric {}", deviceId, period, metric);
+        log.info("Fetching time-series data for device {} with period {} and {} points", deviceId, period, points);
 
-        List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, period);
+        List<SensorData> rawData = sensorDataService.findByDeviceIdWithTimeRange(deviceId, period);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("deviceId", deviceId);
         response.put("period", period);
+        response.put("totalRawRecords", rawData.size());
+
+        // Aggregate data into requested number of points
+        List<Map<String, Object>> aggregatedData = aggregateTimeSeriesData(rawData, points, period);
 
         List<String> labels = new ArrayList<>();
         Map<String, List<Object>> datasets = new LinkedHashMap<>();
@@ -68,16 +74,17 @@ public class SensorDataController {
         datasets.put("noise", new ArrayList<>());
         datasets.put("occupancy", new ArrayList<>());
 
-        for (SensorData reading : data) {
-            labels.add(reading.getTimestamp().format(DATE_FORMATTER));
-            datasets.get("temperature").add(reading.getTemperatureLast());
-            datasets.get("humidity").add(reading.getHumidityLast());
-            datasets.get("co2").add(reading.getCo2Last());
-            datasets.get("noise").add(reading.getNoiseLast());
-            datasets.get("occupancy").add(reading.getOccupancyLast());
+        for (Map<String, Object> dataPoint : aggregatedData) {
+            labels.add((String) dataPoint.get("label"));
+            datasets.get("temperature").add(dataPoint.get("temperature"));
+            datasets.get("humidity").add(dataPoint.get("humidity"));
+            datasets.get("co2").add(dataPoint.get("co2"));
+            datasets.get("noise").add(dataPoint.get("noise"));
+            datasets.get("occupancy").add(dataPoint.get("occupancy"));
         }
 
         response.put("labels", labels);
+        response.put("pointsReturned", aggregatedData.size());
 
         if ("all".equals(metric)) {
             response.put("datasets", datasets);
@@ -88,6 +95,143 @@ public class SensorDataController {
         }
 
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Aggregate time series data into specified number of points with fixed time intervals
+     * Creates evenly spaced time buckets and fills with averaged data or null if no data
+     */
+    private List<Map<String, Object>> aggregateTimeSeriesData(List<SensorData> rawData, int targetPoints, String period) {
+        if (rawData.isEmpty()) {
+            return generateEmptyTimeBuckets(targetPoints, period);
+        }
+
+        // Calculate time range based on period
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        java.time.LocalDateTime startTime = switch (period.toLowerCase()) {
+            case "24h" -> now.minusHours(24);
+            case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
+            default -> now.minusDays(7);
+        };
+
+        // Calculate interval duration
+        long totalMinutes = java.time.Duration.between(startTime, now).toMinutes();
+        long intervalMinutes = totalMinutes / targetPoints;
+
+        List<Map<String, Object>> aggregated = new ArrayList<>();
+
+        for (int i = 0; i < targetPoints; i++) {
+            java.time.LocalDateTime bucketStart = startTime.plusMinutes(i * intervalMinutes);
+            java.time.LocalDateTime bucketEnd = startTime.plusMinutes((i + 1) * intervalMinutes);
+
+            // Find readings within this bucket
+            List<SensorData> bucketData = rawData.stream()
+                    .filter(r -> r.getTimestamp() != null &&
+                            !r.getTimestamp().isBefore(bucketStart) &&
+                            r.getTimestamp().isBefore(bucketEnd))
+                    .toList();
+
+            Map<String, Object> point = new LinkedHashMap<>();
+
+            // Use bucket midpoint for label
+            java.time.LocalDateTime labelTime = bucketStart.plusMinutes(intervalMinutes / 2);
+            point.put("label", formatLabelForPeriod(labelTime, period));
+
+            if (bucketData.isEmpty()) {
+                // No data for this bucket - use null values
+                point.put("temperature", null);
+                point.put("humidity", null);
+                point.put("co2", null);
+                point.put("noise", null);
+                point.put("occupancy", null);
+            } else {
+                // Calculate averages for this bucket
+                point.put("temperature", calculateAverage(bucketData, SensorData::getTemperatureLast));
+                point.put("humidity", calculateAverage(bucketData, SensorData::getHumidityLast));
+                point.put("co2", calculateAverage(bucketData, SensorData::getCo2Last));
+                point.put("noise", calculateAverage(bucketData, SensorData::getNoiseLast));
+                point.put("occupancy", calculateAverageInt(bucketData, SensorData::getOccupancyLast));
+            }
+
+            aggregated.add(point);
+        }
+
+        return aggregated;
+    }
+
+    /**
+     * Generate empty time buckets when no data available
+     */
+    private List<Map<String, Object>> generateEmptyTimeBuckets(int targetPoints, String period) {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        java.time.LocalDateTime startTime = switch (period.toLowerCase()) {
+            case "24h" -> now.minusHours(24);
+            case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
+            default -> now.minusDays(7);
+        };
+
+        long totalMinutes = java.time.Duration.between(startTime, now).toMinutes();
+        long intervalMinutes = totalMinutes / targetPoints;
+
+        List<Map<String, Object>> buckets = new ArrayList<>();
+        for (int i = 0; i < targetPoints; i++) {
+            java.time.LocalDateTime labelTime = startTime.plusMinutes(i * intervalMinutes + intervalMinutes / 2);
+            Map<String, Object> point = new LinkedHashMap<>();
+            point.put("label", formatLabelForPeriod(labelTime, period));
+            point.put("temperature", null);
+            point.put("humidity", null);
+            point.put("co2", null);
+            point.put("noise", null);
+            point.put("occupancy", null);
+            buckets.add(point);
+        }
+        return buckets;
+    }
+
+    /**
+     * Format timestamp label based on period for better readability
+     */
+    private String formatLabelForPeriod(java.time.LocalDateTime timestamp, String period) {
+        if (timestamp == null) return "";
+
+        return switch (period.toLowerCase()) {
+            case "24h" -> timestamp.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+            case "7d" -> timestamp.format(java.time.format.DateTimeFormatter.ofPattern("EEE dd, HH:mm"));
+            case "30d" -> timestamp.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM"));
+            default -> timestamp.format(DATE_FORMATTER);
+        };
+    }
+
+    /**
+     * Calculate average for Double values in a bucket
+     */
+    private Double calculateAverage(List<SensorData> bucket, java.util.function.Function<SensorData, Double> getter) {
+        List<Double> values = bucket.stream()
+                .map(getter)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+
+        if (values.isEmpty()) return null;
+
+        double sum = values.stream().mapToDouble(Double::doubleValue).sum();
+        return Math.round(sum / values.size() * 10) / 10.0;
+    }
+
+    /**
+     * Calculate average for Integer values in a bucket
+     */
+    private Double calculateAverageInt(List<SensorData> bucket, java.util.function.Function<SensorData, Integer> getter) {
+        List<Integer> values = bucket.stream()
+                .map(getter)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+
+        if (values.isEmpty()) return null;
+
+        double sum = values.stream().mapToInt(Integer::intValue).sum();
+        return Math.round(sum / values.size() * 10) / 10.0;
     }
 
     /**
