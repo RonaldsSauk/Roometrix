@@ -80,6 +80,31 @@
                                            th:value="${userDetails != null ? userDetails.phone : ''}"
                                            placeholder="+32 XXX XX XX XX">
                                 </div>
+
+                                <!-- Notification Preferences -->
+                                <hr class="my-3">
+                                <h6 class="mb-3">📬 Notification Preferences</h6>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" name="emailNotifications" id="emailNotifications" value="true"
+                                           th:checked="${userSettings != null && userSettings.emailNotifications}">
+                                    <label class="form-check-label" for="emailNotifications">
+                                        <strong>Email Notifications</strong>
+                                    </label>
+                                    <p class="text-muted small ms-4 mb-0">
+                                        Receive alerts about sensor data, system updates, and important notifications via email
+                                    </p>
+                                </div>
+
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" name="newsletter" id="newsletter" value="true"
+                                           th:checked="${userSettings != null && userSettings.pushNotifications}">
+                                    <label class="form-check-label" for="newsletter">
+                                        <strong>Newsletter</strong>
+                                    </label>
+                                    <p class="text-muted small ms-4 mb-0">
+                                        Stay informed about new features, product updates, and special offers
+                                    </p>
+                                </div>
                         </div>
                     </div>
                 </div>
@@ -100,6 +125,58 @@
                                 </select>
                                 <small class="text-muted">Choose your preferred interface appearance</small>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Details -->
+                    <div class="card-custom mt-4">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">🚚 Shipping Details</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">Address Line 1</label>
+                                <input type="text" name="addressLine1" class="form-control-custom"
+                                       th:value="${userDetails != null ? userDetails.addressLine1 : ''}"
+                                       placeholder="Street address">
+                            </div>
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">Address Line 2</label>
+                                <input type="text" name="addressLine2" class="form-control-custom"
+                                       th:value="${userDetails != null ? userDetails.addressLine2 : ''}"
+                                       placeholder="Apartment, suite, etc. (optional)">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group-custom">
+                                        <label class="form-label-custom">City</label>
+                                        <input type="text" name="city" class="form-control-custom"
+                                               th:value="${userDetails != null ? userDetails.city : ''}"
+                                               placeholder="City">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group-custom">
+                                        <label class="form-label-custom">Postal Code</label>
+                                        <input type="text" name="postalCode" class="form-control-custom"
+                                               th:value="${userDetails != null ? userDetails.postalCode : ''}"
+                                               placeholder="12345">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">Country</label>
+                                <select name="country" class="form-control-custom">
+                                    <option value="">Select country...</option>
+                                    <option value="Belgium" th:selected="${userDetails != null && userDetails.country == 'Belgium'}">Belgium</option>
+                                    <option value="Netherlands" th:selected="${userDetails != null && userDetails.country == 'Netherlands'}">Netherlands</option>
+                                    <option value="Germany" th:selected="${userDetails != null && userDetails.country == 'Germany'}">Germany</option>
+                                    <option value="France" th:selected="${userDetails != null && userDetails.country == 'France'}">France</option>
+                                    <option value="United Kingdom" th:selected="${userDetails != null && userDetails.country == 'United Kingdom'}">United Kingdom</option>
+                                    <option value="Luxembourg" th:selected="${userDetails != null && userDetails.country == 'Luxembourg'}">Luxembourg</option>
+                                </select>
+                            </div>
+                            <small class="text-muted">Used for shipping orders from the store</small>
                         </div>
                     </div>
                 </div>
@@ -204,40 +281,6 @@
                                         <i class="bi bi-info-circle"></i> Payments are processed securely through your Belgian bank
                                     </div>
                                 </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Notification Settings -->
-            <div class="row g-4 mt-2 fade-in-delay-4">
-                <div class="col-12">
-                    <div class="card-custom">
-                        <div class="card-header-custom">
-                            <h5 class="card-title-custom">Notification Preferences</h5>
-                        </div>
-                        <div class="card-body-custom">
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="checkbox" name="emailNotifications" id="emailNotifications" value="true"
-                                       th:checked="${userSettings != null && userSettings.emailNotifications}">
-                                <label class="form-check-label" for="emailNotifications">
-                                    <strong>Email Notifications</strong>
-                                </label>
-                                <p class="text-muted small ms-4 mb-0">
-                                    Receive alerts about sensor data, system updates, and important notifications via email
-                                </p>
-                            </div>
-
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="checkbox" name="newsletter" id="newsletter" value="true"
-                                       th:checked="${userSettings != null && userSettings.pushNotifications}">
-                                <label class="form-check-label" for="newsletter">
-                                    <strong>Newsletter</strong>
-                                </label>
-                                <p class="text-muted small ms-4 mb-0">
-                                    Stay informed about new features, product updates, and special offers
-                                </p>
-                            </div>
                         </div>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.ContactMessage;
+import be.kdg.programming3.int3t15.dto.InvoiceData;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -332,6 +333,155 @@ public class EmailServiceImpl implements EmailService {
             log.info("Contact confirmation email sent to customer: {}", contactMessage.getEmail());
         } catch (Exception e) {
             log.error("Failed to send contact confirmation email to: {}", contactMessage.getEmail(), e);
+        }
+    }
+
+    @Override
+    public void sendInvoiceEmail(InvoiceData invoice) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy 'at' HH:mm");
+            String formattedDate = invoice.getCreatedAt().format(formatter);
+
+            // Build order items table
+            StringBuilder itemsHtml = new StringBuilder();
+
+            // Add subscription if present
+            if (invoice.getSubscriptionName() != null) {
+                itemsHtml.append(String.format("""
+                    <tr>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s;"><span style="background: #1a73e8; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-right: 8px;">SUB</span>%s</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s; text-align: center;">1</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s; text-align: right;">€%.2f/mo</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s; text-align: right; font-weight: 600;">€%.2f/mo</td>
+                    </tr>
+                    """, TEXT_COLOR, invoice.getSubscriptionName(),
+                    TEXT_COLOR,
+                    TEXT_COLOR, invoice.getSubscriptionPrice(),
+                    TEXT_COLOR, invoice.getSubscriptionPrice()));
+            }
+
+            // Add product items
+            for (InvoiceData.InvoiceItem item : invoice.getItems()) {
+                itemsHtml.append(String.format("""
+                    <tr>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s;">%s</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s; text-align: center;">%d</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s; text-align: right;">€%.2f</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: %s; text-align: right; font-weight: 600;">€%.2f</td>
+                    </tr>
+                    """, TEXT_COLOR, item.getProductName(),
+                    TEXT_COLOR, item.getQuantity(),
+                    TEXT_COLOR, item.getUnitPrice(),
+                    TEXT_COLOR, item.getTotalPrice()));
+            }
+
+            String content = """
+                <h2 style="margin: 0 0 20px 0; color: %s; font-size: 24px; font-weight: 600;">
+                    Order Confirmation 🎉
+                </h2>
+                <p style="margin: 0 0 16px 0; color: %s; font-size: 16px; line-height: 1.6;">
+                    Thank you for your order! Your purchase has been confirmed.
+                </p>
+                
+                %s
+                
+                <div style="background-color: #f9fafb; border-radius: 8px; padding: 20px; margin: 20px 0;">
+                    <h3 style="margin: 0 0 15px 0; color: %s; font-size: 16px; font-weight: 600;">
+                        📦 Order Details
+                    </h3>
+                    <table style="width: 100%%;">
+                        <tr>
+                            <td style="padding: 8px 0; color: %s; font-size: 14px;"><strong>Invoice Number:</strong></td>
+                            <td style="padding: 8px 0; color: %s; font-size: 14px;">%s</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: %s; font-size: 14px;"><strong>Order Date:</strong></td>
+                            <td style="padding: 8px 0; color: %s; font-size: 14px;">%s</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: %s; font-size: 14px;"><strong>Status:</strong></td>
+                            <td style="padding: 8px 0; color: %s; font-size: 14px;">CONFIRMED</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div style="background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; margin: 20px 0; overflow: hidden;">
+                    <h3 style="margin: 0; padding: 15px 20px; color: %s; font-size: 16px; font-weight: 600; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb;">
+                        🛒 Items Ordered
+                    </h3>
+                    <table style="width: 100%%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f9fafb;">
+                                <th style="padding: 12px; text-align: left; color: %s; font-size: 13px; font-weight: 600;">Product</th>
+                                <th style="padding: 12px; text-align: center; color: %s; font-size: 13px; font-weight: 600;">Qty</th>
+                                <th style="padding: 12px; text-align: right; color: %s; font-size: 13px; font-weight: 600;">Price</th>
+                                <th style="padding: 12px; text-align: right; color: %s; font-size: 13px; font-weight: 600;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            %s
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #f0f9ff;">
+                                <td colspan="3" style="padding: 15px; text-align: right; font-weight: 700; color: %s; font-size: 16px;">Total Amount:</td>
+                                <td style="padding: 15px; text-align: right; font-weight: 700; color: %s; font-size: 18px;">€%.2f</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <div style="background-color: #f9fafb; border-radius: 8px; padding: 20px; margin: 20px 0;">
+                    <h3 style="margin: 0 0 15px 0; color: %s; font-size: 16px; font-weight: 600;">
+                        🚚 Shipping Address
+                    </h3>
+                    <p style="margin: 0; color: %s; font-size: 14px; line-height: 1.8;">
+                        <strong>%s</strong><br>
+                        %s<br>
+                        %s %s<br>
+                        %s
+                    </p>
+                </div>
+                
+                <p style="margin: 20px 0; color: %s; font-size: 16px; line-height: 1.6;">
+                    We'll notify you when your order ships. If you have any questions, please contact our support team.
+                </p>
+                
+                <p style="margin: 20px 0 0 0; color: %s; font-size: 16px;">
+                    Best regards,<br>
+                    <strong style="color: %s;">The Roometrix Team</strong>
+                </p>
+                """.formatted(
+                    TEXT_COLOR, TEXT_COLOR,
+                    buildInfoBox("<p style=\"margin: 0; color: " + TEXT_COLOR + "; font-size: 15px;\">📧 This email serves as your invoice and order confirmation.</p>"),
+                    PRIMARY_COLOR,
+                    TEXT_MUTED, TEXT_COLOR, invoice.getInvoiceNumber(),
+                    TEXT_MUTED, TEXT_COLOR, formattedDate,
+                    TEXT_MUTED, TEXT_COLOR,
+                    PRIMARY_COLOR,
+                    TEXT_MUTED, TEXT_MUTED, TEXT_MUTED, TEXT_MUTED,
+                    itemsHtml.toString(),
+                    PRIMARY_COLOR, PRIMARY_COLOR, invoice.getTotalAmount(),
+                    PRIMARY_COLOR, TEXT_COLOR,
+                    invoice.getShippingFullName(),
+                    invoice.getShippingAddressLine1() != null ? invoice.getShippingAddressLine1() : "",
+                    invoice.getShippingCity() != null ? invoice.getShippingCity() : "",
+                    invoice.getShippingPostalCode() != null ? invoice.getShippingPostalCode() : "",
+                    invoice.getShippingCountry() != null ? invoice.getShippingCountry() : "",
+                    TEXT_COLOR, TEXT_COLOR, PRIMARY_COLOR
+                );
+
+            String htmlContent = buildEmailTemplate("Order Confirmation", content);
+
+            // Send to customer
+            sendHtmlEmail(invoice.getShippingEmail(), "🎉 Order Confirmation - " + invoice.getInvoiceNumber(), htmlContent);
+
+            // Send copy to Roometrix
+            sendHtmlEmail(ADMIN_EMAIL, "📦 New Order - " + invoice.getInvoiceNumber(), htmlContent);
+
+            log.info("Invoice emails sent for order: {}", invoice.getInvoiceNumber());
+        } catch (Exception e) {
+            log.error("Failed to send invoice email for order: {}", invoice.getInvoiceNumber(), e);
+            throw new RuntimeException("Failed to send invoice email", e);
         }
     }
 

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Success Message -->
+                    <div class="text-center mb-5">
+                        <div style="font-size: 5rem; margin-bottom: 1rem;">🎉</div>
+                        <h2 class="mb-3">Order Confirmed!</h2>
+                        <p class="text-secondary">Thank you for your purchase. We've sent a confirmation email with your invoice.</p>
+                    </div>
+
+                    <!-- Order Details -->
+                    <div class="card-custom mb-4 fade-in-delay-1">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom mb-0">📋 Order Details</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-2"><strong>Invoice Number:</strong></p>
+                                    <p class="text-primary mb-3" style="font-size: 1.1rem;" th:text="${invoice.invoiceNumber}">INV-123456</p>
+
+                                    <p class="mb-2"><strong>Order Date:</strong></p>
+                                    <p class="text-secondary mb-3" th:text="${#temporals.format(invoice.createdAt, 'MMMM dd, yyyy HH:mm')}">December 6, 2025</p>
+
+                                    <p class="mb-2"><strong>Status:</strong></p>
+                                    <span class="badge bg-success">CONFIRMED</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-2"><strong>Shipping Address:</strong></p>
+                                    <p class="text-secondary" style="line-height: 1.8;">
+                                        <span th:text="${invoice.shippingFullName}">John Doe</span><br>
+                                        <span th:text="${invoice.shippingAddressLine1}">Address Line 1</span><br>
+                                        <span th:if="${invoice.shippingAddressLine2}" th:text="${invoice.shippingAddressLine2}"></span>
+                                        <br th:if="${invoice.shippingAddressLine2}">
+                                        <span th:text="${invoice.shippingCity + ' ' + invoice.shippingPostalCode}">City 12345</span><br>
+                                        <span th:text="${invoice.shippingCountry}">Country</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="card-custom mb-4 fade-in-delay-2">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom mb-0">🛒 Items Ordered</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="table-responsive">
+                                <table class="table" style="color: var(--text-primary);">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-center">Quantity</th>
+                                            <th class="text-end">Unit Price</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Subscription if present -->
+                                        <tr th:if="${invoice.subscriptionName != null}">
+                                            <td>
+                                                <span class="badge bg-primary me-2">SUB</span>
+                                                <span th:text="${invoice.subscriptionName}">Subscription Plan</span>
+                                            </td>
+                                            <td class="text-center">1</td>
+                                            <td class="text-end">€<span th:text="${#numbers.formatDecimal(invoice.subscriptionPrice, 1, 2)}">0.00</span>/mo</td>
+                                            <td class="text-end"><strong>€<span th:text="${#numbers.formatDecimal(invoice.subscriptionPrice, 1, 2)}">0.00</span>/mo</strong></td>
+                                        </tr>
+                                        <!-- Product items -->
+                                        <tr th:each="item : ${invoice.items}">
+                                            <td th:text="${item.productName}">Product Name</td>
+                                            <td class="text-center" th:text="${item.quantity}">1</td>
+                                            <td class="text-end">€<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">0.00</span></td>
+                                            <td class="text-end"><strong>€<span th:text="${#numbers.formatDecimal(item.totalPrice, 1, 2)}">0.00</span></strong></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                            <td class="text-end" style="font-size: 1.2rem; color: var(--primary-color);">
+                                                <strong>€<span th:text="${#numbers.formatDecimal(invoice.totalAmount, 1, 2)}">0.00</span></strong>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- What's Next -->
+                    <div class="card-custom mb-4 fade-in-delay-3">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom mb-0">🚀 What's Next?</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="row g-4">
+                                <div class="col-md-4 text-center">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📧</div>
+                                    <h6>Confirmation Email</h6>
+                                    <p class="text-secondary" style="font-size: 0.9rem;">We've sent your invoice to your email address.</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📦</div>
+                                    <h6>Order Processing</h6>
+                                    <p class="text-secondary" style="font-size: 0.9rem;">We're preparing your order for shipment.</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚚</div>
+                                    <h6>Shipping Updates</h6>
+                                    <p class="text-secondary" style="font-size: 0.9rem;">You'll receive tracking info when shipped.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="text-center fade-in-delay-4">
+                        <a th:href="@{/pages/store}" class="btn btn-primary-custom me-2">Continue Shopping</a>
+                        <a th:href="@{/pages/dashboard-support}" class="btn btn-secondary-custom">Contact Support</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/sidebar.js"></script>
+</body>
+</html>
+

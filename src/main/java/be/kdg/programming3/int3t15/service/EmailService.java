@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.ContactMessage;
+import be.kdg.programming3.int3t15.dto.InvoiceData;
 
 /**
  * Service interface for sending emails to users.
@@ -47,5 +48,13 @@ public interface EmailService {
      * @param contactMessage the contact message containing customer's data
      */
     void sendContactConfirmationToCustomer(ContactMessage contactMessage);
+
+    /**
+     * Sends an invoice email to the customer and Roometrix admin.
+     * The email contains order details, shipping information, and payment summary.
+     *
+     * @param invoiceData the invoice data containing all order information
+     */
+    void sendInvoiceEmail(InvoiceData invoiceData);
 }
 

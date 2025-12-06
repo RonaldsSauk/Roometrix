@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>💳 Checkout</h2>
+                <a th:href="@{/pages/cart}" class="btn btn-secondary-custom">
+                    ← Back to Cart
+                </a>
+            </div>
+
+            <!-- Error Message -->
+            <div th:if="${error}" class="alert alert-danger mb-4 fade-in">
+                <strong>⚠️ Error:</strong> <span th:text="${error}">Error message</span>
+            </div>
+
+            <form th:action="@{/pages/checkout/place-order}" method="post">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <!-- Shipping Address Options -->
+                        <div class="card-custom mb-4 fade-in-delay-1">
+                            <div class="card-header-custom">
+                                <h5 class="card-title-custom mb-0">🚚 Shipping Address</h5>
+                            </div>
+                            <div class="card-body-custom">
+                                <!-- Option: Use Profile Address -->
+                                <div class="form-check mb-3 p-3 border rounded" style="border-color: var(--border-color) !important;">
+                                    <input class="form-check-input" type="radio" name="shippingOption" id="useProfile" value="profile" checked onchange="toggleShippingForm()">
+                                    <label class="form-check-label w-100" for="useProfile">
+                                        <strong>Use my profile address</strong>
+                                        <div class="text-secondary mt-2" style="font-size: 0.9rem;" th:if="${userDetails != null}">
+                                            <span th:text="${userDetails.firstName != null ? userDetails.firstName + ' ' + (userDetails.lastName != null ? userDetails.lastName : '') : 'No name set'}">Name</span><br>
+                                            <span th:text="${userDetails.addressLine1 != null ? userDetails.addressLine1 : 'No address set'}">Address</span>
+                                            <span th:if="${userDetails.addressLine2 != null}" th:text="', ' + ${userDetails.addressLine2}"></span><br>
+                                            <span th:text="${(userDetails.city != null ? userDetails.city : '') + ' ' + (userDetails.postalCode != null ? userDetails.postalCode : '')}">City</span><br>
+                                            <span th:text="${userDetails.country != null ? userDetails.country : ''}">Country</span>
+                                        </div>
+                                        <div class="text-warning mt-2" style="font-size: 0.9rem;" th:if="${userDetails == null || userDetails.addressLine1 == null}">
+                                            ⚠️ No address saved in your profile. Please add one in <a th:href="@{/pages/user-settings}">Settings</a> or use a custom address.
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <!-- Option: Custom Address -->
+                                <div class="form-check mb-3 p-3 border rounded" style="border-color: var(--border-color) !important;">
+                                    <input class="form-check-input" type="radio" name="shippingOption" id="useCustom" value="custom" onchange="toggleShippingForm()">
+                                    <label class="form-check-label" for="useCustom">
+                                        <strong>Use a different shipping address</strong>
+                                    </label>
+                                </div>
+
+                                <!-- Custom Address Form -->
+                                <div id="customAddressForm" style="display: none;" class="mt-4 p-4 bg-light rounded">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom">First Name *</label>
+                                            <input type="text" name="firstName" class="form-control-custom" placeholder="John">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom">Last Name *</label>
+                                            <input type="text" name="lastName" class="form-control-custom" placeholder="Doe">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom">Email *</label>
+                                            <input type="email" name="email" class="form-control-custom" placeholder="john@example.com">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom">Phone</label>
+                                            <input type="tel" name="phone" class="form-control-custom" placeholder="+32 123 456 789">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-custom">Address Line 1 *</label>
+                                            <input type="text" name="addressLine1" class="form-control-custom" placeholder="Street address">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-custom">Address Line 2</label>
+                                            <input type="text" name="addressLine2" class="form-control-custom" placeholder="Apartment, suite, etc. (optional)">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom">City *</label>
+                                            <input type="text" name="city" class="form-control-custom" placeholder="City">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label-custom">Postal Code *</label>
+                                            <input type="text" name="postalCode" class="form-control-custom" placeholder="2000">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label-custom">Country *</label>
+                                            <select name="country" class="form-control-custom">
+                                                <option value="">Select...</option>
+                                                <option value="Belgium">Belgium</option>
+                                                <option value="Netherlands">Netherlands</option>
+                                                <option value="Germany">Germany</option>
+                                                <option value="France">France</option>
+                                                <option value="United Kingdom">United Kingdom</option>
+                                                <option value="Luxembourg">Luxembourg</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method (placeholder for future Stripe integration) -->
+                        <div class="card-custom fade-in-delay-2">
+                            <div class="card-header-custom">
+                                <h5 class="card-title-custom mb-0">💳 Payment Method</h5>
+                            </div>
+                            <div class="card-body-custom">
+                                <div class="alert alert-info mb-0">
+                                    <strong>🔮 Coming Soon!</strong><br>
+                                    Payment processing will be integrated with Stripe in a future update.
+                                    For now, orders are recorded for demonstration purposes.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="col-lg-4">
+                        <div class="card-custom fade-in-delay-3">
+                            <div class="card-header-custom">
+                                <h5 class="card-title-custom mb-0">📋 Order Summary</h5>
+                            </div>
+                            <div class="card-body-custom">
+                                <!-- Subscription -->
+                                <div th:if="${cartSubscription != null}" class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
+                                    <span>
+                                        <span class="badge bg-primary me-1">Sub</span>
+                                        <span th:text="${cartSubscription.name}">Plan</span>
+                                    </span>
+                                    <span>€<span th:text="${#numbers.formatDecimal(cartSubscription.price, 1, 2)}">0.00</span>/mo</span>
+                                </div>
+
+                                <!-- Products -->
+                                <div th:each="item : ${cartItems}" class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
+                                    <span>
+                                        <span th:text="${item.productName}">Product</span>
+                                        <span class="text-secondary">×<span th:text="${item.quantity}">1</span></span>
+                                    </span>
+                                    <span>€<span th:text="${#numbers.formatDecimal(item.totalPrice, 1, 2)}">0.00</span></span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Subtotal</span>
+                                    <span>€<span th:text="${#numbers.formatDecimal(cartTotal, 1, 2)}">0.00</span></span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Shipping</span>
+                                    <span class="text-success">Free</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Tax (incl.)</span>
+                                    <span>€0.00</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-4">
+                                    <strong style="font-size: 1.1rem;">Total</strong>
+                                    <strong style="font-size: 1.25rem; color: var(--primary-color);">€<span th:text="${#numbers.formatDecimal(cartTotal, 1, 2)}">0.00</span></strong>
+                                </div>
+                                <button type="submit" class="btn btn-primary-custom w-100 btn-lg">
+                                    🔒 Place Order
+                                </button>
+                                <p class="text-center text-secondary mt-3" style="font-size: 0.8rem;">
+                                    By placing this order, you agree to our Terms of Service and Privacy Policy.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/sidebar.js"></script>
+<script th:src="@{/js/checkout.js}"></script>
+</body>
+</html>
+

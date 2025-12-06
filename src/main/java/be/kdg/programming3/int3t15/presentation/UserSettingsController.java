@@ -411,7 +411,7 @@ public class UserSettingsController {
     }
 
     /**
-     * Update all settings (profile, preferences, notifications, billing) in one request
+     * Update all settings (profile, preferences, notifications, billing, shipping) in one request
      */
     @PostMapping("/user-settings/update-all")
     public String updateAllSettings(@RequestParam String username,
@@ -431,6 +431,11 @@ public class UserSettingsController {
                                     @RequestParam(required = false) String paypalEmail,
                                     @RequestParam(required = false) String iban,
                                     @RequestParam(required = false) String accountHolder,
+                                    @RequestParam(required = false) String addressLine1,
+                                    @RequestParam(required = false) String addressLine2,
+                                    @RequestParam(required = false) String city,
+                                    @RequestParam(required = false) String postalCode,
+                                    @RequestParam(required = false) String country,
                                     RedirectAttributes redirectAttributes,
                                     HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
@@ -450,11 +455,9 @@ public class UserSettingsController {
                 session.setAttribute("loggedInUser", user);
             }
 
-            // 2. Update user details (phone, name)
-            UserDetails details = userProfileService.getOrCreateUserDetails(user);
+            // 2. Update user details (phone, name, address)
             userProfileService.updateUserDetails(user.getId(), firstName, lastName, phone,
-                    details.getAddressLine1(), details.getAddressLine2(),
-                    details.getCity(), details.getPostalCode(), details.getCountry());
+                    addressLine1, addressLine2, city, postalCode, country);
 
             // 3. Update user settings (theme, notifications)
             UserSettings settings = userProfileService.getOrCreateUserSettings(user);
