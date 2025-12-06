@@ -89,6 +89,14 @@ public class GlobalController {
     }
 
     /**
+     * Redirect /support/tickets to /pages/support/tickets
+     */
+    @GetMapping("/support/tickets")
+    public String redirectSupportTickets() {
+        return "redirect:/pages/support/tickets";
+    }
+
+    /**
      * Privacy Policy page
      */
     @GetMapping("/privacy")

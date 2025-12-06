@@ -16,13 +16,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ContactMessage {
-
+    
     private String fullName;
     private String email;
     private String subject;
     private String message;
     private LocalDateTime submittedAt;
-
+    
     /**
      * Creates a new ContactMessage with the current timestamp.
      *

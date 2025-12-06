@@ -33,7 +33,7 @@
                             <div class="metric-card-title" th:text="#{admin.tickets.open}">Open Tickets</div>
                             <div class="metric-card-icon orange">📋</div>
                         </div>
-                        <div class="metric-card-value">0</div>
+                        <div class="metric-card-value" th:text="${openCount != null ? openCount : 0}">0</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -42,7 +42,7 @@
                             <div class="metric-card-title" th:text="#{admin.tickets.inProgress}">In Progress</div>
                             <div class="metric-card-icon blue">🔄</div>
                         </div>
-                        <div class="metric-card-value">0</div>
+                        <div class="metric-card-value" th:text="${inProgressCount != null ? inProgressCount : 0}">0</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -92,8 +92,13 @@
                                 <td th:text="${ticket.id}">#123</td>
                                 <td th:text="${ticket.subject}">Subject</td>
                                 <td th:text="${ticket.userEmail}">user@example.com</td>
-                                <td><span class="ticket-status status-open" th:text="${ticket.status}">Open</span></td>
-                                <td th:text="${ticket.createdAt}">2025-11-27</td>
+                                <td>
+                                    <span class="status-badge"
+                                          th:classappend="${ticket.status.name() == 'OPEN'} ? 'warning' :
+                                                          (${ticket.status.name() == 'IN_PROGRESS'} ? 'info' : 'success')"
+                                          th:text="${ticket.status}">Open</span>
+                                </td>
+                                <td th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">2025-11-27</td>
                                 <td><button class="btn-primary btn-sm">View</button></td>
                             </tr>
                         </tbody>

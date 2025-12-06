@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.*;
+import be.kdg.programming3.int3t15.domain.Enums.TicketStatus;
 import be.kdg.programming3.int3t15.repository.*;
 import be.kdg.programming3.int3t15.service.EmailService;
 import be.kdg.programming3.int3t15.service.PlanServiceImpl;
@@ -34,6 +35,7 @@ public class AdminController {
     private final EmailService emailService;
     private final ProductServiceImpl productServiceImpl;
     private final PlanServiceImpl planServiceImpl;
+    private final SupportTicketRepository supportTicketRepository;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
@@ -43,7 +45,8 @@ public class AdminController {
                           UserRepository userRepository,
                           EmailService emailService,
                           ProductServiceImpl productServiceImpl,
-                          PlanServiceImpl planServiceImpl) {
+                          PlanServiceImpl planServiceImpl,
+                          SupportTicketRepository supportTicketRepository) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
         this.planRepository = planRepository;
@@ -53,6 +56,7 @@ public class AdminController {
         this.emailService = emailService;
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
+        this.supportTicketRepository = supportTicketRepository;
     }
 
     /**
@@ -665,8 +669,15 @@ public class AdminController {
 
         log.info("Admin accessing support tickets page");
 
-        // Mock empty tickets list (no database required)
-        model.addAttribute("tickets", new java.util.ArrayList<>());
+        // Get all tickets from database
+        List<SupportTicket> tickets = supportTicketRepository.findAllByOrderByCreatedAtDesc();
+        model.addAttribute("tickets", tickets);
+
+        // Get ticket counts by status
+        long openCount = supportTicketRepository.countByStatus(TicketStatus.OPEN);
+        long inProgressCount = supportTicketRepository.countByStatus(TicketStatus.IN_PROGRESS);
+        model.addAttribute("openCount", openCount);
+        model.addAttribute("inProgressCount", inProgressCount);
 
         return "admin/admin-support-tickets";
     }

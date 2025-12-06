@@ -10,7 +10,7 @@ import be.kdg.programming3.int3t15.domain.ContactMessage;
  * @author Paweł Ryfiak
  */
 public interface EmailService {
-    
+
     /**
      * Sends a welcome email to a newly registered user.
      * The email contains a personalized greeting and account confirmation.
@@ -20,7 +20,7 @@ public interface EmailService {
      * @throws IllegalArgumentException if email or username is null or empty
      */
     void sendAccountCreationEmail(String to, String username);
-    
+
     /**
      * Sends a password reset email with a unique token to the user.
      * The email contains instructions for resetting the password and the reset token.
