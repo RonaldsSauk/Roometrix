@@ -1,12 +1,11 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.*;
+import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.dto.InvoiceData;
 import be.kdg.programming3.int3t15.repository.ProductRepository;
-import be.kdg.programming3.int3t15.service.EmailService;
-import be.kdg.programming3.int3t15.service.ProductServiceImpl;
-import be.kdg.programming3.int3t15.service.PlanServiceImpl;
-import be.kdg.programming3.int3t15.service.UserProfileService;
+import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
+import be.kdg.programming3.int3t15.service.*;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -32,19 +32,25 @@ public class StoreController {
     private final ProductServiceImpl productServiceImpl;
     private final PlanServiceImpl planServiceImpl;
     private final ProductRepository productRepository;
+    private final SubscriptionRepository subscriptionRepository;
     private final UserProfileService userProfileService;
     private final EmailService emailService;
+    private final PdfInvoiceService pdfInvoiceService;
 
     public StoreController(ProductServiceImpl productServiceImpl,
                           PlanServiceImpl planServiceImpl,
                           ProductRepository productRepository,
+                          SubscriptionRepository subscriptionRepository,
                           UserProfileService userProfileService,
-                          EmailService emailService) {
+                          EmailService emailService,
+                          PdfInvoiceService pdfInvoiceService) {
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
         this.productRepository = productRepository;
+        this.subscriptionRepository = subscriptionRepository;
         this.userProfileService = userProfileService;
         this.emailService = emailService;
+        this.pdfInvoiceService = pdfInvoiceService;
     }
 
     /**
@@ -320,10 +326,18 @@ public class StoreController {
         invoice.setShippingPostalCode(shipPostal);
         invoice.setShippingCountry(shipCountry);
 
-        // Add subscription to invoice
+        // Add subscription to invoice and activate in database
         if (cartSubscription != null) {
             invoice.setSubscriptionName(cartSubscription.getName());
             invoice.setSubscriptionPrice(cartSubscription.getPrice());
+
+            // Activate subscription in database
+            try {
+                activateSubscription(user, cartSubscription);
+                log.info("Subscription activated for user: {} - Plan: {}", user.getEmail(), cartSubscription.getName());
+            } catch (Exception e) {
+                log.error("Failed to activate subscription for user: {}", user.getEmail(), e);
+            }
         }
 
         // Add product items to invoice
@@ -334,12 +348,16 @@ public class StoreController {
 
         log.info("Order placed: {} by user: {}", invoiceNumber, user.getEmail());
 
-        // Send invoice emails
+        // Generate PDF invoice
+        byte[] pdfInvoice = pdfInvoiceService.generateInvoicePdf(invoice);
+        log.info("Generated PDF invoice for order: {}", invoiceNumber);
+
+        // Send invoice emails with PDF attachment
         try {
-            emailService.sendInvoiceEmail(invoice);
-            log.info("Invoice email sent for order: {}", invoiceNumber);
+            emailService.sendInvoiceEmails(invoice, pdfInvoice);
+            log.info("Invoice emails sent for order: {}", invoiceNumber);
         } catch (Exception e) {
-            log.error("Failed to send invoice email for order: {}", invoiceNumber, e);
+            log.error("Failed to send invoice emails for order: {}", invoiceNumber, e);
         }
 
         // Clear cart and subscription
@@ -351,6 +369,38 @@ public class StoreController {
 
         redirectAttributes.addFlashAttribute("invoice", invoice);
         return "redirect:/pages/order-confirmation";
+    }
+
+    /**
+     * Activate subscription for user in database
+     */
+    private void activateSubscription(User user, Plan plan) {
+        // Check if user already has a subscription
+        Optional<Subscription> existingSubscription = subscriptionRepository.findByUserId(user.getId());
+
+        Subscription subscription;
+        if (existingSubscription.isPresent()) {
+            // Update existing subscription
+            subscription = existingSubscription.get();
+            subscription.setPlan(plan);
+            subscription.setStatus(SubscriptionStatus.ACTIVE);
+            subscription.setStartDate(LocalDate.now());
+            subscription.setEndDate(LocalDate.now().plusMonths(1));
+            subscription.setUpdatedAt(LocalDateTime.now());
+        } else {
+            // Create new subscription
+            subscription = new Subscription();
+            subscription.setUser(user);
+            subscription.setPlan(plan);
+            subscription.setStatus(SubscriptionStatus.ACTIVE);
+            subscription.setStartDate(LocalDate.now());
+            subscription.setEndDate(LocalDate.now().plusMonths(1));
+            subscription.setBillingCycle("MONTHLY");
+            subscription.setCreatedAt(LocalDateTime.now());
+            subscription.setUpdatedAt(LocalDateTime.now());
+        }
+
+        subscriptionRepository.save(subscription);
     }
 
     /**

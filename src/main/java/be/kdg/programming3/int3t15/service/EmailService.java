@@ -50,11 +50,13 @@ public interface EmailService {
     void sendContactConfirmationToCustomer(ContactMessage contactMessage);
 
     /**
-     * Sends an invoice email to the customer and Roometrix admin.
-     * The email contains order details, shipping information, and payment summary.
+     * Sends invoice emails - one to customer and one to admin.
+     * Both emails include PDF invoice attachment.
+     * Customer gets thank you message, admin gets new order notification.
      *
      * @param invoiceData the invoice data containing all order information
+     * @param pdfInvoice the PDF invoice as byte array
      */
-    void sendInvoiceEmail(InvoiceData invoiceData);
+    void sendInvoiceEmails(InvoiceData invoiceData, byte[] pdfInvoice);
 }
 
