@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="#{admin.analytics.title}">Sales Analytics - Roometrix</title>
+    <title th:text="#{admin.analytics.title}">Analytics - Roometrix</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -12,31 +12,34 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/utility.css}">
     <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-analytics.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
 <div class="dashboard-layout">
-    <!-- Sidebar navigation -->
     <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
     <div class="main-content-wrapper">
         <div th:replace="~{fragments/header :: header}"></div>
 
         <main class="main-content fade-in">
-            <h2 class="mb-4" th:text="#{admin.analytics.title}">Sales Analytics</h2>
+            <h2 class="mb-4" th:text="#{admin.analytics.title}">Analytics Dashboard</h2>
 
-            <!-- Revenue Metrics -->
+            <!-- Key Metrics -->
             <div class="row g-4 mb-4">
                 <div class="col-lg-3 col-md-6 fade-in-delay-1">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.analytics.totalRevenue}">Total Revenue</div>
-                            <div class="metric-card-icon green">💰</div>
+                            <div class="metric-card-title">Total Users</div>
+                            <div class="metric-card-icon blue">👥</div>
                         </div>
-                        <div class="metric-card-value">€12,450</div>
+                        <div class="metric-card-value" th:text="${totalUsers}">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="#{admin.analytics.allTime}">All Time</span>
+                            <span class="metric-card-label text-success" th:if="${newUsersThisMonth > 0}">
+                                +<span th:text="${newUsersThisMonth}">0</span> this month
+                            </span>
+                            <span class="metric-card-label" th:if="${newUsersThisMonth == 0}">Registered users</span>
                         </div>
                     </div>
                 </div>
@@ -44,12 +47,14 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-2">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.analytics.monthlyRevenue}">Monthly Revenue</div>
-                            <div class="metric-card-icon blue">📊</div>
+                            <div class="metric-card-title">Active Subscriptions</div>
+                            <div class="metric-card-icon green">💎</div>
                         </div>
-                        <div class="metric-card-value">€2,340</div>
+                        <div class="metric-card-value" th:text="${activeSubscriptions}">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label text-success">+15.3% <span th:text="#{admin.analytics.vsLastMonth}">vs last month</span></span>
+                            <span class="metric-card-label">
+                                of <span th:text="${totalSubscriptions}">0</span> total
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -57,12 +62,14 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-3">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.analytics.activeSubscriptions}">Active Subscriptions</div>
-                            <div class="metric-card-icon orange">👥</div>
+                            <div class="metric-card-title">Products</div>
+                            <div class="metric-card-icon orange">📦</div>
                         </div>
-                        <div class="metric-card-value">156</div>
+                        <div class="metric-card-value" th:text="${totalProducts}">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="#{admin.analytics.subscribers}">Subscribers</span>
+                            <span class="metric-card-label">
+                                <span th:text="${activeProducts}">0</span> active
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -70,12 +77,12 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-4">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.analytics.avgRevenuePerUser}">Avg Revenue/User</div>
-                            <div class="metric-card-icon red">💎</div>
+                            <div class="metric-card-title">Freemium → Subscriber</div>
+                            <div class="metric-card-icon purple">📈</div>
                         </div>
-                        <div class="metric-card-value">€79.81</div>
+                        <div class="metric-card-value" th:text="${freemiumToSubscriberRate + '%'}">0%</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="#{admin.analytics.perMonth}">Per Month</span>
+                            <span class="metric-card-label">Conversion rate</span>
                         </div>
                     </div>
                 </div>
@@ -83,65 +90,96 @@
 
             <!-- Charts Row -->
             <div class="row g-4 mb-4">
-                <!-- Revenue Trend Chart -->
-                <div class="col-lg-8 fade-in-delay-5">
-                    <div class="card-custom">
-                        <div class="card-header-custom">
-                            <h5 class="card-title-custom" th:text="#{admin.analytics.revenueTrend}">Revenue Trend (Last 6 Months)</h5>
-                        </div>
-                        <div class="card-body-custom">
-                            <canvas id="revenueTrendChart" height="80"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Subscription Distribution -->
-                <div class="col-lg-4 fade-in-delay-6">
-                    <div class="card-custom">
-                        <div class="card-header-custom">
-                            <h5 class="card-title-custom" th:text="#{admin.analytics.subscriptionDistribution}">Subscription Distribution</h5>
-                        </div>
-                        <div class="card-body-custom">
-                            <canvas id="subscriptionDistributionChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- User Growth & Product Sales -->
-            <div class="row g-4">
                 <!-- User Growth Chart -->
-                <div class="col-lg-6 fade-in-delay-7">
+                <div class="col-lg-6 fade-in-delay-5">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom" th:text="#{admin.analytics.userGrowth}">User Growth</h5>
+                            <h5 class="card-title-custom">User & Subscription Growth (Last 6 Months)</h5>
                         </div>
                         <div class="card-body-custom">
-                            <canvas id="userGrowthChart" height="100"></canvas>
+                            <div class="chart-container">
+                                <canvas id="growthChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Top Products -->
-                <div class="col-lg-6 fade-in-delay-8">
+                <!-- Income Chart -->
+                <div class="col-lg-6 fade-in-delay-6">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom" th:text="#{admin.analytics.topProducts}">Top Selling Products</h5>
+                            <h5 class="card-title-custom">Income Report (Last 6 Months)</h5>
                         </div>
                         <div class="card-body-custom">
-                            <canvas id="topProductsChart" height="100"></canvas>
+                            <div class="chart-container">
+                                <canvas id="incomeChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Income Report -->
+            <div class="row g-4">
+                <div class="col-12 fade-in-delay-7">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">💰 Income Report</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-icon green">💎</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Subscription Income (This Month)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(subscriptionIncomeThisMonth, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon orange">📦</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Product Income (This Month)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(productIncomeThisMonth, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon blue">📊</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Total Income (This Month)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(totalIncomeThisMonth, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon purple">💰</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Total Income (All Time)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(totalIncomeAllTime, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 </div>
 
+<!-- Pass data to JavaScript via data attributes -->
+<div id="analyticsData"
+     th:data-user-growth-months="${userGrowthMonths}"
+     th:data-user-growth-counts="${userGrowthCounts}"
+     th:data-sub-growth-months="${subGrowthMonths}"
+     th:data-sub-growth-counts="${subGrowthCounts}"
+     th:data-income-months="${incomeMonths}"
+     th:data-subscription-income="${subscriptionIncomePerMonth}"
+     th:data-product-income="${productIncomePerMonth}"
+     th:data-total-income="${totalIncomePerMonth}"
+     style="display: none;"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/dashboard.js}"></script>
-<script th:src="@{/js/admin-analytics-charts.js}"></script>
+<script th:src="@{/js/admin-analytics.js}"></script>
 
 </body>
 </html>
