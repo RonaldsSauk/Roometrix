@@ -14,7 +14,7 @@
         </div>
         <div class="header-timestamp">
             <span th:text="#{header.lastUpdated} + ': '">Last updated: </span>
-            <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}">2025-11-27 00:00:00</span>
+            <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss', 'Europe/Brussels')}">2025-11-27 00:00:00</span>
         </div>
     </div>
     <div class="header-right">
