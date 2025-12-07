@@ -31,6 +31,7 @@ public class AdminController {
     private final PlanRepository planRepository;
     private final PlanBulletPointRepository planBulletPointRepository;
     private final UserRepository userRepository;
+    private final UserSettingsRepository userSettingsRepository;
     private final EmailService emailService;
     private final ProductServiceImpl productServiceImpl;
     private final PlanServiceImpl planServiceImpl;
@@ -42,6 +43,7 @@ public class AdminController {
                           PlanRepository planRepository,
                           PlanBulletPointRepository planBulletPointRepository,
                           UserRepository userRepository,
+                          UserSettingsRepository userSettingsRepository,
                           EmailService emailService,
                           ProductServiceImpl productServiceImpl,
                           PlanServiceImpl planServiceImpl,
@@ -52,6 +54,7 @@ public class AdminController {
         this.planRepository = planRepository;
         this.planBulletPointRepository = planBulletPointRepository;
         this.userRepository = userRepository;
+        this.userSettingsRepository = userSettingsRepository;
         this.emailService = emailService;
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
@@ -612,8 +615,13 @@ public class AdminController {
 
         log.info("Admin accessing notifications page");
 
-        List<User> allUsers = userRepository.findAll();
-        model.addAttribute("totalUsers", allUsers.size());
+        // Get count of users with email notifications enabled (excluding admins)
+        List<UserSettings> usersWithNotifications = userSettingsRepository.findAllWithEmailNotificationsEnabled();
+        long eligibleCount = usersWithNotifications.stream()
+                .filter(us -> !"ADMIN".equalsIgnoreCase(us.getUser().getRole()))
+                .count();
+
+        model.addAttribute("totalUsers", eligibleCount);
 
         return "admin/admin-notifications";
     }
@@ -741,7 +749,40 @@ public class AdminController {
 
 
     /**
-     * Send email notification
+     * Preview email - sends to Roometrix for review
+     */
+    @PostMapping("/notifications/preview")
+    public String previewNotification(@RequestParam String recipientType,
+                                      @RequestParam String subject,
+                                      @RequestParam String message,
+                                      HttpSession session,
+                                      RedirectAttributes redirectAttributes) {
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        try {
+            // Send preview to Roometrix email
+            String previewSubject = "[PREVIEW] " + subject;
+            String previewMessage = "=== EMAIL PREVIEW ===\n" +
+                    "Recipients: " + recipientType + "\n" +
+                    "Subject: " + subject + "\n" +
+                    "========================\n\n" + message;
+
+            emailService.sendEmail("roometrixcompany@gmail.com", previewSubject, previewMessage);
+
+            log.info("Admin sent preview email to Roometrix");
+            redirectAttributes.addFlashAttribute("success", "Preview email sent to roometrixcompany@gmail.com");
+        } catch (Exception e) {
+            log.error("Failed to send preview email: {}", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Failed to send preview: " + e.getMessage());
+        }
+
+        return "redirect:/admin/notifications";
+    }
+
+    /**
+     * Send email notification to users with email notifications enabled
      */
     @PostMapping("/notifications/send")
     public String sendNotification(@RequestParam String recipientType,
@@ -753,25 +794,31 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        List<User> recipients;
-        if ("all".equals(recipientType)) {
-            recipients = userRepository.findAll();
-        } else {
-            // For now, send to all - can be extended to filter by subscription type
-            recipients = userRepository.findAll();
-        }
+        // Get users with email notifications enabled
+        List<UserSettings> usersWithNotifications = userSettingsRepository.findAllWithEmailNotificationsEnabled();
 
         int sentCount = 0;
-        for (User recipient : recipients) {
+        int skippedCount = 0;
+
+        for (UserSettings userSettings : usersWithNotifications) {
+            User recipient = userSettings.getUser();
+
+            // Skip admin users
+            if ("ADMIN".equalsIgnoreCase(recipient.getRole())) {
+                skippedCount++;
+                continue;
+            }
+
             try {
-                //emailService.sendEmail(recipient.getEmail(), subject, message);
+                emailService.sendEmail(recipient.getEmail(), subject, message);
                 sentCount++;
+                log.debug("Sent notification to: {}", recipient.getEmail());
             } catch (Exception e) {
                 log.error("Failed to send email to {}: {}", recipient.getEmail(), e.getMessage());
             }
         }
 
-        log.info("Admin sent notification to {} users", sentCount);
+        log.info("Admin sent notification to {} users ({} skipped)", sentCount, skippedCount);
         redirectAttributes.addFlashAttribute("success", "Notification sent to " + sentCount + " users");
 
         return "redirect:/admin/notifications";

@@ -58,5 +58,15 @@ public interface EmailService {
      * @param pdfInvoice the PDF invoice as byte array
      */
     void sendInvoiceEmails(InvoiceData invoiceData, byte[] pdfInvoice);
+
+    /**
+     * Sends a generic email with subject and message.
+     * Used for admin notifications and marketing emails.
+     *
+     * @param to the recipient's email address
+     * @param subject the email subject
+     * @param message the email body (plain text)
+     */
+    void sendEmail(String to, String subject, String message);
 }
 

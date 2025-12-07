@@ -2,6 +2,58 @@
  * Admin Notifications - Email templates and helper functions
  */
 
+const CACHE_KEY = 'admin_notification_draft';
+const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour in milliseconds
+
+// Save form data to localStorage with expiry
+function saveFormToCache() {
+    const data = {
+        recipientType: document.getElementById('recipientTypeSelect').value,
+        subject: document.getElementById('emailSubject').value,
+        message: document.getElementById('emailMessage').value,
+        savedAt: Date.now()
+    };
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+}
+
+// Load form data from localStorage if not expired
+function loadFormFromCache() {
+    try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (!cached) return;
+
+        const data = JSON.parse(cached);
+        const now = Date.now();
+
+        // Check if cache is expired (1 hour)
+        if (now - data.savedAt > CACHE_DURATION_MS) {
+            localStorage.removeItem(CACHE_KEY);
+            return;
+        }
+
+        // Restore form values
+        if (data.recipientType) {
+            document.getElementById('recipientTypeSelect').value = data.recipientType;
+        }
+        if (data.subject) {
+            document.getElementById('emailSubject').value = data.subject;
+        }
+        if (data.message) {
+            document.getElementById('emailMessage').value = data.message;
+        }
+
+        console.log('Restored form data from cache');
+    } catch (e) {
+        console.error('Failed to load form from cache:', e);
+        localStorage.removeItem(CACHE_KEY);
+    }
+}
+
+// Clear cache after successful send
+function clearFormCache() {
+    localStorage.removeItem(CACHE_KEY);
+}
+
 // Email templates
 const emailTemplates = {
     maintenance: {
@@ -101,12 +153,34 @@ function previewEmail() {
         return;
     }
 
+    // Show local preview
     document.getElementById('previewRecipients').textContent = recipientType === 'all' ? 'All Users' : recipientType + ' Plan Users';
     document.getElementById('previewSubject').textContent = subject;
     document.getElementById('previewMessage').textContent = message;
 
-    document.getElementById('previewSection').style.display = 'block';
-    document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+    const previewSection = document.getElementById('previewSection');
+    previewSection.classList.remove('d-none');
+    previewSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+function sendPreviewEmail() {
+    const recipientType = document.getElementById('recipientTypeSelect').value;
+    const subject = document.getElementById('emailSubject').value;
+    const message = document.getElementById('emailMessage').value;
+
+    if (!subject || !message) {
+        alert('Please fill in both subject and message before sending preview.');
+        return;
+    }
+
+    // Save to cache before submitting (so data persists after page reload)
+    saveFormToCache();
+
+    // Fill hidden form and submit
+    document.getElementById('previewRecipientType').value = recipientType;
+    document.getElementById('previewSubjectInput').value = subject;
+    document.getElementById('previewMessageInput').value = message;
+    document.getElementById('previewForm').submit();
 }
 
 function initRecipientCounter(totalUsers) {
@@ -125,5 +199,35 @@ function initRecipientCounter(totalUsers) {
             document.getElementById('recipientCount').textContent = count;
         });
     }
+
+    // Load cached form data on page load
+    loadFormFromCache();
+
+    // Auto-save form data every 30 seconds while typing
+    const subjectInput = document.getElementById('emailSubject');
+    const messageInput = document.getElementById('emailMessage');
+
+    if (subjectInput) {
+        subjectInput.addEventListener('input', debounce(saveFormToCache, 1000));
+    }
+    if (messageInput) {
+        messageInput.addEventListener('input', debounce(saveFormToCache, 1000));
+    }
+    if (recipientTypeSelect) {
+        recipientTypeSelect.addEventListener('change', saveFormToCache);
+    }
+}
+
+// Debounce helper function
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
 }
 

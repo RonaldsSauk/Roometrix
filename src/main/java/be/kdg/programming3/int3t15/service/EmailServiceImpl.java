@@ -640,4 +640,33 @@ public class EmailServiceImpl implements EmailService {
                    .replace("\"", "&quot;")
                    .replace("'", "&#39;");
     }
+
+    @Override
+    public void sendEmail(String to, String subject, String message) {
+        try {
+            // Build simple HTML email content
+            String content = String.format("""
+                <h2 style="margin: 0 0 20px 0; color: %s; font-size: 24px; font-weight: 600;">
+                    %s
+                </h2>
+                <div style="color: %s; font-size: 15px; line-height: 1.7; white-space: pre-wrap;">%s</div>
+                <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
+                <p style="color: %s; font-size: 13px;">
+                    This email was sent by Roometrix. If you no longer wish to receive these emails, 
+                    you can update your notification preferences in your account settings.
+                </p>
+                """,
+                PRIMARY_COLOR, escapeHtml(subject),
+                TEXT_COLOR, escapeHtml(message),
+                TEXT_MUTED
+            );
+
+            String htmlContent = buildEmailTemplate(subject, content);
+            sendHtmlEmail(to, subject, htmlContent);
+            log.info("Email sent successfully to: {}", to);
+        } catch (Exception e) {
+            log.error("Failed to send email to: {}", to, e);
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
 }

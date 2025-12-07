@@ -39,7 +39,7 @@
                             <h5 class="card-title-custom" th:text="#{admin.notifications.compose}">Compose Email</h5>
                         </div>
                         <div class="card-body-custom">
-                            <form th:action="@{/admin/notifications/send}" method="post">
+                            <form id="sendEmailForm" th:action="@{/admin/notifications/send}" method="post" onsubmit="clearFormCache()">
                                 <div class="form-group-custom mb-3">
                                     <label class="form-label-custom" th:text="#{admin.notifications.recipients}">Recipients</label>
                                     <select name="recipientType" class="form-control-custom" id="recipientTypeSelect" required>
@@ -84,13 +84,20 @@
                                 </div>
 
                                 <div class="d-flex gap-3">
-                                    <button type="button" class="btn-secondary" onclick="previewEmail()" th:text="#{admin.notifications.preview}">
+                                    <button type="button" class="btn btn-secondary-custom" onclick="previewEmail()" th:text="#{admin.notifications.preview}">
                                         👁️ Preview Email
                                     </button>
-                                    <button type="submit" class="btn-primary" onclick="return confirm('Are you sure you want to send this email to all selected recipients?')">
+                                    <button type="submit" class="btn btn-primary-custom" onclick="return confirm('Are you sure you want to send this email to all selected recipients?')">
                                         📧 <span th:text="#{admin.notifications.send}">Send Email</span>
                                     </button>
                                 </div>
+                            </form>
+
+                            <!-- Hidden form for preview -->
+                            <form id="previewForm" th:action="@{/admin/notifications/preview}" method="post" style="display: none;">
+                                <input type="hidden" name="recipientType" id="previewRecipientType">
+                                <input type="hidden" name="subject" id="previewSubjectInput">
+                                <input type="hidden" name="message" id="previewMessageInput">
                             </form>
                         </div>
                     </div>
@@ -136,8 +143,11 @@
             <div class="row mt-4">
                 <div class="col-12">
                     <div class="card-custom d-none" id="previewSection">
-                        <div class="card-header-custom">
-                            <h5 class="card-title-custom" th:text="#{admin.notifications.previewTitle}">Email Preview</h5>
+                        <div class="card-header-custom d-flex justify-content-between align-items-center">
+                            <h5 class="card-title-custom mb-0" th:text="#{admin.notifications.previewTitle}">Email Preview</h5>
+                            <button type="button" class="btn btn-primary-custom btn-sm" onclick="sendPreviewEmail()">
+                                📧 Send Preview to Roometrix
+                            </button>
                         </div>
                         <div class="card-body-custom">
                             <div class="email-preview">
