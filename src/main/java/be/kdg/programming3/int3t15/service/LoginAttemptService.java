@@ -5,10 +5,8 @@ package be.kdg.programming3.int3t15.service;
  * Provides brute-force attack protection by blocking IP addresses
  * after a certain number of failed login attempts.
  *
- * @author Roometrix Team
  */
 public interface LoginAttemptService {
-
     /**
      * Checks if the given IP address is currently blocked due to
      * excessive failed login attempts.
@@ -27,20 +25,17 @@ public interface LoginAttemptService {
     void recordFailedAttempt(String ip);
 
     /**
-     * Records a successful login for the given IP address.
-     * This typically resets the failed attempt counter for the IP.
+     * Resets the login attempt counter for the given IP address after a successful login.
      *
      * @param ip the IP address that successfully logged in
      */
     void recordSuccess(String ip);
 
     /**
-     * Gets the number of minutes remaining until the block expires
-     * for the given IP address.
+     * Gets the minutes left until the IP is unblocked.
      *
      * @param ip the IP address to check
-     * @return the number of minutes left until the block expires,
-     *         or 0 if the IP is not blocked
+     * @return minutes remaining until unblock, 0 if not blocked
      */
     long getMinutesLeft(String ip);
 }

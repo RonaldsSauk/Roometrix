@@ -1,0 +1,149 @@
+/**
+ * Admin Feedback Page Styles
+ * Styles for feedback cards, ratings and pagination
+ */
+
+/* ========================================
+   FEEDBACK CARDS
+   ======================================== */
+.feedback-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--accent-blue);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+}
+
+.feedback-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.feedback-user {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.feedback-email {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   RATING STARS
+   ======================================== */
+.feedback-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.star {
+    font-size: 1.1rem;
+}
+
+.star.filled {
+    color: #FFC107;
+}
+
+.star.empty {
+    color: var(--border-light);
+}
+
+.rating-text {
+    margin-left: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.rating-stars-metric {
+    color: #FFC107;
+}
+
+/* ========================================
+   FEEDBACK CATEGORY & CONTENT
+   ======================================== */
+.feedback-category {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+    background: var(--primary-blue);
+    color: var(--dark-blue);
+    font-size: 0.8rem;
+    margin-left: 0.5rem;
+}
+
+.feedback-comment {
+    background: var(--bg-gray);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-top: 0.75rem;
+}
+
+.feedback-date {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.75rem;
+}
+
+/* ========================================
+   PAGINATION (shared with support-tickets)
+   ======================================== */
+.pagination-wrapper {
+    margin-top: 2rem;
+    padding: 1rem 0;
+}
+
+.pagination {
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.page-item .page-link {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.page-item .page-link:hover {
+    background: var(--primary-blue);
+    border-color: var(--dark-blue);
+    color: var(--dark-blue);
+}
+
+.page-item.active .page-link {
+    background: var(--dark-blue);
+    border-color: var(--dark-blue);
+    color: white;
+}
+
+.page-item.disabled .page-link {
+    background: var(--bg-gray);
+    color: var(--text-light);
+    cursor: not-allowed;
+    border-color: var(--border-light);
+}
+
+.page-info {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-top: 1rem;
+}
+

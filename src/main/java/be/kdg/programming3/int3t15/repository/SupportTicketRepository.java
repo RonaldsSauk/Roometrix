@@ -2,6 +2,8 @@ package be.kdg.programming3.int3t15.repository;
 
 import be.kdg.programming3.int3t15.domain.SupportTicket;
 import be.kdg.programming3.int3t15.domain.Enums.TicketStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -27,6 +29,16 @@ public interface SupportTicketRepository extends JpaRepository<SupportTicket, Lo
      * Find all tickets ordered by created date descending (for admin)
      */
     List<SupportTicket> findAllByOrderByCreatedAtDesc();
+
+    /**
+     * Find all tickets with pagination (for admin)
+     */
+    Page<SupportTicket> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    /**
+     * Find tickets by status with pagination
+     */
+    Page<SupportTicket> findByStatusOrderByCreatedAtDesc(TicketStatus status, Pageable pageable);
 
     /**
      * Find the most recent tickets by user ID (limited)

@@ -12,18 +12,26 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/utility.css}">
     <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-support-tickets.css}">
 </head>
 <body>
 
 <div class="dashboard-layout">
-    <!-- Sidebar navigation -->
-    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
     <div class="main-content-wrapper">
-        <div th:replace="fragments/header :: header"></div>
+        <div th:replace="~{fragments/header :: header}"></div>
 
         <main class="main-content fade-in">
             <h2 class="mb-4" th:text="#{admin.tickets.title}">Support Tickets</h2>
+
+            <!-- Success/Error Messages -->
+            <div th:if="${success}" class="alert-custom alert-success-custom">
+                ✅ <span th:text="${success}">Success message</span>
+            </div>
+            <div th:if="${error}" class="alert-custom alert-error-custom">
+                ❌ <span th:text="${error}">Error message</span>
+            </div>
 
             <!-- Metrics -->
             <div class="row g-4 mb-4">
@@ -48,70 +56,226 @@
                 <div class="col-lg-3 col-md-6">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.tickets.closedToday}">Closed Today</div>
+                            <div class="metric-card-title" th:text="#{admin.tickets.resolved}">Resolved</div>
                             <div class="metric-card-icon green">✅</div>
                         </div>
-                        <div class="metric-card-value">0</div>
+                        <div class="metric-card-value" th:text="${resolvedCount != null ? resolvedCount : 0}">0</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.tickets.avgResponseTime}">Avg Response Time</div>
-                            <div class="metric-card-icon blue">⏱️</div>
+                            <div class="metric-card-title" th:text="#{admin.tickets.total}">Total Tickets</div>
+                            <div class="metric-card-icon">📊</div>
                         </div>
-                        <div class="metric-card-value" style="font-size: 1.5rem;">0h</div>
+                        <div class="metric-card-value" th:text="${openCount + inProgressCount + resolvedCount}">0</div>
                     </div>
                 </div>
             </div>
 
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+                <a th:href="@{/admin/support-tickets(page=0, size=${pageSize != null ? pageSize : 10}, status='all')}"
+                   class="filter-tab" th:classappend="${currentStatus == null || currentStatus == 'all'} ? 'active' : ''">
+                    All <span class="count" th:text="${openCount + inProgressCount + resolvedCount}">0</span>
+                </a>
+                <a th:href="@{/admin/support-tickets(page=0, size=${pageSize != null ? pageSize : 10}, status='OPEN')}"
+                   class="filter-tab" th:classappend="${currentStatus == 'OPEN'} ? 'active' : ''">
+                    Open <span class="count" th:text="${openCount != null ? openCount : 0}">0</span>
+                </a>
+                <a th:href="@{/admin/support-tickets(page=0, size=${pageSize != null ? pageSize : 10}, status='IN_PROGRESS')}"
+                   class="filter-tab" th:classappend="${currentStatus == 'IN_PROGRESS'} ? 'active' : ''">
+                    In Progress <span class="count" th:text="${inProgressCount != null ? inProgressCount : 0}">0</span>
+                </a>
+                <a th:href="@{/admin/support-tickets(page=0, size=${pageSize != null ? pageSize : 10}, status='RESOLVED')}"
+                   class="filter-tab" th:classappend="${currentStatus == 'RESOLVED'} ? 'active' : ''">
+                    Resolved <span class="count" th:text="${resolvedCount != null ? resolvedCount : 0}">0</span>
+                </a>
+            </div>
+
             <!-- Tickets List -->
-            <div class="card-custom">
-                <div class="card-header-custom">
-                    <h5 class="card-title-custom" th:text="#{admin.tickets.allTickets}">All Support Tickets</h5>
+            <div th:if="${tickets == null || #lists.isEmpty(tickets)}" class="card-custom">
+                <div class="card-body-custom text-center py-5">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">💬</div>
+                    <p style="color: var(--text-secondary);" th:text="#{admin.tickets.noTickets}">No support tickets yet.</p>
                 </div>
-                <div class="card-body-custom">
-                    <div th:if="${#lists.isEmpty(tickets)}" class="empty-state">
-                        <span th:text="#{admin.tickets.noTickets}">💬 No support tickets yet. When users submit support requests, they will appear here.</span>
+            </div>
+
+            <div th:if="${tickets != null && !#lists.isEmpty(tickets)}" id="ticketsList">
+                <div th:each="ticket : ${tickets}" class="ticket-card">
+                    <div class="ticket-header">
+                        <div>
+                            <div class="ticket-id">#<span th:text="${ticket.id}">123</span></div>
+                            <h4 class="ticket-subject" th:text="${ticket.subject}">Ticket Subject</h4>
+                        </div>
+                        <span class="status-badge"
+                              th:classappend="${ticket.status.name() == 'OPEN'} ? 'open' :
+                                              (${ticket.status.name() == 'IN_PROGRESS'} ? 'in-progress' :
+                                              (${ticket.status.name() == 'RESOLVED'} ? 'resolved' : 'closed'))"
+                              th:text="${ticket.status}">OPEN</span>
                     </div>
 
-                    <!-- Tickets will be listed here when database is connected -->
-                    <table th:if="${!#lists.isEmpty(tickets)}" class="table-full-width">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Subject</th>
-                                <th>User</th>
-                                <th>Status</th>
-                                <th>Created</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="ticket : ${tickets}">
-                                <td th:text="${ticket.id}">#123</td>
-                                <td th:text="${ticket.subject}">Subject</td>
-                                <td th:text="${ticket.userEmail}">user@example.com</td>
-                                <td>
-                                    <span class="status-badge"
-                                          th:classappend="${ticket.status.name() == 'OPEN'} ? 'warning' :
-                                                          (${ticket.status.name() == 'IN_PROGRESS'} ? 'info' : 'success')"
-                                          th:text="${ticket.status}">Open</span>
-                                </td>
-                                <td th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">2025-11-27</td>
-                                <td><button class="btn-primary btn-sm">View</button></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            👤 <span th:text="${ticket.userEmail}">user@example.com</span>
+                        </div>
+                        <div class="ticket-meta-item">
+                            📅 <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">Dec 05, 2025</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-description" th:text="${ticket.description}">
+                        Ticket description...
+                    </div>
+
+                    <div class="ticket-actions">
+                        <button class="btn-action btn-respond"
+                                onclick="openRespondModal(this)"
+                                th:data-id="${ticket.id}"
+                                th:data-subject="${ticket.subject}"
+                                th:data-email="${ticket.userEmail}"
+                                th:data-description="${ticket.description}">
+                            ✉️ Respond
+                        </button>
+
+                        <div class="dropdown d-inline-block">
+                            <button class="btn-action btn-status dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                📋 Change Status
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <form th:action="@{'/admin/support-tickets/' + ${ticket.id} + '/status'}" method="post">
+                                        <input type="hidden" name="status" value="OPEN">
+                                        <button type="submit" class="dropdown-item" th:disabled="${ticket.status.name() == 'OPEN'}">📋 Open</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form th:action="@{'/admin/support-tickets/' + ${ticket.id} + '/status'}" method="post">
+                                        <input type="hidden" name="status" value="IN_PROGRESS">
+                                        <button type="submit" class="dropdown-item" th:disabled="${ticket.status.name() == 'IN_PROGRESS'}">🔄 In Progress</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form th:action="@{'/admin/support-tickets/' + ${ticket.id} + '/status'}" method="post">
+                                        <input type="hidden" name="status" value="RESOLVED">
+                                        <button type="submit" class="dropdown-item" th:disabled="${ticket.status.name() == 'RESOLVED'}">✅ Resolved</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form th:action="@{'/admin/support-tickets/' + ${ticket.id} + '/status'}" method="post">
+                                        <input type="hidden" name="status" value="CLOSED">
+                                        <button type="submit" class="dropdown-item" th:disabled="${ticket.status.name() == 'CLOSED'}">🔒 Closed</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages != null && totalPages > 0}" class="pagination-wrapper">
+                <nav aria-label="Pagination">
+                    <ul class="pagination justify-content-center mb-0">
+                        <!-- First page << -->
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/support-tickets(page=0, size=${pageSize}, status=${currentStatus})}">«</a>
+                        </li>
+                        <!-- Previous page < -->
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/support-tickets(page=${currentPage > 0 ? currentPage - 1 : 0}, size=${pageSize}, status=${currentStatus})}">‹</a>
+                        </li>
+
+                        <!-- Page numbers: show 5 pages around current -->
+                        <th:block th:with="startPage=${currentPage > 2 ? currentPage - 2 : 0}, endPage=${(currentPage + 2 < totalPages - 1) ? currentPage + 2 : totalPages - 1}">
+                            <th:block th:each="i : ${#numbers.sequence(startPage, endPage)}">
+                                <li class="page-item" th:classappend="${i == currentPage} ? 'active' : ''">
+                                    <a class="page-link" th:href="@{/admin/support-tickets(page=${i}, size=${pageSize}, status=${currentStatus})}" th:text="${i + 1}">1</a>
+                                </li>
+                            </th:block>
+                        </th:block>
+
+                        <!-- Next page > -->
+                        <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/support-tickets(page=${currentPage < totalPages - 1 ? currentPage + 1 : totalPages - 1}, size=${pageSize}, status=${currentStatus})}">›</a>
+                        </li>
+                        <!-- Last page >> -->
+                        <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/support-tickets(page=${totalPages - 1}, size=${pageSize}, status=${currentStatus})}">»</a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="page-info">
+                    Page <strong th:text="${currentPage + 1}">1</strong> of <strong th:text="${totalPages}">1</strong>
+                    (<span th:text="${totalItems}">0</span> tickets total)
                 </div>
             </div>
         </main>
     </div>
 </div>
 
+<!-- Respond Modal -->
+<div class="modal fade" id="respondModal" tabindex="-1" aria-labelledby="respondModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-custom">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title" id="respondModalLabel">✉️ Respond to Ticket</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="respondForm" method="post">
+                <div class="modal-body modal-body-custom">
+                    <div class="ticket-detail-card">
+                        <h6 style="color: var(--text-secondary); margin-bottom: 1rem;">📋 Original Ticket</h6>
+                        <div class="ticket-detail-row">
+                            <span class="ticket-detail-label">Ticket #:</span>
+                            <span class="ticket-detail-value" id="modalTicketId">-</span>
+                        </div>
+                        <div class="ticket-detail-row">
+                            <span class="ticket-detail-label">Subject:</span>
+                            <span class="ticket-detail-value" id="modalTicketSubject">-</span>
+                        </div>
+                        <div class="ticket-detail-row">
+                            <span class="ticket-detail-label">User:</span>
+                            <span class="ticket-detail-value" id="modalTicketEmail">-</span>
+                        </div>
+                        <div class="ticket-detail-row">
+                            <span class="ticket-detail-label">Message:</span>
+                            <span class="ticket-detail-value" id="modalTicketDescription">-</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-custom" for="responseMessage">Your Response</label>
+                        <textarea class="form-control-custom"
+                                  id="responseMessage"
+                                  name="responseMessage"
+                                  rows="6"
+                                  required
+                                  placeholder="Type your response here..."></textarea>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="markResolved" name="markResolved" value="true">
+                        <label class="form-check-label" for="markResolved" style="color: var(--text-secondary);">
+                            ✅ Mark ticket as resolved after sending
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-custom">
+                    <button type="button" class="btn-action btn-status" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-action btn-respond">📧 Send Response</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/dashboard.js}"></script>
+<script th:src="@{/js/admin-support-tickets.js}"></script>
 
 </body>
 </html>
-

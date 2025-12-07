@@ -18,10 +18,10 @@
 
 <div class="dashboard-layout">
     <!-- Sidebar navigation -->
-    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
     <div class="main-content-wrapper">
-        <div th:replace="fragments/header :: header"></div>
+        <div th:replace="~{fragments/header :: header}"></div>
 
         <main class="main-content fade-in">
             <h2 class="mb-4" th:text="#{admin.analytics.title}">Sales Analytics</h2>
@@ -145,4 +145,3 @@
 
 </body>
 </html>
-

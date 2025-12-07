@@ -12,15 +12,16 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/utility.css}">
     <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-feedback.css}">
 </head>
 <body>
 
 <div class="dashboard-layout">
     <!-- Sidebar navigation -->
-    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
     <div class="main-content-wrapper">
-        <div th:replace="fragments/header :: header"></div>
+        <div th:replace="~{fragments/header :: header}"></div>
 
         <main class="main-content fade-in">
             <h2 class="mb-4" th:text="#{admin.feedback.title}">User Feedback</h2>
@@ -43,7 +44,7 @@
                             <div class="metric-card-icon orange">📊</div>
                         </div>
                         <div class="metric-card-value" style="font-size: 2rem;" th:text="${avgRating}">0.0</div>
-                        <div class="rating-stars">★★★★★</div>
+                        <div class="rating-stars-metric">★★★★★</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -72,29 +73,74 @@
                     <h5 class="card-title-custom" th:text="#{admin.feedback.allFeedback}">All Feedback</h5>
                 </div>
                 <div class="card-body-custom">
-                    <div th:if="${#lists.isEmpty(feedbacks)}" style="text-align: center; padding: 40px; color: var(--text-secondary);">
-                        <span th:text="#{admin.feedback.noFeedback}">⭐ No feedback submitted yet. When users provide feedback, it will appear here.</span>
+                    <div th:if="${feedbacks == null || #lists.isEmpty(feedbacks)}" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">⭐</div>
+                        <span th:text="#{admin.feedback.noFeedback}">No feedback submitted yet.</span>
                     </div>
 
                     <!-- Feedback items -->
-                    <div th:each="feedback, iterStat : ${feedbacks}"
-                         th:class="${iterStat.last ? 'feedback-item py-3' : 'feedback-item py-3 border-bottom'}">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div>
-                                <strong th:text="${feedback.user.username}">User Name</strong>
-                                <span class="text-secondary"> (<span th:text="${feedback.user.email}">email@example.com</span>)</span>
-                                <span class="badge bg-secondary ms-2" th:text="${feedback.category}">OVERALL</span>
+                    <div th:if="${feedbacks != null && !#lists.isEmpty(feedbacks)}">
+                        <div th:each="feedback : ${feedbacks}" class="feedback-card">
+                            <div class="feedback-header">
+                                <div>
+                                    <span class="feedback-user" th:text="${feedback.user.username}">User Name</span>
+                                    <span class="feedback-category" th:text="${feedback.category}">OVERALL</span>
+                                    <div class="feedback-email" th:text="${feedback.user.email}">email@example.com</div>
+                                </div>
+                                <div class="feedback-rating">
+                                    <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                          class="star"
+                                          th:classappend="${i <= feedback.rating} ? 'filled' : 'empty'">★</span>
+                                    <span class="rating-text" th:text="${feedback.rating + '/5'}">5/5</span>
+                                </div>
                             </div>
-                            <div>
-                                <span th:each="i : ${#numbers.sequence(1, 5)}"
-                                      th:class="${i <= feedback.rating ? 'text-warning' : 'text-muted'}">★</span>
-                                <span class="ms-2 text-muted" th:text="${feedback.rating + '/5'}">5/5</span>
+                            <div th:if="${feedback.comment != null && !feedback.comment.isEmpty()}"
+                                 class="feedback-comment" th:text="${feedback.comment}">
+                                Feedback message here...
+                            </div>
+                            <div class="feedback-date">
+                                📅 <span th:text="${#temporals.format(feedback.createdAt, 'MMM dd, yyyy HH:mm')}">Dec 05, 2025</span>
                             </div>
                         </div>
-                        <p th:if="${feedback.comment != null && !feedback.comment.isEmpty()}"
-                           class="mb-2" th:text="${feedback.comment}">Feedback message here...</p>
-                        <small class="text-secondary" th:text="${#temporals.format(feedback.createdAt, 'yyyy-MM-dd HH:mm')}">2025-11-27</small>
                     </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages != null && totalPages > 0}" class="pagination-wrapper">
+                <nav aria-label="Pagination">
+                    <ul class="pagination justify-content-center mb-0">
+                        <!-- First page << -->
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/feedback(page=0, size=${pageSize})}">«</a>
+                        </li>
+                        <!-- Previous page < -->
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/feedback(page=${currentPage > 0 ? currentPage - 1 : 0}, size=${pageSize})}">‹</a>
+                        </li>
+
+                        <!-- Page numbers: show 5 pages around current -->
+                        <th:block th:with="startPage=${currentPage > 2 ? currentPage - 2 : 0}, endPage=${(currentPage + 2 < totalPages - 1) ? currentPage + 2 : totalPages - 1}">
+                            <th:block th:each="i : ${#numbers.sequence(startPage, endPage)}">
+                                <li class="page-item" th:classappend="${i == currentPage} ? 'active' : ''">
+                                    <a class="page-link" th:href="@{/admin/feedback(page=${i}, size=${pageSize})}" th:text="${i + 1}">1</a>
+                                </li>
+                            </th:block>
+                        </th:block>
+
+                        <!-- Next page > -->
+                        <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/feedback(page=${currentPage < totalPages - 1 ? currentPage + 1 : totalPages - 1}, size=${pageSize})}">›</a>
+                        </li>
+                        <!-- Last page >> -->
+                        <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/admin/feedback(page=${totalPages - 1}, size=${pageSize})}">»</a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="page-info">
+                    Page <strong th:text="${currentPage + 1}">1</strong> of <strong th:text="${totalPages}">1</strong>
+                    (<span th:text="${totalFeedback}">0</span> feedback total)
                 </div>
             </div>
         </main>
@@ -106,4 +152,3 @@
 
 </body>
 </html>
-

@@ -99,10 +99,6 @@
 
             <!-- Admin-specific support links -->
             <div th:if="${user != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}">
-                <a href="/admin/faq-editor" class="nav-item">
-                    <div class="nav-item-icon">📝</div>
-                    <div class="nav-item-text" th:text="#{admin.support.faqEditor}">Edit FAQ</div>
-                </a>
 
                 <a href="/admin/support-tickets" class="nav-item">
                     <div class="nav-item-icon">📋</div>
