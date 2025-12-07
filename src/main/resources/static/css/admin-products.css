@@ -1,0 +1,93 @@
+/**
+ * Product Management - Action Buttons Styling
+ */
+
+.product-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.product-actions .btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.product-actions .btn i {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Edit button - blue */
+.product-actions .btn-edit {
+    background-color: #0d6efd;
+    border: 1px solid #0d6efd;
+    color: white;
+}
+
+.product-actions .btn-edit:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.3);
+}
+
+/* Toggle button - yellow/orange */
+.product-actions .btn-toggle {
+    background-color: #ffc107;
+    border: 1px solid #ffc107;
+    color: #000;
+}
+
+.product-actions .btn-toggle:hover {
+    background-color: #ffca2c;
+    border-color: #ffc720;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+}
+
+/* Duplicate button - green */
+.product-actions .btn-duplicate {
+    background-color: #198754;
+    border: 1px solid #198754;
+    color: white;
+}
+
+.product-actions .btn-duplicate:hover {
+    background-color: #157347;
+    border-color: #146c43;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(25, 135, 84, 0.3);
+}
+
+/* Delete button - red */
+.product-actions .btn-delete {
+    background-color: #dc3545;
+    border: 1px solid #dc3545;
+    color: white;
+}
+
+.product-actions .btn-delete:hover {
+    background-color: #bb2d3b;
+    border-color: #b02a37;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+/* Remove default Bootstrap button group spacing issues */
+.product-actions .btn-group {
+    display: flex;
+    gap: 8px;
+}
+
+.product-actions form {
+    margin: 0;
+    display: inline-flex;
+}
+

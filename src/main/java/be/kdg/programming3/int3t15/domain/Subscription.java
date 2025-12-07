@@ -22,6 +22,9 @@ public class Subscription {
     @JoinColumn(name = "plan_id", nullable = false)
     private Plan plan;
 
+    @Column(name = "plan_code", nullable = false, length = 50)
+    private String planCode;
+
     @Column(name = "start_date", nullable = false) private LocalDate startDate;
 
     @Column(name = "end_date") private LocalDate endDate;
@@ -50,6 +53,9 @@ public class Subscription {
 
     public Plan getPlan() { return plan; }
     public void setPlan(Plan plan) { this.plan = plan; }
+
+    public String getPlanCode() { return planCode; }
+    public void setPlanCode(String planCode) { this.planCode = planCode; }
 
     public LocalDate getStartDate() { return startDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }

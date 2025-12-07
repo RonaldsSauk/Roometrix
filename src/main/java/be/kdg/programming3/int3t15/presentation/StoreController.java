@@ -3,6 +3,7 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.*;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.dto.InvoiceData;
+import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.ProductRepository;
 import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
 import be.kdg.programming3.int3t15.service.*;
@@ -32,25 +33,31 @@ public class StoreController {
     private final ProductServiceImpl productServiceImpl;
     private final PlanServiceImpl planServiceImpl;
     private final ProductRepository productRepository;
+    private final PlanRepository planRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final UserProfileService userProfileService;
     private final EmailService emailService;
     private final PdfInvoiceService pdfInvoiceService;
+    private final SubscriptionService subscriptionService;
 
     public StoreController(ProductServiceImpl productServiceImpl,
                           PlanServiceImpl planServiceImpl,
                           ProductRepository productRepository,
+                          PlanRepository planRepository,
                           SubscriptionRepository subscriptionRepository,
                           UserProfileService userProfileService,
                           EmailService emailService,
-                          PdfInvoiceService pdfInvoiceService) {
+                          PdfInvoiceService pdfInvoiceService,
+                          SubscriptionService subscriptionService) {
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
         this.productRepository = productRepository;
+        this.planRepository = planRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.userProfileService = userProfileService;
         this.emailService = emailService;
         this.pdfInvoiceService = pdfInvoiceService;
+        this.subscriptionService = subscriptionService;
     }
 
     /**
@@ -59,11 +66,35 @@ public class StoreController {
     @GetMapping("/subscription-plans")
     public String showSubscriptionPlans(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
+        Plan currentPlan = null;
+        Plan pendingPlan = null;
+
         if (user != null) {
             model.addAttribute("user", user);
+
+            // Get user's current ACTIVE subscription (not pending)
+            Optional<Subscription> activeSubscriptionOpt = subscriptionService.getCurrentActiveSubscription(user);
+            if (activeSubscriptionOpt.isPresent()) {
+                Subscription subscription = activeSubscriptionOpt.get();
+                currentPlan = subscription.getPlan();
+                model.addAttribute("currentSubscription", subscription);
+            }
+
+            // Get pending downgrade if exists
+            Optional<Subscription> pendingDowngradeOpt = subscriptionService.getPendingDowngrade(user);
+            if (pendingDowngradeOpt.isPresent()) {
+                pendingPlan = pendingDowngradeOpt.get().getPlan();
+                model.addAttribute("pendingDowngrade", pendingDowngradeOpt.get());
+            }
         }
 
-        List<Plan> plans = planServiceImpl.getAllActivePlans();
+        model.addAttribute("currentPlan", currentPlan);
+        model.addAttribute("pendingPlan", pendingPlan);
+
+        // Get plans sorted by price
+        List<Plan> plans = planServiceImpl.getAllActivePlans().stream()
+                .sorted((a, b) -> a.getPrice().compareTo(b.getPrice()))
+                .toList();
         model.addAttribute("plans", plans);
         model.addAttribute("planService", planServiceImpl);
         model.addAttribute("cartItemCount", getCartItemCount(session));
@@ -190,17 +221,23 @@ public class StoreController {
 
         Map<Long, CartItem> cart = getCart(session);
         Plan cartSubscription = (Plan) session.getAttribute("cartSubscription");
+        SubscriptionController.SubscriptionUpgradeItem upgradeItem =
+                (SubscriptionController.SubscriptionUpgradeItem) session.getAttribute("subscriptionUpgrade");
 
         BigDecimal cartTotal = getCartTotal(cart);
         if (cartSubscription != null) {
             cartTotal = cartTotal.add(cartSubscription.getPrice());
         }
+        if (upgradeItem != null) {
+            cartTotal = cartTotal.add(upgradeItem.getPrice());
+        }
 
         model.addAttribute("cartItems", cart.values());
         model.addAttribute("cartSubscription", cartSubscription);
+        model.addAttribute("subscriptionUpgrade", upgradeItem);
         model.addAttribute("cartTotal", cartTotal);
         model.addAttribute("cartItemCount", getCartItemCount(session));
-        model.addAttribute("hasItems", !cart.isEmpty() || cartSubscription != null);
+        model.addAttribute("hasItems", !cart.isEmpty() || cartSubscription != null || upgradeItem != null);
 
         return "shop/cart";
     }
@@ -217,8 +254,10 @@ public class StoreController {
 
         Map<Long, CartItem> cart = getCart(session);
         Plan cartSubscription = (Plan) session.getAttribute("cartSubscription");
+        SubscriptionController.SubscriptionUpgradeItem upgradeItem =
+                (SubscriptionController.SubscriptionUpgradeItem) session.getAttribute("subscriptionUpgrade");
 
-        if (cart.isEmpty() && cartSubscription == null) {
+        if (cart.isEmpty() && cartSubscription == null && upgradeItem == null) {
             return "redirect:/pages/cart";
         }
 
@@ -228,11 +267,15 @@ public class StoreController {
         if (cartSubscription != null) {
             cartTotal = cartTotal.add(cartSubscription.getPrice());
         }
+        if (upgradeItem != null) {
+            cartTotal = cartTotal.add(upgradeItem.getPrice());
+        }
 
         model.addAttribute("user", user);
         model.addAttribute("userDetails", userDetails);
         model.addAttribute("cartItems", cart.values());
         model.addAttribute("cartSubscription", cartSubscription);
+        model.addAttribute("subscriptionUpgrade", upgradeItem);
         model.addAttribute("cartTotal", cartTotal);
         model.addAttribute("cartItemCount", getCartItemCount(session));
 
@@ -257,11 +300,23 @@ public class StoreController {
                             RedirectAttributes redirectAttributes) {
         User user = (User) session.getAttribute("loggedInUser");
         if (user == null) {
+            log.warn("Place order - user not logged in");
             return "redirect:/login";
         }
 
+        log.info("Place order request from user: {}, shippingOption: {}", user.getEmail(), shippingOption);
+
         Map<Long, CartItem> cart = getCart(session);
-        if (cart.isEmpty()) {
+        Plan cartSubscription = (Plan) session.getAttribute("cartSubscription");
+        SubscriptionController.SubscriptionUpgradeItem upgradeItem =
+                (SubscriptionController.SubscriptionUpgradeItem) session.getAttribute("subscriptionUpgrade");
+
+        log.info("Cart items: {}, Has subscription: {}, Has upgrade: {}",
+                cart.size(), cartSubscription != null, upgradeItem != null);
+
+        // Check if cart has products OR subscription OR upgrade
+        if (cart.isEmpty() && cartSubscription == null && upgradeItem == null) {
+            log.warn("Cart is empty for user: {}", user.getEmail());
             redirectAttributes.addFlashAttribute("error", "Your cart is empty");
             return "redirect:/pages/cart";
         }
@@ -303,14 +358,14 @@ public class StoreController {
             return "redirect:/pages/checkout";
         }
 
-        // Get subscription from cart
-        Plan cartSubscription = (Plan) session.getAttribute("cartSubscription");
-
         // Generate invoice number
         String invoiceNumber = generateInvoiceNumber();
         BigDecimal totalAmount = getCartTotal(cart);
         if (cartSubscription != null) {
             totalAmount = totalAmount.add(cartSubscription.getPrice());
+        }
+        if (upgradeItem != null) {
+            totalAmount = totalAmount.add(upgradeItem.getPrice());
         }
 
         // Create invoice data (no database persistence)
@@ -326,7 +381,7 @@ public class StoreController {
         invoice.setShippingPostalCode(shipPostal);
         invoice.setShippingCountry(shipCountry);
 
-        // Add subscription to invoice and activate in database
+        // Add new subscription to invoice and activate in database
         if (cartSubscription != null) {
             invoice.setSubscriptionName(cartSubscription.getName());
             invoice.setSubscriptionPrice(cartSubscription.getPrice());
@@ -337,6 +392,22 @@ public class StoreController {
                 log.info("Subscription activated for user: {} - Plan: {}", user.getEmail(), cartSubscription.getName());
             } catch (Exception e) {
                 log.error("Failed to activate subscription for user: {}", user.getEmail(), e);
+            }
+        }
+
+        // Handle subscription upgrade
+        if (upgradeItem != null) {
+            invoice.setSubscriptionName(upgradeItem.getDescription());
+            invoice.setSubscriptionPrice(upgradeItem.getPrice());
+
+            // Activate upgraded subscription in database
+            try {
+                Plan upgradePlan = planRepository.findById(upgradeItem.getNewPlanId())
+                        .orElseThrow(() -> new RuntimeException("Upgrade plan not found"));
+                activateSubscription(user, upgradePlan);
+                log.info("Subscription upgraded for user: {} - Plan: {}", user.getEmail(), upgradePlan.getName());
+            } catch (Exception e) {
+                log.error("Failed to upgrade subscription for user: {}", user.getEmail(), e);
             }
         }
 
@@ -360,9 +431,10 @@ public class StoreController {
             log.error("Failed to send invoice emails for order: {}", invoiceNumber, e);
         }
 
-        // Clear cart and subscription
+        // Clear cart, subscription and upgrade
         session.removeAttribute("cart");
         session.removeAttribute("cartSubscription");
+        session.removeAttribute("subscriptionUpgrade");
 
         // Store invoice data in session for confirmation page
         session.setAttribute("lastInvoice", invoice);
@@ -375,14 +447,18 @@ public class StoreController {
      * Activate subscription for user in database
      */
     private void activateSubscription(User user, Plan plan) {
+        // Generate plan code from plan name (e.g., "Premium Plan" -> "PREMIUM_PLAN")
+        String planCode = plan.getName().toUpperCase().replace(" ", "_");
+
         // Check if user already has a subscription
-        Optional<Subscription> existingSubscription = subscriptionRepository.findByUserId(user.getId());
+        Optional<Subscription> existingSubscription = subscriptionRepository.findFirstByUserIdOrderByEndDateDesc(user.getId());
 
         Subscription subscription;
         if (existingSubscription.isPresent()) {
             // Update existing subscription
             subscription = existingSubscription.get();
             subscription.setPlan(plan);
+            subscription.setPlanCode(planCode);
             subscription.setStatus(SubscriptionStatus.ACTIVE);
             subscription.setStartDate(LocalDate.now());
             subscription.setEndDate(LocalDate.now().plusMonths(1));
@@ -392,6 +468,7 @@ public class StoreController {
             subscription = new Subscription();
             subscription.setUser(user);
             subscription.setPlan(plan);
+            subscription.setPlanCode(planCode);
             subscription.setStatus(SubscriptionStatus.ACTIVE);
             subscription.setStartDate(LocalDate.now());
             subscription.setEndDate(LocalDate.now().plusMonths(1));
@@ -477,6 +554,19 @@ public class StoreController {
         session.removeAttribute("cartSubscription");
         response.put("success", true);
         response.put("message", "Subscription removed from cart");
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Remove subscription upgrade from cart (AJAX)
+     */
+    @DeleteMapping("/cart/remove-upgrade")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> removeUpgradeFromCart(HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+        session.removeAttribute("subscriptionUpgrade");
+        response.put("success", true);
+        response.put("message", "Subscription upgrade removed from cart");
         return ResponseEntity.ok(response);
     }
 

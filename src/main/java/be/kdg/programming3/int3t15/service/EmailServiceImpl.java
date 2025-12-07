@@ -337,7 +337,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendInvoiceEmails(InvoiceData invoice, byte[] invoiceHtml) {
+      public void sendInvoiceEmails(InvoiceData invoice, byte[] invoiceHtml) {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy 'at' HH:mm");
             String formattedDate = invoice.getCreatedAt().format(formatter);

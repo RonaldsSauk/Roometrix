@@ -56,7 +56,7 @@ public class UserSettingsController {
 
         // Load subscription data for billing information
         Subscription subscription =
-            subscriptionRepository.findByUserId(user.getId()).orElse(null);
+            subscriptionRepository.findFirstByUserIdOrderByEndDateDesc(user.getId()).orElse(null);
 
         model.addAttribute("user", user);
         model.addAttribute("userDetails", userDetails);
@@ -477,7 +477,7 @@ public class UserSettingsController {
 
                 // Get or create subscription for user
                 be.kdg.programming3.int3t15.domain.Subscription subscription =
-                    subscriptionRepository.findByUserId(user.getId()).orElse(null);
+                    subscriptionRepository.findFirstByUserIdOrderByEndDateDesc(user.getId()).orElse(null);
 
                 if (subscription != null) {
                     // Update existing subscription

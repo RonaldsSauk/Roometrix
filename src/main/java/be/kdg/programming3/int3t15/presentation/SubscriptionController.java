@@ -1,14 +1,20 @@
 package be.kdg.programming3.int3t15.presentation;
 
+import be.kdg.programming3.int3t15.domain.Plan;
+import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.repository.PlanRepository;
+import be.kdg.programming3.int3t15.service.SubscriptionService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Controller for subscription and billing management
@@ -19,61 +25,292 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/pages")
 public class SubscriptionController {
 
+    private final SubscriptionService subscriptionService;
+    private final PlanRepository planRepository;
+
+    public SubscriptionController(SubscriptionService subscriptionService, PlanRepository planRepository) {
+        this.subscriptionService = subscriptionService;
+        this.planRepository = planRepository;
+    }
+
     /**
      * Subscription management page
      */
     @GetMapping("/subscription-management")
     public String showSubscriptionManagement(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
-        if (user != null) {
-            model.addAttribute("user", user);
+        if (user == null) {
+            return "redirect:/login";
         }
 
-        log.info("Showing subscription management page");
+        // Get current ACTIVE subscription (not pending)
+        Optional<Subscription> activeSubscriptionOpt = subscriptionService.getCurrentActiveSubscription(user);
+        Subscription subscription = activeSubscriptionOpt.orElse(null);
+
+        // Get pending downgrade if exists
+        Optional<Subscription> pendingDowngradeOpt = subscriptionService.getPendingDowngrade(user);
+        Subscription pendingDowngrade = pendingDowngradeOpt.orElse(null);
+
+        // Get subscription status info based on ACTIVE subscription
+        SubscriptionService.SubscriptionStatusInfo statusInfo =
+                subscriptionService.getSubscriptionStatusInfo(subscription);
+
+        // Get all available plans sorted by price
+        List<Plan> allPlans = subscriptionService.getAvailablePlans().stream()
+                .sorted((a, b) -> a.getPrice().compareTo(b.getPrice()))
+                .toList();
+
+        // Current plan is from ACTIVE subscription
+        Plan currentPlan = subscription != null ? subscription.getPlan() : null;
+
+        // Filter plans for upgrade/downgrade options
+        List<Plan> upgradePlans = allPlans.stream()
+                .filter(p -> currentPlan == null || subscriptionService.isUpgrade(currentPlan, p))
+                .filter(p -> currentPlan == null || !p.getId().equals(currentPlan.getId()))
+                .toList();
+
+        List<Plan> downgradePlans = allPlans.stream()
+                .filter(p -> currentPlan != null && !subscriptionService.isUpgrade(currentPlan, p))
+                .filter(p -> !p.getId().equals(currentPlan.getId()))
+                .toList();
+
+        model.addAttribute("user", user);
+        model.addAttribute("subscription", subscription);
+        model.addAttribute("currentPlan", currentPlan);
+        model.addAttribute("allPlans", allPlans);
+        model.addAttribute("upgradePlans", upgradePlans);
+        model.addAttribute("downgradePlans", downgradePlans);
+        model.addAttribute("hasActiveSubscription", subscriptionService.hasActiveSubscription(user));
+
+        // Status info for renewal warning
+        model.addAttribute("isExpiringSoon", statusInfo.isExpiringSoon());
+        model.addAttribute("isExpired", statusInfo.isExpired());
+        model.addAttribute("daysUntilExpiry", statusInfo.daysUntilExpiry());
+
+        // Pending downgrade info - use separate pendingDowngrade variable
+        model.addAttribute("pendingDowngrade", pendingDowngrade);
+        if (pendingDowngrade != null) {
+            model.addAttribute("pendingPlan", pendingDowngrade.getPlan());
+        }
+
+        log.info("Showing subscription management page for user: {}", user.getEmail());
         return "user/subscription-management";
     }
 
-    // Note: Billing settings page has been moved to UserSettingsController
-    // to integrate with UserDetails for address management
-
     /**
-     * Handle subscription upgrade
+     * Handle upgrade - redirect to cart with upgrade item
      */
     @PostMapping("/subscription/upgrade")
-    public String upgradeSubscription(@RequestParam String plan,
-                                      Model model,
+    public String upgradeSubscription(@RequestParam Long planId,
+                                      RedirectAttributes redirectAttributes,
                                       HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
-
-        log.info("Subscription upgrade requested: {} by user: {}", plan,
-                 user != null ? user.getEmail() : "unknown");
-
-        // Update user plan
-        if (user != null) {
-            // This would update in service layer
-            model.addAttribute("user", user);
+        if (user == null) {
+            return "redirect:/login";
         }
 
-        model.addAttribute("success", "Subscription upgraded to " + plan);
-        return "user/subscription-management";
+        try {
+            Plan newPlan = planRepository.findById(planId)
+                    .orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+
+            Optional<Subscription> existingOpt = subscriptionService.getUserSubscription(user);
+            Plan currentPlan = existingOpt.map(Subscription::getPlan).orElse(null);
+
+            // Validate it's an upgrade
+            if (currentPlan != null && !subscriptionService.isUpgrade(currentPlan, newPlan)) {
+                redirectAttributes.addFlashAttribute("error", "This is not an upgrade. Please use downgrade option.");
+                return "redirect:/pages/subscription-management";
+            }
+
+            // Calculate price difference
+            BigDecimal priceDiff;
+            String upgradeDescription;
+            if (currentPlan != null) {
+                priceDiff = newPlan.getPrice().subtract(currentPlan.getPrice());
+                upgradeDescription = "Upgrade from " + currentPlan.getName() + " to " + newPlan.getName();
+            } else {
+                priceDiff = newPlan.getPrice();
+                upgradeDescription = "Subscribe to " + newPlan.getName();
+            }
+
+            // Store upgrade info in session for cart
+            SubscriptionUpgradeItem upgradeItem = new SubscriptionUpgradeItem(
+                    planId,
+                    currentPlan != null ? currentPlan.getId() : null,
+                    currentPlan != null ? currentPlan.getName() : null,
+                    newPlan.getName(),
+                    priceDiff,
+                    upgradeDescription
+            );
+            session.setAttribute("subscriptionUpgrade", upgradeItem);
+
+            log.info("User {} initiated upgrade to plan: {}", user.getEmail(), newPlan.getName());
+            return "redirect:/pages/cart";
+
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            log.warn("Upgrade failed for user {}: {}", user.getEmail(), e.getMessage());
+            return "redirect:/pages/subscription-management";
+        }
+    }
+
+    /**
+     * Handle downgrade - schedule for end of billing period
+     */
+    @PostMapping("/subscription/downgrade")
+    public String downgradeSubscription(@RequestParam Long planId,
+                                        RedirectAttributes redirectAttributes,
+                                        HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            Subscription subscription = subscriptionService.scheduledDowngrade(user, planId);
+            Plan newPlan = subscription.getPlan();
+
+            String message = String.format(
+                    "Your %s subscription is valid until %s. After that, your account will have the %s subscription.",
+                    subscription.getPlanCode().replace("_", " "),
+                    subscription.getEndDate(),
+                    newPlan.getName()
+            );
+            redirectAttributes.addFlashAttribute("info", message);
+
+            log.info("User {} scheduled downgrade to plan: {}", user.getEmail(), newPlan.getName());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            log.warn("Downgrade failed for user {}: {}", user.getEmail(), e.getMessage());
+        }
+
+        return "redirect:/pages/subscription-management";
+    }
+
+    /**
+     * Cancel scheduled downgrade - return to current subscription
+     */
+    @PostMapping("/subscription/cancel-downgrade")
+    public String cancelDowngrade(RedirectAttributes redirectAttributes, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            subscriptionService.cancelPendingDowngrade(user);
+            redirectAttributes.addFlashAttribute("success", "Your scheduled downgrade has been cancelled. You will keep your current subscription.");
+            log.info("User {} cancelled pending downgrade", user.getEmail());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            log.warn("Cancel downgrade failed for user {}: {}", user.getEmail(), e.getMessage());
+        }
+
+        return "redirect:/pages/subscription-management";
     }
 
     /**
      * Handle subscription cancellation
      */
     @PostMapping("/subscription/cancel")
-    public String cancelSubscription(Model model, HttpSession session) {
+    public String cancelSubscription(RedirectAttributes redirectAttributes, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return "redirect:/login";
+        }
 
-        log.info("Subscription cancellation requested by user: {}",
-                 user != null ? user.getEmail() : "unknown");
+        try {
+            Subscription subscription = subscriptionService.cancelSubscription(user);
+            String message = "Your subscription has been cancelled. You'll have access until " +
+                            subscription.getEndDate() + ".";
+            redirectAttributes.addFlashAttribute("warning", message);
 
-        model.addAttribute("user", user);
-        model.addAttribute("cancelled", true);
+            log.info("User {} cancelled subscription", user.getEmail());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            log.warn("Cancellation failed for user {}: {}", user.getEmail(), e.getMessage());
+        }
 
-        return "user/subscription-management";
+        return "redirect:/pages/subscription-management";
     }
 
-    // Note: Payment method and billing address management have been moved to UserSettingsController
-    // for better integration with UserDetails entity and database persistence
+    /**
+     * Handle subscription renewal payment
+     */
+    @PostMapping("/subscription/renew")
+    public String renewSubscription(RedirectAttributes redirectAttributes, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            Subscription subscription = subscriptionService.renewSubscription(user);
+            String message = String.format(
+                    "Your subscription has been renewed! Your new billing period ends on %s.",
+                    subscription.getEndDate()
+            );
+            redirectAttributes.addFlashAttribute("success", message);
+
+            log.info("User {} renewed subscription until {}", user.getEmail(), subscription.getEndDate());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            log.warn("Renewal failed for user {}: {}", user.getEmail(), e.getMessage());
+        }
+
+        return "redirect:/pages/subscription-management";
+    }
+
+    /**
+     * Handle subscription reactivation
+     */
+    @PostMapping("/subscription/reactivate")
+    public String reactivateSubscription(RedirectAttributes redirectAttributes, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            subscriptionService.reactivateSubscription(user);
+            redirectAttributes.addFlashAttribute("success", "Your subscription has been reactivated!");
+
+            log.info("User {} reactivated subscription", user.getEmail());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            log.warn("Reactivation failed for user {}: {}", user.getEmail(), e.getMessage());
+        }
+
+        return "redirect:/pages/subscription-management";
+    }
+
+    /**
+     * DTO for subscription upgrade item in cart
+     */
+    public static class SubscriptionUpgradeItem implements java.io.Serializable {
+        private final Long newPlanId;
+        private final Long oldPlanId;
+        private final String oldPlanName;
+        private final String newPlanName;
+        private final BigDecimal price;
+        private final String description;
+
+        public SubscriptionUpgradeItem(Long newPlanId, Long oldPlanId, String oldPlanName,
+                                       String newPlanName, BigDecimal price, String description) {
+            this.newPlanId = newPlanId;
+            this.oldPlanId = oldPlanId;
+            this.oldPlanName = oldPlanName;
+            this.newPlanName = newPlanName;
+            this.price = price;
+            this.description = description;
+        }
+
+        public Long getNewPlanId() { return newPlanId; }
+        public Long getOldPlanId() { return oldPlanId; }
+        public String getOldPlanName() { return oldPlanName; }
+        public String getNewPlanName() { return newPlanName; }
+        public BigDecimal getPrice() { return price; }
+        public String getDescription() { return description; }
+    }
 }
+

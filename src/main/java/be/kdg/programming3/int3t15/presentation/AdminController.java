@@ -30,33 +30,33 @@ public class AdminController {
     private final ProductBulletPointRepository productBulletPointRepository;
     private final PlanRepository planRepository;
     private final PlanBulletPointRepository planBulletPointRepository;
-    private final OfferRepository offerRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final ProductServiceImpl productServiceImpl;
     private final PlanServiceImpl planServiceImpl;
     private final SupportTicketRepository supportTicketRepository;
+    private final FeedbackRepository feedbackRepository;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
                           PlanRepository planRepository,
                           PlanBulletPointRepository planBulletPointRepository,
-                          OfferRepository offerRepository,
                           UserRepository userRepository,
                           EmailService emailService,
                           ProductServiceImpl productServiceImpl,
                           PlanServiceImpl planServiceImpl,
-                          SupportTicketRepository supportTicketRepository) {
+                          SupportTicketRepository supportTicketRepository,
+                          FeedbackRepository feedbackRepository) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
         this.planRepository = planRepository;
         this.planBulletPointRepository = planBulletPointRepository;
-        this.offerRepository = offerRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
         this.supportTicketRepository = supportTicketRepository;
+        this.feedbackRepository = feedbackRepository;
     }
 
     /**
@@ -602,29 +602,6 @@ public class AdminController {
     }
 
     /**
-     * Offers/Promotions Management Page
-     */
-    @GetMapping("/promotions")
-    public String showPromotionsPage(HttpSession session, Model model) {
-        if (!checkAdmin(session, model)) {
-            return "redirect:/login";
-        }
-
-        log.info("Admin accessing promotions page");
-
-        // Mock empty lists (no database required)
-        List<Offer> offers = new java.util.ArrayList<>();
-        List<Product> products = new java.util.ArrayList<>();
-        List<Plan> plans = new java.util.ArrayList<>();
-
-        model.addAttribute("offers", offers);
-        model.addAttribute("products", products);
-        model.addAttribute("plans", plans);
-
-        return "admin/admin-promotions";
-    }
-
-    /**
      * Email Notifications Page
      */
     @GetMapping("/notifications")
@@ -693,8 +670,33 @@ public class AdminController {
 
         log.info("Admin accessing feedback page");
 
-        // Mock empty feedback list (no database required)
-        model.addAttribute("feedbacks", new java.util.ArrayList<>());
+        // Get all feedback from database with users eagerly loaded
+        List<Feedback> feedbacks = feedbackRepository.findAllWithUser();
+
+        // Calculate statistics
+        int totalFeedback = feedbacks.size();
+        double avgRating = feedbacks.stream()
+                .mapToInt(Feedback::getRating)
+                .average()
+                .orElse(0.0);
+
+        // Count this month's feedback
+        LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
+        long thisMonthCount = feedbacks.stream()
+                .filter(f -> f.getCreatedAt().isAfter(startOfMonth))
+                .count();
+
+        // Calculate positive percentage (rating >= 4)
+        long positiveCount = feedbacks.stream()
+                .filter(f -> f.getRating() >= 4)
+                .count();
+        int positivePercentage = totalFeedback > 0 ? (int) ((positiveCount * 100) / totalFeedback) : 0;
+
+        model.addAttribute("feedbacks", feedbacks);
+        model.addAttribute("totalFeedback", totalFeedback);
+        model.addAttribute("avgRating", String.format("%.1f", avgRating));
+        model.addAttribute("thisMonthCount", thisMonthCount);
+        model.addAttribute("positivePercentage", positivePercentage);
 
         return "admin/admin-feedback";
     }
@@ -737,57 +739,6 @@ public class AdminController {
     }
 
 
-    /**
-     * Add new offer
-     */
-    @PostMapping("/promotions/add")
-    public String addOffer(@RequestParam String title,
-                          @RequestParam String description,
-                          @RequestParam BigDecimal discountPercent,
-                          @RequestParam String validFrom,
-                          @RequestParam String validUntil,
-                          @RequestParam String targetType,
-                          @RequestParam(required = false) Long targetId,
-                          HttpSession session,
-                          RedirectAttributes redirectAttributes) {
-        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
-            return "redirect:/login";
-        }
-
-        Offer offer = new Offer(
-            title,
-            description,
-            discountPercent,
-            LocalDateTime.parse(validFrom),
-            LocalDateTime.parse(validUntil),
-            targetType,
-            targetId
-        );
-        offerRepository.save(offer);
-
-        log.info("Admin added new offer: {}", title);
-        redirectAttributes.addFlashAttribute("success", "Offer added successfully");
-
-        return "redirect:/admin/promotions";
-    }
-
-    /**
-     * Delete offer (disabled - frontend only)
-     */
-    // @PostMapping("/promotions/{id}/delete")
-    public String deleteOffer(@PathVariable Long id,
-                             HttpSession session,
-                             RedirectAttributes redirectAttributes) {
-        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
-            return "redirect:/login";
-        }
-
-        offerRepository.deleteById(id);
-        log.info("Admin deleted offer with ID: {}", id);
-        redirectAttributes.addFlashAttribute("success", "Offer deleted successfully");
-
-        return "redirect:/admin/promotions";
-    }
 
     /**
      * Send email notification

@@ -1,0 +1,67 @@
+/**
+ * Authentication Status Pages Styles
+ * Used for email verification and password reset pages
+ */
+
+body.auth-status-page {
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.auth-status-page .success {
+    color: green;
+    padding: 20px;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 4px;
+    margin: 20px 0;
+}
+
+.auth-status-page .error {
+    color: red;
+    padding: 20px;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    margin: 20px 0;
+}
+
+.auth-status-page .button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 20px;
+}
+
+.auth-status-page .button:hover {
+    background-color: #0056b3;
+}
+
+/* Password Reset Form specific */
+.auth-status-page input[type="email"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+.auth-status-page button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.auth-status-page button:hover {
+    background-color: #0056b3;
+}
+

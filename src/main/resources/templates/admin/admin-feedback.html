@@ -33,7 +33,7 @@
                             <div class="metric-card-title" th:text="#{admin.feedback.total}">Total Feedback</div>
                             <div class="metric-card-icon blue">⭐</div>
                         </div>
-                        <div class="metric-card-value">0</div>
+                        <div class="metric-card-value" th:text="${totalFeedback}">0</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -42,7 +42,7 @@
                             <div class="metric-card-title" th:text="#{admin.feedback.avgRating}">Average Rating</div>
                             <div class="metric-card-icon orange">📊</div>
                         </div>
-                        <div class="metric-card-value" style="font-size: 2rem;">0.0</div>
+                        <div class="metric-card-value" style="font-size: 2rem;" th:text="${avgRating}">0.0</div>
                         <div class="rating-stars">★★★★★</div>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
                             <div class="metric-card-title" th:text="#{admin.feedback.thisMonth}">This Month</div>
                             <div class="metric-card-icon green">📅</div>
                         </div>
-                        <div class="metric-card-value">0</div>
+                        <div class="metric-card-value" th:text="${thisMonthCount}">0</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -61,7 +61,7 @@
                             <div class="metric-card-title" th:text="#{admin.feedback.positive}">Positive</div>
                             <div class="metric-card-icon green">👍</div>
                         </div>
-                        <div class="metric-card-value">0%</div>
+                        <div class="metric-card-value" th:text="${positivePercentage + '%'}">0%</div>
                     </div>
                 </div>
             </div>
@@ -76,19 +76,24 @@
                         <span th:text="#{admin.feedback.noFeedback}">⭐ No feedback submitted yet. When users provide feedback, it will appear here.</span>
                     </div>
 
-                    <!-- Feedback items will be listed here when database is connected -->
-                    <div th:each="feedback : ${feedbacks}" class="feedback-card card-custom">
-                        <div class="card-body-custom">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div>
-                                    <strong th:text="${feedback.userName}">User Name</strong>
-                                    <span class="text-secondary" th:text="${feedback.userEmail}"> (email@example.com)</span>
-                                </div>
-                                <div class="rating-stars" th:text="${feedback.rating}">★★★★★</div>
+                    <!-- Feedback items -->
+                    <div th:each="feedback, iterStat : ${feedbacks}"
+                         th:class="${iterStat.last ? 'feedback-item py-3' : 'feedback-item py-3 border-bottom'}">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong th:text="${feedback.user.username}">User Name</strong>
+                                <span class="text-secondary"> (<span th:text="${feedback.user.email}">email@example.com</span>)</span>
+                                <span class="badge bg-secondary ms-2" th:text="${feedback.category}">OVERALL</span>
                             </div>
-                            <p th:text="${feedback.message}">Feedback message here...</p>
-                            <small class="text-secondary" th:text="${feedback.submittedAt}">2025-11-27</small>
+                            <div>
+                                <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                      th:class="${i <= feedback.rating ? 'text-warning' : 'text-muted'}">★</span>
+                                <span class="ms-2 text-muted" th:text="${feedback.rating + '/5'}">5/5</span>
+                            </div>
                         </div>
+                        <p th:if="${feedback.comment != null && !feedback.comment.isEmpty()}"
+                           class="mb-2" th:text="${feedback.comment}">Feedback message here...</p>
+                        <small class="text-secondary" th:text="${#temporals.format(feedback.createdAt, 'yyyy-MM-dd HH:mm')}">2025-11-27</small>
                     </div>
                 </div>
             </div>
