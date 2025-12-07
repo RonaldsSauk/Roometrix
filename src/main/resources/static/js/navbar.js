@@ -111,23 +111,14 @@ const languages = {
 // Track if language selectors have been initialized
 let languageSelectorsInitialized = false;
 
-// Load current language and set up change handlers
-function initLanguageSelectors() {
+    console.log('[NAVBAR-JS] Current language from server:', currentLang);
+
     // Prevent duplicate initialization
     if (languageSelectorsInitialized) {
         console.log('[NAVBAR-JS] Language selectors already initialized, skipping...');
         return;
     }
 
-    let currentLang = getCurrentLanguage();
-    console.log('[NAVBAR-JS] Current language from server:', currentLang);
-
-    const langConfig = languages[currentLang] || languages['en'];
-
-    // Desktop dropdown
-    const dropdown = document.getElementById('navbarLanguageDropdown');
-    const dropdownBtn = document.getElementById('navbarLanguageDropdownBtn');
-    const dropdownMenu = document.getElementById('navbarLanguageDropdownMenu');
     const currentFlag = document.getElementById('navbarCurrentFlag');
     const currentCode = document.getElementById('navbarCurrentCode');
 
@@ -135,31 +126,40 @@ function initLanguageSelectors() {
     if (currentFlag) currentFlag.textContent = langConfig.flag;
     if (currentCode) currentCode.textContent = langConfig.code;
 
-    // Toggle dropdown on button click - use clone to remove old listeners
+    // Toggle dropdown on button click
     if (dropdownBtn && dropdown) {
+        dropdownBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+    }
+
+    // Toggle dropdown on button click - use clone to remove old listeners
+    document.addEventListener('click', function(e) {
         const newDropdownBtn = dropdownBtn.cloneNode(true);
         dropdownBtn.parentNode.replaceChild(newDropdownBtn, dropdownBtn);
 
         newDropdownBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            dropdown.classList.toggle('open');
+    // Toggle dropdown on button click
+        }
+    });
             console.log('[NAVBAR-JS] Dropdown toggled:', dropdown.classList.contains('open'));
-        });
-    }
 
+    // Close dropdown on Escape key
+    document.addEventListener('keydown', function(e) {
     // Close dropdown when clicking outside - use named function to avoid duplicates
     function closeDropdownOnClickOutside(e) {
-        if (dropdown && !dropdown.contains(e.target)) {
-            dropdown.classList.remove('open');
-        }
+        dropdownBtn.addEventListener('click', function(e) {
+    if (dropdownMenu) {
+        const options = dropdownMenu.querySelectorAll('.roometrix-language-option');
     }
 
     // Close dropdown on Escape key - use named function
     function closeDropdownOnEscape(e) {
-        if (e.key === 'Escape' && dropdown) {
-            dropdown.classList.remove('open');
-        }
+            option.addEventListener('click', function(e) {
+                e.preventDefault();
+                navigateToLanguage(optionLang);
     }
 
     // Remove old listeners and add new ones (using capture to ensure we get clean slate)
@@ -167,87 +167,59 @@ function initLanguageSelectors() {
     document.removeEventListener('keydown', closeDropdownOnEscape);
     document.addEventListener('click', closeDropdownOnClickOutside);
     document.addEventListener('keydown', closeDropdownOnEscape);
-
+    document.addEventListener('click', function(e) {
     // Handle desktop dropdown options - clone to remove old listeners
-    if (dropdownMenu) {
-        const options = dropdownMenu.querySelectorAll('.roometrix-language-option');
-        options.forEach(function(option) {
-            const optionLang = option.getAttribute('data-lang');
-            if (optionLang === currentLang) {
-                option.classList.add('active');
+
+    // Handle mobile language options
+    const mobileOptions = document.querySelectorAll('.roometrix-mobile-language-option');
+    });
+
+    // Close dropdown on Escape key
             } else {
                 option.classList.remove('active');
-            }
+    document.addEventListener('keydown', function(e) {
 
             // Clone to remove old listeners
             const newOption = option.cloneNode(true);
             option.parentNode.replaceChild(newOption, option);
 
             newOption.addEventListener('click', function(e) {
-                e.preventDefault();
+        option.addEventListener('click', function(e) {
                 e.stopPropagation();
                 console.log('[NAVBAR-JS] Language option clicked:', optionLang);
-                navigateToLanguage(optionLang);
-            });
-        });
-    }
-
+            e.preventDefault();
+    });
+    const pathname = window.location.pathname;
+    // Handle desktop dropdown options
+}
     // Handle mobile language options - clone to remove old listeners
-    const mobileOptions = document.querySelectorAll('.roometrix-mobile-language-option');
-    mobileOptions.forEach(function(option) {
-        const optionLang = option.getAttribute('data-lang');
-        if (optionLang === currentLang) {
-            option.classList.add('active');
+// Try multiple initialization strategies
+if (document.readyState === 'loading') {
+    console.log('[NAVBAR-JS] Document still loading, waiting for DOMContentLoaded...');
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('[NAVBAR-JS] DOMContentLoaded event fired');
         } else {
             option.classList.remove('active');
-        }
+        initNavbar();
 
         // Clone to remove old listeners
         const newOption = option.cloneNode(true);
         option.parentNode.replaceChild(newOption, option);
 
         newOption.addEventListener('click', function(e) {
-            e.preventDefault();
+    });
             e.stopPropagation();
             console.log('[NAVBAR-JS] Mobile language option clicked:', optionLang);
-            navigateToLanguage(optionLang);
-        });
-    });
+} else {
+    console.log('⚡ [NAVBAR-JS] Document already loaded, initializing immediately');
+}
 
     languageSelectorsInitialized = true;
     console.log('[NAVBAR-JS] Language selectors initialized successfully');
-}
-
-// Navigate to new language
-function navigateToLanguage(lang) {
-    const pathname = window.location.pathname;
-    window.location.href = pathname + '?lang=' + lang;
-}
-
-// Try multiple initialization strategies
-if (document.readyState === 'loading') {
-    console.log('[NAVBAR-JS] Document still loading, waiting for DOMContentLoaded...');
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('[NAVBAR-JS] DOMContentLoaded event fired');
-        initNavbar();
-        initLanguageSelectors();
-    });
-} else {
-    console.log('⚡ [NAVBAR-JS] Document already loaded, initializing immediately');
-    initNavbar();
-    initLanguageSelectors();
-}
-
-// Fallback: try again after a short delay
-setTimeout(function() {
-    let toggleBtn = document.getElementById('roometrixMobileToggle');
-    if (toggleBtn && !toggleBtn.onclick && !toggleBtn.__eventListenerAttached) {
-        console.log('[NAVBAR-JS] Fallback initialization triggered');
+            option.addEventListener('click', function(e) {
         initNavbar();
         initLanguageSelectors();
     }
-}, 1000);
-
 // Test function - can be called from console
 window.testNavbar = function() {
     console.log('🧪 [NAVBAR-JS] Manual test triggered');
@@ -258,7 +230,7 @@ window.testNavbar = function() {
         console.log('   Display:', window.getComputedStyle(menu).display);
     } else {
         console.error('   Menu not found!');
-    }
+    // Handle mobile language options
 };
 
 console.log('[NAVBAR-JS] TIP: Type testNavbar() in console to manually test menu');

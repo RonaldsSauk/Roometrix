@@ -297,79 +297,8 @@
             </form>
             <!-- End of Combined Settings Form -->
 
-            <!-- Connected Devices -->
-            <div class="row g-4 mt-2 fade-in-delay-5">
-                <div class="col-12">
-                    <div class="card-custom">
-                        <div class="card-header-custom">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h5 class="card-title-custom mb-0">Connected Devices</h5>
-                                <button class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addDeviceModal">
-                                    ➕ Add Device
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body-custom">
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>Device Name</th>
-                                            <th>Location</th>
-                                            <th>Device ID (UUID)</th>
-                                            <th>Status</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- Sample Device 1 -->
-                                        <tr>
-                                            <td><strong>Smart Sensor Pro</strong></td>
-                                            <td>Living Room</td>
-                                            <td><code class="text-muted small">a3f5c9d8-4e2b-11ef-8a7c-0242ac120002</code></td>
-                                            <td><span class="status-badge success">● Online</span></td>
-                                            <td>
-                                                <button class="btn btn-secondary-custom btn-sm" onclick="viewDevice('a3f5c9d8')">View</button>
-                                                <button class="btn btn-outline-danger btn-sm" onclick="removeDevice('a3f5c9d8')">Remove</button>
-                                            </td>
-                                        </tr>
-                                        <!-- Sample Device 2 -->
-                                        <tr>
-                                            <td><strong>Climate Controller</strong></td>
-                                            <td>Bedroom</td>
-                                            <td><code class="text-muted small">b7e2a4f1-4e2b-11ef-8a7c-0242ac120003</code></td>
-                                            <td><span class="status-badge success">● Online</span></td>
-                                            <td>
-                                                <button class="btn btn-secondary-custom btn-sm" onclick="viewDevice('b7e2a4f1')">View</button>
-                                                <button class="btn btn-outline-danger btn-sm" onclick="removeDevice('b7e2a4f1')">Remove</button>
-                                            </td>
-                                        </tr>
-                                        <!-- Sample Device 3 - Offline -->
-                                        <tr>
-                                            <td><strong>Starter Kit</strong></td>
-                                            <td>Kitchen</td>
-                                            <td><code class="text-muted small">c9d1b8e4-4e2b-11ef-8a7c-0242ac120004</code></td>
-                                            <td><span class="status-badge error">● Offline</span></td>
-                                            <td>
-                                                <button class="btn btn-secondary-custom btn-sm" onclick="viewDevice('c9d1b8e4')">View</button>
-                                                <button class="btn btn-outline-danger btn-sm" onclick="removeDevice('c9d1b8e4')">Remove</button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <div class="alert alert-info mt-3">
-                                <strong>📱 Device Management:</strong> Your connected devices are linked to your account.
-                                You can manage device settings, view real-time data, and configure alerts for each device.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Danger Zone -->
-            <div class="row g-4 mt-2 fade-in-delay-6">
+            <div class="row g-4 mt-2 fade-in-delay-5">
                 <div class="col-12">
                     <div class="card-custom" style="border-left: 4px solid var(--status-red);">
                         <div class="card-header-custom">
@@ -414,39 +343,6 @@
                     <button type="submit" class="btn" style="background-color: var(--status-red); color: white;">I understand, delete my account</button>
                 </div>
             </form>
-        </div>
-    </div>
-</div>
-
-<!-- Add Device Modal -->
-<div class="modal fade" id="addDeviceModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add New Device</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="addDeviceForm">
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Device Name</label>
-                        <input type="text" class="form-control-custom" id="deviceName" placeholder="e.g., Smart Sensor Pro" required>
-                    </div>
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Location</label>
-                        <input type="text" class="form-control-custom" id="deviceLocation" placeholder="e.g., Living Room" required>
-                    </div>
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Device ID (UUID)</label>
-                        <input type="text" class="form-control-custom" id="deviceUUID" placeholder="Auto-generated" readonly>
-                        <small class="text-muted">Device UUID will be generated automatically</small>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary-custom" onclick="addDevice()">Add Device</button>
-            </div>
         </div>
     </div>
 </div>

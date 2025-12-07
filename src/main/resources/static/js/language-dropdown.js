@@ -13,16 +13,6 @@ function initDashboardLanguageSelectors() {
         return;
     }
 
-    const dropdown = document.getElementById('languageDropdown');
-    const dropdownBtn = document.getElementById('languageDropdownBtn');
-    const dropdownMenu = document.getElementById('languageDropdownMenu');
-    const currentFlag = document.getElementById('currentLanguageFlag');
-    const currentCode = document.getElementById('currentLanguageCode');
-
-    // Language configuration
-    const languages = {
-        'en': { flag: '🇬🇧', code: 'EN' },
-        'nl': { flag: '🇳🇱', code: 'NL' },
         'fr': { flag: '🇫🇷', code: 'FR' },
         'de': { flag: '🇩🇪', code: 'DE' }
     };
@@ -45,14 +35,6 @@ function initDashboardLanguageSelectors() {
         return 'en';
     }
 
-    // Navigate to new language - only include lang parameter
-    function navigateToLanguage(lang) {
-        const currentUrl = new URL(window.location.href);
-        // Clear all params and only set lang
-        const pathname = currentUrl.pathname;
-        window.location.href = pathname + '?lang=' + lang;
-    }
-
     // Set current language display for header dropdown
     function updateCurrentLanguage() {
         const currentLang = getCurrentLanguage();
@@ -63,14 +45,14 @@ function initDashboardLanguageSelectors() {
         }
         if (currentCode) {
             currentCode.textContent = langConfig.code;
-        }
+    // Navigate to new language - only include lang parameter
+    function navigateToLanguage(lang) {
+        const currentUrl = new URL(window.location.href);
+        // Clear all params and only set lang
+        const pathname = currentUrl.pathname;
+        window.location.href = pathname + '?lang=' + lang;
+    }
 
-        // Mark the current language option as active in header dropdown
-        if (dropdownMenu) {
-            const options = dropdownMenu.querySelectorAll('.language-option');
-            options.forEach(option => {
-                const optionLang = option.getAttribute('data-lang');
-                if (optionLang === currentLang) {
                     option.classList.add('active');
                 } else {
                     option.classList.remove('active');
@@ -90,6 +72,14 @@ function initDashboardLanguageSelectors() {
         });
     }
 
+    // Toggle dropdown
+    function toggleDropdown(e) {
+        if (!dropdown) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dropdown.classList.toggle('open');
+    }
+
     // Close dropdown
     function closeDropdown() {
         if (dropdown) {
@@ -97,8 +87,18 @@ function initDashboardLanguageSelectors() {
         }
     }
 
-    // Event listeners for header dropdown - clone to remove old listeners
+    // Event listeners for header dropdown
     if (dropdownBtn) {
+        dropdownBtn.addEventListener('click', toggleDropdown);
+
+    // Close dropdown on Escape key
+    // Toggle dropdown
+    function toggleDropdown(e) {
+        if (!dropdown) return;
+        e.preventDefault();
+        e.stopPropagation();
+    // Event listeners for header dropdown - clone to remove old listeners
+    }
         const newDropdownBtn = dropdownBtn.cloneNode(true);
         dropdownBtn.parentNode.replaceChild(newDropdownBtn, dropdownBtn);
 
@@ -109,26 +109,26 @@ function initDashboardLanguageSelectors() {
             dropdown.classList.toggle('open');
             console.log('[LANG-DROPDOWN] Dropdown toggled:', dropdown.classList.contains('open'));
         });
-    }
-
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function(e) {
-        if (dropdown && !dropdown.contains(e.target)) {
-            closeDropdown();
-        }
-    });
-
-    // Close dropdown on Escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeDropdown();
         }
     });
 
-    // Handle language option clicks - clone to remove old listeners
+    // Handle language option clicks - preserve current URL path (header dropdown)
     if (dropdownMenu) {
         const options = dropdownMenu.querySelectorAll('.language-option');
-        options.forEach(option => {
+        dropdownBtn.addEventListener('click', toggleDropdown);
+    const sidebarOptions = document.querySelectorAll('.sidebar-language-option');
+    sidebarOptions.forEach(option => {
+        option.addEventListener('click', function(e) {
+            e.preventDefault();
+            const lang = this.getAttribute('data-lang');
+            navigateToLanguage(lang);
+    // Handle language option clicks - clone to remove old listeners
+    });
+
+    // Navigate to new language - only include lang parameter
             const optionLang = option.getAttribute('data-lang');
 
             // Clone to remove old listeners
@@ -136,17 +136,17 @@ function initDashboardLanguageSelectors() {
             option.parentNode.replaceChild(newOption, option);
 
             newOption.addEventListener('click', function(e) {
-                e.preventDefault();
+        const currentUrl = new URL(window.location.href);
                 e.stopPropagation();
                 console.log('[LANG-DROPDOWN] Language option clicked:', optionLang);
                 navigateToLanguage(optionLang);
-            });
-        });
+        window.location.href = pathname + '?lang=' + lang;
     }
-
+    // Handle language option clicks - preserve current URL path (header dropdown)
+    // Initialize
     // Handle sidebar language option clicks - clone to remove old listeners
-    const sidebarOptions = document.querySelectorAll('.sidebar-language-option');
-    sidebarOptions.forEach(option => {
+});
+
         const optionLang = option.getAttribute('data-lang');
 
         // Clone to remove old listeners
@@ -154,27 +154,7 @@ function initDashboardLanguageSelectors() {
         option.parentNode.replaceChild(newOption, option);
 
         newOption.addEventListener('click', function(e) {
-            e.preventDefault();
+
             e.stopPropagation();
             console.log('[LANG-DROPDOWN] Sidebar language option clicked:', optionLang);
             navigateToLanguage(optionLang);
-        });
-    });
-
-    // Initialize
-    updateCurrentLanguage();
-
-    dashboardLanguageInitialized = true;
-    console.log('[LANG-DROPDOWN] Dashboard language selectors initialized');
-}
-
-// Initialize on DOMContentLoaded
-document.addEventListener('DOMContentLoaded', function() {
-    initDashboardLanguageSelectors();
-});
-
-// Also try to initialize immediately if document is already ready
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initDashboardLanguageSelectors();
-}
-
