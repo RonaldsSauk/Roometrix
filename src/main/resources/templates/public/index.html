@@ -89,11 +89,11 @@
 <!-- CTA Section -->
 <section class="cta-section fade-in-delay-4">
     <div class="container text-center">
-        <h2 class="cta-title">Ready to Transform Your Space?</h2>
-        <p class="cta-subtitle">Start monitoring your environment today with our free plan</p>
+        <h2 class="cta-title" th:text="#{index.cta.title}">Ready to Transform Your Space?</h2>
+        <p class="cta-subtitle" th:text="#{index.cta.subtitle}">Start monitoring your environment today with our free plan</p>
         <div class="cta-actions">
-            <a href="/register" class="btn btn-primary-custom btn-lg">Start Free Trial</a>
-            <a href="/contact" class="btn btn-secondary-custom btn-lg">Contact Sales</a>
+            <a href="/register" class="btn btn-primary-custom btn-lg" th:text="#{index.cta.button}">Start Free Trial</a>
+            <a href="/contact" class="btn btn-secondary-custom btn-lg" th:text="#{contact.form.title}">Contact Sales</a>
         </div>
     </div>
 </section>

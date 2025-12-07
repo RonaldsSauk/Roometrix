@@ -462,3 +462,298 @@
 .sidebar::-webkit-scrollbar-thumb:hover {
     background: var(--accent-blue);
 }
+
+/* ========================================
+   LOGO IMAGE STYLES
+   ======================================== */
+.header-logo-img {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.sidebar-logo-img {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+}
+
+/* ========================================
+   LANGUAGE DROPDOWN STYLES
+   ======================================== */
+.header-language-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.language-dropdown-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(227, 242, 253, 0.9));
+    border: 2px solid var(--primary-blue-dark);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--dark-blue);
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.1);
+}
+
+.language-dropdown-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(187, 222, 251, 0.95));
+    border-color: var(--dark-blue);
+    box-shadow: 0 4px 8px rgba(33, 150, 243, 0.2);
+    transform: translateY(-1px);
+}
+
+.language-dropdown-btn:focus {
+    outline: none;
+    border-color: var(--dark-blue);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+}
+
+.language-flag {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.language-code {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.dropdown-arrow {
+    font-size: 0.65rem;
+    transition: transform 0.3s ease;
+    opacity: 0.7;
+}
+
+.header-language-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.language-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 160px;
+    background: white;
+    border: 2px solid var(--primary-blue-dark);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1100;
+    overflow: hidden;
+}
+
+.header-language-dropdown.open .language-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.language-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.language-option:last-child {
+    border-bottom: none;
+}
+
+.language-option:hover {
+    background-color: var(--primary-blue);
+    color: var(--dark-blue);
+}
+
+.language-option.active {
+    background-color: var(--primary-blue-dark);
+    font-weight: 600;
+}
+
+.language-option .language-flag {
+    font-size: 1.25rem;
+}
+
+.language-option .language-name {
+    flex: 1;
+    font-size: 0.9rem;
+}
+
+/* ========================================
+   PLAN BADGE STYLES
+   ======================================== */
+.plan-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.plan-badge .plan-icon {
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+/* Free/Freemium plan */
+.plan-badge-free {
+    background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+    color: var(--dark-blue);
+    border: 2px solid var(--primary-blue-dark);
+}
+
+/* Premium plans (Pro, Business, Enterprise) */
+.plan-badge-premium {
+    background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    color: #2E7D32;
+    border: 2px solid #81C784;
+}
+
+/* Admin badge - yellow/gold */
+.plan-badge-admin {
+    background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+    color: #F57C00;
+    border: 2px solid #FFB74D;
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+    animation: adminGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes adminGlow {
+    from {
+        box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+    }
+    to {
+        box-shadow: 0 2px 12px rgba(255, 152, 0, 0.5);
+    }
+}
+
+.plan-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ========================================
+   USER AVATAR STYLES - IMPROVED
+   ======================================== */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--dark-blue), #1976D2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.user-avatar:hover {
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+}
+
+.user-avatar-initial {
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* ========================================
+   RESPONSIVE LANGUAGE DROPDOWN
+   ======================================== */
+@media (max-width: 992px) {
+    .header-language-dropdown {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .plan-badge {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+    }
+
+    .plan-badge .plan-icon {
+        display: none;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .user-avatar-initial {
+        font-size: 1rem;
+    }
+}
+
+/* ========================================
+   SIDEBAR LANGUAGE OPTIONS (Mobile)
+   ======================================== */
+.sidebar-language-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 var(--spacing-md);
+}
+
+.sidebar-language-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.sidebar-language-option:hover {
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--dark-blue);
+    border-color: var(--primary-blue-dark);
+}
+
+.sidebar-language-option.active {
+    background: var(--dark-blue);
+    color: white;
+    border-color: var(--dark-blue);
+}
+
+.sidebar-language-option .language-flag {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.sidebar-language-option .language-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}

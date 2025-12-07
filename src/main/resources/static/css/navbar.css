@@ -55,6 +55,13 @@
     font-size: 1.25rem;
 }
 
+.roometrix-navbar-logo-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
 .roometrix-navbar-logo-text {
     color: #2196F3;
     font-weight: 700;
@@ -317,6 +324,11 @@
         font-size: 1.1rem;
     }
 
+    .roometrix-navbar-logo-img {
+        width: 36px;
+        height: 36px;
+    }
+
     .roometrix-mobile-toggle {
         width: 36px;
         height: 36px;
@@ -324,3 +336,171 @@
     }
 }
 
+/* ========================================
+   LANGUAGE DROPDOWN (Desktop) - Public Pages
+   ======================================== */
+.roometrix-language-dropdown {
+    position: relative;
+    display: none; /* Hidden on mobile */
+    align-items: center;
+    margin-left: auto;
+    margin-right: 1.5rem;
+}
+
+.roometrix-language-dropdown-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: linear-gradient(135deg, #FFFFFF, #E3F2FD);
+    border: 2px solid #BBDEFB;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #2196F3;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.1);
+}
+
+.roometrix-language-dropdown-btn:hover {
+    background: linear-gradient(135deg, #FFFFFF, #BBDEFB);
+    border-color: #2196F3;
+    box-shadow: 0 4px 8px rgba(33, 150, 243, 0.2);
+    transform: translateY(-1px);
+}
+
+.roometrix-language-dropdown-btn:focus {
+    outline: none;
+    border-color: #2196F3;
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+}
+
+.roometrix-language-dropdown-btn .language-flag {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.roometrix-language-dropdown-btn .language-code {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.roometrix-language-dropdown-btn .dropdown-arrow {
+    font-size: 0.65rem;
+    transition: transform 0.3s ease;
+    opacity: 0.7;
+}
+
+.roometrix-language-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.roometrix-language-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 160px;
+    background: white;
+    border: 2px solid #BBDEFB;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1100;
+    overflow: hidden;
+}
+
+.roometrix-language-dropdown.open .roometrix-language-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.roometrix-language-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #212121;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #E0E0E0;
+}
+
+.roometrix-language-option:last-child {
+    border-bottom: none;
+}
+
+.roometrix-language-option:hover {
+    background-color: #E3F2FD;
+    color: #2196F3;
+}
+
+.roometrix-language-option.active {
+    background-color: #BBDEFB;
+    font-weight: 600;
+}
+
+.roometrix-language-option .language-flag {
+    font-size: 1.25rem;
+}
+
+.roometrix-language-option .language-name {
+    flex: 1;
+    font-size: 0.9rem;
+}
+
+/* Show dropdown on desktop */
+@media (min-width: 992px) {
+    .roometrix-language-dropdown {
+        display: flex;
+    }
+}
+
+/* ========================================
+   MOBILE LANGUAGE OPTIONS - Public Pages
+   ======================================== */
+.roometrix-mobile-language-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.roometrix-mobile-language-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #F5F5F5;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #212121;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.roometrix-mobile-language-option:hover {
+    background: #E3F2FD;
+    color: #2196F3;
+    border-color: #BBDEFB;
+}
+
+.roometrix-mobile-language-option.active {
+    background: #2196F3;
+    color: white;
+    border-color: #2196F3;
+}
+
+.roometrix-mobile-language-option .language-flag {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.roometrix-mobile-language-option .language-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}

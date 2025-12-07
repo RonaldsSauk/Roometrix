@@ -21,8 +21,8 @@
     <div class="container">
 
         <div class="text-center mb-5 fade-in">
-            <h1 class="page-title">Contact Us</h1>
-            <p class="page-subtitle">We're here to help! Send us a message and we'll respond as soon as possible.</p>
+            <h1 class="page-title" th:text="#{contact.hero.title}">Contact Us</h1>
+            <p class="page-subtitle" th:text="#{contact.hero.subtitle}">We're here to help! Send us a message and we'll respond as soon as possible.</p>
         </div>
 
         <div class="row g-4">
@@ -31,7 +31,7 @@
             <div class="col-lg-7 fade-in-delay-1">
                 <div class="card-custom">
                     <div class="card-header-custom">
-                        <h5 class="card-title-custom">Send Us a Message</h5>
+                        <h5 class="card-title-custom" th:text="#{contact.form.title}">Send Us a Message</h5>
                     </div>
                     <div class="card-body-custom">
 
@@ -45,26 +45,26 @@
 
                         <form th:action="@{/contact}" method="post" id="contactForm">
                             <div class="form-group-custom">
-                                <label for="fullName" class="form-label-custom">Full Name</label>
-                                <input type="text" name="fullName" id="fullName" class="form-control-custom" placeholder="Enter your full name" required>
+                                <label for="fullName" class="form-label-custom" th:text="#{contact.form.name}">Full Name</label>
+                                <input type="text" name="fullName" id="fullName" class="form-control-custom" th:placeholder="#{contact.form.name}" required>
                             </div>
 
                             <div class="form-group-custom">
-                                <label for="email" class="form-label-custom">Email Address</label>
-                                <input type="email" name="email" id="email" class="form-control-custom" placeholder="Enter your email" required>
+                                <label for="email" class="form-label-custom" th:text="#{contact.form.email}">Email Address</label>
+                                <input type="email" name="email" id="email" class="form-control-custom" th:placeholder="#{contact.form.email}" required>
                             </div>
 
                             <div class="form-group-custom">
-                                <label for="subject" class="form-label-custom">Subject</label>
-                                <input type="text" name="subject" id="subject" class="form-control-custom" placeholder="What is this regarding?" required>
+                                <label for="subject" class="form-label-custom" th:text="#{contact.form.subject}">Subject</label>
+                                <input type="text" name="subject" id="subject" class="form-control-custom" th:placeholder="#{contact.form.subject}" required>
                             </div>
 
                             <div class="form-group-custom">
-                                <label for="message" class="form-label-custom">Message</label>
-                                <textarea name="message" id="message" class="form-control-custom" rows="6" placeholder="Tell us how we can help..." required></textarea>
+                                <label for="message" class="form-label-custom" th:text="#{contact.form.message}">Message</label>
+                                <textarea name="message" id="message" class="form-control-custom" rows="6" th:placeholder="#{contact.form.message}" required></textarea>
                             </div>
 
-                            <button type="submit" class="btn btn-primary-custom w-100">Send Message</button>
+                            <button type="submit" class="btn btn-primary-custom w-100" th:text="#{contact.form.submit}">Send Message</button>
                         </form>
                     </div>
                 </div>
@@ -74,13 +74,13 @@
             <div class="col-lg-5 fade-in-delay-2">
                 <div class="card-custom mb-4">
                     <div class="card-header-custom">
-                        <h5 class="card-title-custom">Get in Touch</h5>
+                        <h5 class="card-title-custom" th:text="#{contact.info.title}">Get in Touch</h5>
                     </div>
                     <div class="card-body-custom">
                         <div class="contact-info-item">
                             <div class="contact-info-icon">📧</div>
                             <div>
-                                <h6>Email</h6>
+                                <h6 th:text="#{contact.info.email}">Email</h6>
                                 <a href="mailto:info@roometrix.com">info@roometrix.com</a>
                             </div>
                         </div>
@@ -88,7 +88,7 @@
                         <div class="contact-info-item">
                             <div class="contact-info-icon">📞</div>
                             <div>
-                                <h6>Phone</h6>
+                                <h6 th:text="#{contact.info.phone}">Phone</h6>
                                 <a href="tel:+3234567890">+32 3 456 78 90</a>
                             </div>
                         </div>
@@ -96,7 +96,7 @@
                         <div class="contact-info-item">
                             <div class="contact-info-icon">📍</div>
                             <div>
-                                <h6>Address</h6>
+                                <h6 th:text="#{contact.info.address}">Address</h6>
                                 <p class="mb-0">
                                     Groenenborgerlaan 171<br>
                                     2020 Antwerp, Belgium
@@ -107,8 +107,8 @@
                         <div class="contact-info-item">
                             <div class="contact-info-icon">⏰</div>
                             <div>
-                                <h6>Working Hours</h6>
-                                <p class="mb-0">
+                                <h6 th:text="#{contact.info.hours}">Working Hours</h6>
+                                <p class="mb-0" th:text="#{contact.info.hours.value}">
                                     Monday - Friday: 9:00 AM - 6:00 PM<br>
                                     Saturday - Sunday: Closed
                                 </p>

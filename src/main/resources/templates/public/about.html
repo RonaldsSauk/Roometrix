@@ -21,19 +21,16 @@
     <div class="container">
 
         <div class="text-center mb-5 fade-in">
-            <h1 class="page-title">About Roometrix</h1>
-            <p class="page-subtitle">Making spaces smarter, healthier, and more efficient</p>
+            <h1 class="page-title" th:text="#{about.hero.title}">About Roometrix</h1>
+            <p class="page-subtitle" th:text="#{about.hero.subtitle}">Making spaces smarter, healthier, and more efficient</p>
         </div>
 
         <!-- Mission Section -->
         <div class="row align-items-center mb-5 fade-in-delay-1">
             <div class="col-lg-6 mb-4 mb-lg-0">
-                <h2 class="section-title">Our Mission</h2>
-                <p class="section-text">
+                <h2 class="section-title" th:text="#{about.mission.title}">Our Mission</h2>
+                <p class="section-text" th:text="#{about.mission.text}">
                     At Roometrix, we believe that every space deserves to be monitored and optimized. Our mission is to provide cutting-edge environmental monitoring solutions that detect the invisible threats to comfort, health, and efficiency.
-                </p>
-                <p class="section-text">
-                    We combine advanced sensor technology with AI-powered analytics to help organizations create better environments for their people.
                 </p>
             </div>
             <div class="col-lg-6">
@@ -44,27 +41,27 @@
         <!-- Values Section -->
         <div class="row mb-5 fade-in-delay-2">
             <div class="col-12">
-                <h2 class="section-title text-center mb-4">Our Values</h2>
+                <h2 class="section-title text-center mb-4" th:text="#{about.values.title}">Our Values</h2>
             </div>
             <div class="col-md-4 mb-3">
                 <div class="value-card">
                     <div class="value-icon">🔬</div>
-                    <h5 class="value-title">Innovation</h5>
-                    <p class="value-text">Continuously pushing the boundaries of environmental monitoring technology</p>
+                    <h5 class="value-title" th:text="#{about.values.innovation}">Innovation</h5>
+                    <p class="value-text" th:text="#{about.values.innovation.desc}">Continuously pushing the boundaries of environmental monitoring technology</p>
                 </div>
             </div>
             <div class="col-md-4 mb-3">
                 <div class="value-card">
                     <div class="value-icon">🤝</div>
-                    <h5 class="value-title">Reliability</h5>
-                    <p class="value-text">99.9% uptime and 24/7 support you can depend on</p>
+                    <h5 class="value-title" th:text="#{about.values.reliability}">Reliability</h5>
+                    <p class="value-text" th:text="#{about.values.reliability.desc}">99.9% uptime and 24/7 support you can depend on</p>
                 </div>
             </div>
             <div class="col-md-4 mb-3">
                 <div class="value-card">
                     <div class="value-icon">🌍</div>
-                    <h5 class="value-title">Sustainability</h5>
-                    <p class="value-text">Helping organizations reduce energy waste and environmental impact</p>
+                    <h5 class="value-title" th:text="#{about.values.sustainability}">Sustainability</h5>
+                    <p class="value-text" th:text="#{about.values.sustainability.desc}">Helping organizations reduce energy waste and environmental impact</p>
                 </div>
             </div>
         </div>
@@ -72,8 +69,7 @@
         <!-- Team Section -->
         <div class="row fade-in-delay-3">
             <div class="col-12 text-center mb-4">
-                <h2 class="section-title">Our Team</h2>
-                <p class="section-text">Meet the people behind Roometrix</p>
+                <h2 class="section-title" th:text="#{about.team.title}">Our Team</h2>
             </div>
             <div class="col-md-4 mb-4">
                 <div class="team-card">

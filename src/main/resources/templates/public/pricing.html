@@ -22,8 +22,8 @@
     <div class="container">
 
         <div class="text-center mb-5 fade-in">
-            <h1 class="page-title">Simple, Transparent Pricing</h1>
-            <p class="page-subtitle">Choose the plan that's right for you</p>
+            <h1 class="page-title" th:text="#{pricing.hero.title}">Simple, Transparent Pricing</h1>
+            <p class="page-subtitle" th:text="#{pricing.hero.subtitle}">Choose the plan that's right for you</p>
         </div>
 
         <div class="row g-4">
@@ -47,12 +47,12 @@
                             <!-- Show original price (strikethrough) if discount exists -->
                             <div th:if="${plan.discount != null && plan.discount > 0}">
                                 <span class="text-muted text-decoration-line-through" style="font-size: 0.6em;">
-                                    €<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
+                                    ï¿½<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
                                 </span>
                             </div>
 
                             <span class="plan-price">
-                                €<span th:text="${plan.discount != null && plan.discount > 0 ?
+                                ï¿½<span th:text="${plan.discount != null && plan.discount > 0 ?
                                     #numbers.formatDecimal(plan.price * (1 - plan.discount), 1, 2) :
                                     #numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
                             </span>
@@ -83,20 +83,20 @@
 
         <!-- FAQ Section -->
         <div class="pricing-faq mt-5 fade-in-delay-4">
-            <h2 class="text-center mb-4">Frequently Asked Questions</h2>
+            <h2 class="text-center mb-4" th:text="#{demo.faq.title}">Frequently Asked Questions</h2>
             <div class="row">
                 <div class="col-lg-8 offset-lg-2">
                     <div class="faq-item">
-                        <h5>Can I change my plan anytime?</h5>
-                        <p>Yes! You can upgrade or downgrade your plan at any time. Changes take effect at the start of your next billing cycle.</p>
+                        <h5 th:text="#{demo.faq.q1}">Can I change my plan anytime?</h5>
+                        <p th:text="#{demo.faq.a1}">Yes! You can upgrade or downgrade your plan at any time. Changes take effect at the start of your next billing cycle.</p>
                     </div>
                     <div class="faq-item">
-                        <h5>What payment methods do you accept?</h5>
-                        <p>We accept all major credit cards, PayPal, and bank transfers for Enterprise customers.</p>
+                        <h5 th:text="#{demo.faq.q2}">What sensors do I need?</h5>
+                        <p th:text="#{demo.faq.a2}">We accept all major credit cards, PayPal, and bank transfers for Enterprise customers.</p>
                     </div>
                     <div class="faq-item">
-                        <h5>Is there a free trial?</h5>
-                        <p>Yes! Premium and Enterprise plans include a 30-day free trial. No credit card required.</p>
+                        <h5 th:text="#{demo.faq.q3}">Is installation difficult?</h5>
+                        <p th:text="#{demo.faq.a3}">Yes! Premium and Enterprise plans include a 30-day free trial. No credit card required.</p>
                     </div>
                 </div>
             </div>

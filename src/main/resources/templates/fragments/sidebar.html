@@ -7,7 +7,7 @@
 
     <div class="sidebar-header">
         <div class="sidebar-logo">
-            <div class="header-logo-icon">R</div>
+            <img th:src="@{/img/roometrix.png}" alt="Roometrix" class="sidebar-logo-img"/>
             <span>Roometrix</span>
         </div>
     </div>
@@ -162,14 +162,24 @@
 
         <!-- LANGUAGE Section (mobile only) -->
         <div class="nav-section nav-section-language">
-            <div class="nav-section-title">Language</div>
-            <div class="sidebar-language-selector">
-                <select class="sidebar-language-select">
-                    <option value="en">🇬🇧 English</option>
-                    <option value="nl">🇳🇱 Nederlands</option>
-                    <option value="fr">🇫🇷 Français</option>
-                    <option value="de">🇩🇪 Deutsch</option>
-                </select>
+            <div class="nav-section-title" th:text="#{sidebar.language}">Language</div>
+            <div class="sidebar-language-options">
+                <a href="?lang=en" class="sidebar-language-option" data-lang="en">
+                    <span class="language-flag">🇬🇧</span>
+                    <span class="language-name">English</span>
+                </a>
+                <a href="?lang=nl" class="sidebar-language-option" data-lang="nl">
+                    <span class="language-flag">🇳🇱</span>
+                    <span class="language-name">Nederlands</span>
+                </a>
+                <a href="?lang=fr" class="sidebar-language-option" data-lang="fr">
+                    <span class="language-flag">🇫🇷</span>
+                    <span class="language-name">Français</span>
+                </a>
+                <a href="?lang=de" class="sidebar-language-option" data-lang="de">
+                    <span class="language-flag">🇩🇪</span>
+                    <span class="language-name">Deutsch</span>
+                </a>
             </div>
         </div>
     </nav>

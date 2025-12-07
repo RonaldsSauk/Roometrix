@@ -84,21 +84,144 @@ function initNavbar() {
     return true;
 }
 
-// Load saved language on page load
-function loadSavedLanguage() {
-    let savedLang = localStorage.getItem('preferredLanguage') || 'en';
-    console.log('[NAVBAR-JS] Loading saved language:', savedLang);
+// Get current language from server session (set by Thymeleaf)
+function getCurrentLanguage() {
+    // First priority: server-side locale (from session)
+    if (window.currentLocale) {
+        return window.currentLocale;
+    }
+    // Fallback: check URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const langParam = urlParams.get('lang');
+    if (langParam) {
+        return langParam;
+    }
+    // Default to English
+    return 'en';
+}
 
-    let desktopSelect = document.getElementById('languageSelect');
-    let mobileSelects = document.querySelectorAll('.roometrix-language-select-mobile');
+// Language configuration
+const languages = {
+    'en': { flag: '🇬🇧', code: 'EN' },
+    'nl': { flag: '🇳🇱', code: 'NL' },
+    'fr': { flag: '🇫🇷', code: 'FR' },
+    'de': { flag: '🇩🇪', code: 'DE' }
+};
 
-    if (desktopSelect) {
-        desktopSelect.value = savedLang;
+// Track if language selectors have been initialized
+let languageSelectorsInitialized = false;
+
+// Load current language and set up change handlers
+function initLanguageSelectors() {
+    // Prevent duplicate initialization
+    if (languageSelectorsInitialized) {
+        console.log('[NAVBAR-JS] Language selectors already initialized, skipping...');
+        return;
     }
 
-    mobileSelects.forEach(function(select) {
-        select.value = savedLang;
+    let currentLang = getCurrentLanguage();
+    console.log('[NAVBAR-JS] Current language from server:', currentLang);
+
+    const langConfig = languages[currentLang] || languages['en'];
+
+    // Desktop dropdown
+    const dropdown = document.getElementById('navbarLanguageDropdown');
+    const dropdownBtn = document.getElementById('navbarLanguageDropdownBtn');
+    const dropdownMenu = document.getElementById('navbarLanguageDropdownMenu');
+    const currentFlag = document.getElementById('navbarCurrentFlag');
+    const currentCode = document.getElementById('navbarCurrentCode');
+
+    // Update current language display
+    if (currentFlag) currentFlag.textContent = langConfig.flag;
+    if (currentCode) currentCode.textContent = langConfig.code;
+
+    // Toggle dropdown on button click - use clone to remove old listeners
+    if (dropdownBtn && dropdown) {
+        const newDropdownBtn = dropdownBtn.cloneNode(true);
+        dropdownBtn.parentNode.replaceChild(newDropdownBtn, dropdownBtn);
+
+        newDropdownBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+            console.log('[NAVBAR-JS] Dropdown toggled:', dropdown.classList.contains('open'));
+        });
+    }
+
+    // Close dropdown when clicking outside - use named function to avoid duplicates
+    function closeDropdownOnClickOutside(e) {
+        if (dropdown && !dropdown.contains(e.target)) {
+            dropdown.classList.remove('open');
+        }
+    }
+
+    // Close dropdown on Escape key - use named function
+    function closeDropdownOnEscape(e) {
+        if (e.key === 'Escape' && dropdown) {
+            dropdown.classList.remove('open');
+        }
+    }
+
+    // Remove old listeners and add new ones (using capture to ensure we get clean slate)
+    document.removeEventListener('click', closeDropdownOnClickOutside);
+    document.removeEventListener('keydown', closeDropdownOnEscape);
+    document.addEventListener('click', closeDropdownOnClickOutside);
+    document.addEventListener('keydown', closeDropdownOnEscape);
+
+    // Handle desktop dropdown options - clone to remove old listeners
+    if (dropdownMenu) {
+        const options = dropdownMenu.querySelectorAll('.roometrix-language-option');
+        options.forEach(function(option) {
+            const optionLang = option.getAttribute('data-lang');
+            if (optionLang === currentLang) {
+                option.classList.add('active');
+            } else {
+                option.classList.remove('active');
+            }
+
+            // Clone to remove old listeners
+            const newOption = option.cloneNode(true);
+            option.parentNode.replaceChild(newOption, option);
+
+            newOption.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('[NAVBAR-JS] Language option clicked:', optionLang);
+                navigateToLanguage(optionLang);
+            });
+        });
+    }
+
+    // Handle mobile language options - clone to remove old listeners
+    const mobileOptions = document.querySelectorAll('.roometrix-mobile-language-option');
+    mobileOptions.forEach(function(option) {
+        const optionLang = option.getAttribute('data-lang');
+        if (optionLang === currentLang) {
+            option.classList.add('active');
+        } else {
+            option.classList.remove('active');
+        }
+
+        // Clone to remove old listeners
+        const newOption = option.cloneNode(true);
+        option.parentNode.replaceChild(newOption, option);
+
+        newOption.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('[NAVBAR-JS] Mobile language option clicked:', optionLang);
+            navigateToLanguage(optionLang);
+        });
     });
+
+    languageSelectorsInitialized = true;
+    console.log('[NAVBAR-JS] Language selectors initialized successfully');
+}
+
+// Navigate to new language
+function navigateToLanguage(lang) {
+    const pathname = window.location.pathname;
+    window.location.href = pathname + '?lang=' + lang;
 }
 
 // Try multiple initialization strategies
@@ -107,12 +230,12 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
         console.log('[NAVBAR-JS] DOMContentLoaded event fired');
         initNavbar();
-        loadSavedLanguage();
+        initLanguageSelectors();
     });
 } else {
     console.log('⚡ [NAVBAR-JS] Document already loaded, initializing immediately');
     initNavbar();
-    loadSavedLanguage();
+    initLanguageSelectors();
 }
 
 // Fallback: try again after a short delay
@@ -121,6 +244,7 @@ setTimeout(function() {
     if (toggleBtn && !toggleBtn.onclick && !toggleBtn.__eventListenerAttached) {
         console.log('[NAVBAR-JS] Fallback initialization triggered');
         initNavbar();
+        initLanguageSelectors();
     }
 }, 1000);
 
