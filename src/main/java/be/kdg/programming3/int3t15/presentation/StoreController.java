@@ -3,6 +3,7 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.*;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.dto.InvoiceData;
+import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.ProductRepository;
 import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -35,16 +37,21 @@ public class StoreController {
     private final ProductRepository productRepository;
     private final PlanRepository planRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private final DeviceRepository deviceRepository;
     private final UserProfileService userProfileService;
     private final EmailService emailService;
     private final PdfInvoiceService pdfInvoiceService;
     private final SubscriptionService subscriptionService;
+
+    private static final String SERIAL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     public StoreController(ProductServiceImpl productServiceImpl,
                           PlanServiceImpl planServiceImpl,
                           ProductRepository productRepository,
                           PlanRepository planRepository,
                           SubscriptionRepository subscriptionRepository,
+                          DeviceRepository deviceRepository,
                           UserProfileService userProfileService,
                           EmailService emailService,
                           PdfInvoiceService pdfInvoiceService,
@@ -54,6 +61,7 @@ public class StoreController {
         this.productRepository = productRepository;
         this.planRepository = planRepository;
         this.subscriptionRepository = subscriptionRepository;
+        this.deviceRepository = deviceRepository;
         this.userProfileService = userProfileService;
         this.emailService = emailService;
         this.pdfInvoiceService = pdfInvoiceService;
@@ -411,10 +419,17 @@ public class StoreController {
             }
         }
 
-        // Add product items to invoice
+        // Add product items to invoice and create devices
         for (CartItem cartItem : cart.values()) {
             invoice.addItem(cartItem.getProductName(), cartItem.getQuantity(),
                            cartItem.getUnitPrice(), cartItem.getTotalPrice());
+
+            // Create device entries for each purchased product
+            try {
+                createDevicesForPurchase(cartItem, user);
+            } catch (Exception e) {
+                log.error("Failed to create devices for product: {} - {}", cartItem.getProductName(), e.getMessage());
+            }
         }
 
         log.info("Order placed: {} by user: {}", invoiceNumber, user.getEmail());
@@ -478,6 +493,55 @@ public class StoreController {
         }
 
         subscriptionRepository.save(subscription);
+    }
+
+    /**
+     * Create device entries for purchased products
+     * Each device gets a unique serial number and status "ToRegister"
+     */
+    private void createDevicesForPurchase(CartItem cartItem, User user) {
+        Product product = productRepository.findById(cartItem.getProductId()).orElse(null);
+        if (product == null) {
+            log.warn("Product not found for cart item: {}", cartItem.getProductId());
+            return;
+        }
+
+        // Create a device for each quantity purchased
+        for (int i = 0; i < cartItem.getQuantity(); i++) {
+            Device device = new Device();
+            device.setProduct(product);
+            device.setSerialNumber(generateSerialNumber());
+            device.setDeviceType(product.getName()); // Use product name as device type
+            device.setStatus("ToRegister");
+            device.setCreatedAt(LocalDateTime.now());
+            device.setUpdatedAt(LocalDateTime.now());
+
+            deviceRepository.save(device);
+            log.info("Created device {} for product {} purchased by user {}",
+                     device.getSerialNumber(), product.getName(), user.getEmail());
+        }
+    }
+
+    /**
+     * Generate a unique 12-character serial number (alphanumeric)
+     */
+    private String generateSerialNumber() {
+        StringBuilder sb = new StringBuilder(12);
+        for (int i = 0; i < 12; i++) {
+            sb.append(SERIAL_CHARS.charAt(RANDOM.nextInt(SERIAL_CHARS.length())));
+        }
+
+        // Ensure uniqueness by checking if exists
+        String serial = sb.toString();
+        while (deviceRepository.findBySerialNumber(serial).isPresent()) {
+            sb.setLength(0);
+            for (int i = 0; i < 12; i++) {
+                sb.append(SERIAL_CHARS.charAt(RANDOM.nextInt(SERIAL_CHARS.length())));
+            }
+            serial = sb.toString();
+        }
+
+        return serial;
     }
 
     /**

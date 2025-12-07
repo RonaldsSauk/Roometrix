@@ -140,6 +140,88 @@ public class AdminController {
 
         // Active subscriptions
         long activeSubscriptions = safeCount(() -> subscriptionRepository.countActiveSubscriptions());
+        long totalSubscriptions = safeCount(() -> subscriptionRepository.count());
+
+        // ============ INCOME CALCULATIONS ============
+        LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+        List<Subscription> allSubscriptions = safeList(() -> subscriptionRepository.findAll());
+        List<Device> allDevices = safeList(() -> deviceRepository.findAll());
+
+        java.math.BigDecimal subscriptionIncomeThisMonth = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal totalSubscriptionIncome = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal productIncomeThisMonth = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal totalProductIncome = java.math.BigDecimal.ZERO;
+
+        for (Subscription sub : allSubscriptions) {
+            if (sub.getPlan() != null && sub.getPlan().getPrice() != null) {
+                java.math.BigDecimal planPrice = sub.getPlan().getPrice();
+                if (sub.getPlan().getDiscount() != null && sub.getPlan().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    planPrice = planPrice.multiply(java.math.BigDecimal.ONE.subtract(sub.getPlan().getDiscount()));
+                }
+                totalSubscriptionIncome = totalSubscriptionIncome.add(planPrice);
+                if (sub.getCreatedAt() != null && sub.getCreatedAt().isAfter(startOfMonth) && sub.getCreatedAt().isBefore(endOfMonth)) {
+                    subscriptionIncomeThisMonth = subscriptionIncomeThisMonth.add(planPrice);
+                }
+            }
+        }
+
+        for (Device device : allDevices) {
+            if (device.getProduct() != null && device.getProduct().getBasePrice() != null) {
+                java.math.BigDecimal productPrice = device.getProduct().getBasePrice();
+                if (device.getProduct().getDiscount() != null && device.getProduct().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    productPrice = productPrice.multiply(java.math.BigDecimal.ONE.subtract(device.getProduct().getDiscount()));
+                }
+                totalProductIncome = totalProductIncome.add(productPrice);
+                if (device.getCreatedAt() != null && device.getCreatedAt().isAfter(startOfMonth) && device.getCreatedAt().isBefore(endOfMonth)) {
+                    productIncomeThisMonth = productIncomeThisMonth.add(productPrice);
+                }
+            }
+        }
+
+        java.math.BigDecimal totalIncomeThisMonth = subscriptionIncomeThisMonth.add(productIncomeThisMonth);
+        java.math.BigDecimal totalIncomeAllTime = totalSubscriptionIncome.add(totalProductIncome);
+
+        // Income per month for chart (last 6 months)
+        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        List<String> incomeMonths = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> subscriptionIncomePerMonth = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> productIncomePerMonth = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> totalIncomePerMonth = new java.util.ArrayList<>();
+
+        for (int i = 5; i >= 0; i--) {
+            LocalDateTime monthStart = LocalDateTime.now().minusMonths(i).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+            LocalDateTime monthEnd = monthStart.plusMonths(1);
+            incomeMonths.add(monthNames[monthStart.getMonthValue() - 1]);
+
+            java.math.BigDecimal subIncome = java.math.BigDecimal.ZERO;
+            for (Subscription sub : allSubscriptions) {
+                if (sub.getCreatedAt() != null && sub.getPlan() != null && sub.getPlan().getPrice() != null &&
+                    sub.getCreatedAt().isAfter(monthStart) && sub.getCreatedAt().isBefore(monthEnd)) {
+                    java.math.BigDecimal price = sub.getPlan().getPrice();
+                    if (sub.getPlan().getDiscount() != null && sub.getPlan().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(sub.getPlan().getDiscount()));
+                    }
+                    subIncome = subIncome.add(price);
+                }
+            }
+            subscriptionIncomePerMonth.add(subIncome);
+
+            java.math.BigDecimal prodIncome = java.math.BigDecimal.ZERO;
+            for (Device device : allDevices) {
+                if (device.getCreatedAt() != null && device.getProduct() != null && device.getProduct().getBasePrice() != null &&
+                    device.getCreatedAt().isAfter(monthStart) && device.getCreatedAt().isBefore(monthEnd)) {
+                    java.math.BigDecimal price = device.getProduct().getBasePrice();
+                    if (device.getProduct().getDiscount() != null && device.getProduct().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(device.getProduct().getDiscount()));
+                    }
+                    prodIncome = prodIncome.add(price);
+                }
+            }
+            productIncomePerMonth.add(prodIncome);
+            totalIncomePerMonth.add(subIncome.add(prodIncome));
+        }
 
         model.addAttribute("totalProducts", totalProducts);
         model.addAttribute("activeProducts", activeProducts);
@@ -157,6 +239,17 @@ public class AdminController {
         model.addAttribute("recentFeedback", recentFeedback);
         model.addAttribute("newUsersToday", newUsersToday);
         model.addAttribute("activeSubscriptions", activeSubscriptions);
+        model.addAttribute("totalSubscriptions", totalSubscriptions);
+
+        // Income data
+        model.addAttribute("subscriptionIncomeThisMonth", subscriptionIncomeThisMonth);
+        model.addAttribute("productIncomeThisMonth", productIncomeThisMonth);
+        model.addAttribute("totalIncomeThisMonth", totalIncomeThisMonth);
+        model.addAttribute("totalIncomeAllTime", totalIncomeAllTime);
+        model.addAttribute("incomeMonths", incomeMonths);
+        model.addAttribute("subscriptionIncomePerMonth", subscriptionIncomePerMonth);
+        model.addAttribute("productIncomePerMonth", productIncomePerMonth);
+        model.addAttribute("totalIncomePerMonth", totalIncomePerMonth);
 
         return "admin/admin-dashboard";
     }
@@ -665,7 +758,7 @@ public class AdminController {
     }
 
     /**
-     * Sales Analytics Page
+     * Product & Plan Popularity Analytics Page
      */
     @GetMapping("/analytics")
     public String showAnalyticsPage(HttpSession session, Model model) {
@@ -673,168 +766,129 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        log.info("Admin accessing analytics page");
+        log.info("Admin accessing plan/product popularity analytics page");
 
-        // User statistics
-        long totalUsers = userRepository.countNonAdminUsers();
-        LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
-        long newUsersThisMonth = userRepository.countUsersCreatedAfter(thirtyDaysAgo);
+        // Get all plans with subscription counts
+        List<Plan> allPlans = safeList(() -> planRepository.findAll());
+        List<Subscription> allSubscriptions = safeList(() -> subscriptionRepository.findAll());
+        List<Product> allProducts = safeList(() -> productRepository.findAll());
+        List<Device> allDevices = safeList(() -> deviceRepository.findAll());
 
-        // Subscription statistics
-        long activeSubscriptions = subscriptionRepository.countActiveSubscriptions();
-        long totalSubscriptions = subscriptionRepository.count();
+        // Build plan statistics
+        List<java.util.Map<String, Object>> planStats = new java.util.ArrayList<>();
+        List<String> planNames = new java.util.ArrayList<>();
+        List<Long> planSubscriberCounts = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> planRevenues = new java.util.ArrayList<>();
 
-        // Freemium to Subscriber Rate (users with active subscription / total users)
-        double freemiumToSubscriberRate = totalUsers > 0 ? (activeSubscriptions * 100.0 / totalUsers) : 0;
+        for (Plan plan : allPlans) {
+            java.util.Map<String, Object> stat = new java.util.HashMap<>();
+            stat.put("id", plan.getId());
+            stat.put("name", plan.getName());
+            stat.put("price", plan.getPrice());
+            stat.put("active", plan.isActive());
 
-        // Products statistics
-        long totalProducts = productRepository.count();
-        long activeProducts = productRepository.findByActiveTrue().size();
+            // Count subscriptions for this plan
+            long subCount = allSubscriptions.stream()
+                .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId()))
+                .count();
+            stat.put("subscriberCount", subCount);
 
-        // ============ INCOME CALCULATIONS ============
-        // Current month boundaries
-        LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+            // Count active subscriptions
+            long activeCount = allSubscriptions.stream()
+                .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId())
+                    && s.getStatus() != null && s.getStatus().name().equals("ACTIVE"))
+                .count();
+            stat.put("activeCount", activeCount);
 
-        // Subscription income this month
-        // Get all active subscriptions and calculate income from their plans
-        List<Subscription> allSubscriptions = subscriptionRepository.findAll();
-        java.math.BigDecimal subscriptionIncomeThisMonth = java.math.BigDecimal.ZERO;
-        java.math.BigDecimal totalSubscriptionIncome = java.math.BigDecimal.ZERO;
-
-        for (Subscription sub : allSubscriptions) {
-            if (sub.getPlan() != null && sub.getPlan().getPrice() != null) {
-                java.math.BigDecimal planPrice = sub.getPlan().getPrice();
-                // Apply discount if exists
-                if (sub.getPlan().getDiscount() != null && sub.getPlan().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
-                    java.math.BigDecimal discountMultiplier = java.math.BigDecimal.ONE.subtract(sub.getPlan().getDiscount());
-                    planPrice = planPrice.multiply(discountMultiplier);
-                }
-                totalSubscriptionIncome = totalSubscriptionIncome.add(planPrice);
-
-                // If subscription was created this month, count as this month's income
-                if (sub.getCreatedAt() != null && sub.getCreatedAt().isAfter(startOfMonth) && sub.getCreatedAt().isBefore(endOfMonth)) {
-                    subscriptionIncomeThisMonth = subscriptionIncomeThisMonth.add(planPrice);
-                }
-            }
-        }
-
-        // Product income (from devices linked to products)
-        List<Device> allDevices = deviceRepository.findAll();
-        java.math.BigDecimal productIncomeThisMonth = java.math.BigDecimal.ZERO;
-        java.math.BigDecimal totalProductIncome = java.math.BigDecimal.ZERO;
-
-        for (Device device : allDevices) {
-            if (device.getProduct() != null && device.getProduct().getBasePrice() != null) {
-                java.math.BigDecimal productPrice = device.getProduct().getBasePrice();
-                // Apply discount if exists
-                if (device.getProduct().getDiscount() != null && device.getProduct().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
-                    java.math.BigDecimal discountMultiplier = java.math.BigDecimal.ONE.subtract(device.getProduct().getDiscount());
-                    productPrice = productPrice.multiply(discountMultiplier);
-                }
-                totalProductIncome = totalProductIncome.add(productPrice);
-
-                // If device was sold this month
-                if (device.getCreatedAt() != null && device.getCreatedAt().isAfter(startOfMonth) && device.getCreatedAt().isBefore(endOfMonth)) {
-                    productIncomeThisMonth = productIncomeThisMonth.add(productPrice);
-                }
-            }
-        }
-
-        // Total income
-        java.math.BigDecimal totalIncomeThisMonth = subscriptionIncomeThisMonth.add(productIncomeThisMonth);
-        java.math.BigDecimal totalIncomeAllTime = totalSubscriptionIncome.add(totalProductIncome);
-
-        // Income per month for chart (last 6 months)
-        LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(6);
-        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-
-        // Calculate income per month
-        List<String> incomeMonths = new java.util.ArrayList<>();
-        List<java.math.BigDecimal> subscriptionIncomePerMonth = new java.util.ArrayList<>();
-        List<java.math.BigDecimal> productIncomePerMonth = new java.util.ArrayList<>();
-        List<java.math.BigDecimal> totalIncomePerMonth = new java.util.ArrayList<>();
-
-        for (int i = 5; i >= 0; i--) {
-            LocalDateTime monthStart = LocalDateTime.now().minusMonths(i).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-            LocalDateTime monthEnd = monthStart.plusMonths(1);
-
-            incomeMonths.add(monthNames[monthStart.getMonthValue() - 1]);
-
-            // Subscription income for this month
-            java.math.BigDecimal subIncome = java.math.BigDecimal.ZERO;
+            // Calculate revenue from this plan
+            java.math.BigDecimal revenue = java.math.BigDecimal.ZERO;
             for (Subscription sub : allSubscriptions) {
-                if (sub.getCreatedAt() != null && sub.getPlan() != null && sub.getPlan().getPrice() != null &&
-                    sub.getCreatedAt().isAfter(monthStart) && sub.getCreatedAt().isBefore(monthEnd)) {
-                    java.math.BigDecimal price = sub.getPlan().getPrice();
-                    if (sub.getPlan().getDiscount() != null && sub.getPlan().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
-                        price = price.multiply(java.math.BigDecimal.ONE.subtract(sub.getPlan().getDiscount()));
+                if (sub.getPlan() != null && sub.getPlan().getId().equals(plan.getId()) && plan.getPrice() != null) {
+                    java.math.BigDecimal price = plan.getPrice();
+                    if (plan.getDiscount() != null && plan.getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(plan.getDiscount()));
                     }
-                    subIncome = subIncome.add(price);
+                    revenue = revenue.add(price);
                 }
             }
-            subscriptionIncomePerMonth.add(subIncome);
+            stat.put("revenue", revenue);
 
-            // Product income for this month
-            java.math.BigDecimal prodIncome = java.math.BigDecimal.ZERO;
+            planStats.add(stat);
+            planNames.add(plan.getName());
+            planSubscriberCounts.add(subCount);
+            planRevenues.add(revenue);
+        }
+
+        // Sort by subscriber count descending
+        planStats.sort((a, b) -> Long.compare((Long) b.get("subscriberCount"), (Long) a.get("subscriberCount")));
+
+        // Build product statistics
+        List<java.util.Map<String, Object>> productStats = new java.util.ArrayList<>();
+        List<String> productNames = new java.util.ArrayList<>();
+        List<Long> productSoldCounts = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> productRevenues = new java.util.ArrayList<>();
+
+        for (Product product : allProducts) {
+            java.util.Map<String, Object> stat = new java.util.HashMap<>();
+            stat.put("id", product.getId());
+            stat.put("name", product.getName());
+            stat.put("price", product.getBasePrice());
+            stat.put("active", product.isActive());
+
+            // Count devices sold for this product
+            long soldCount = allDevices.stream()
+                .filter(d -> d.getProduct() != null && d.getProduct().getId().equals(product.getId()))
+                .count();
+            stat.put("soldCount", soldCount);
+
+            // Calculate revenue from this product
+            java.math.BigDecimal revenue = java.math.BigDecimal.ZERO;
             for (Device device : allDevices) {
-                if (device.getCreatedAt() != null && device.getProduct() != null && device.getProduct().getBasePrice() != null &&
-                    device.getCreatedAt().isAfter(monthStart) && device.getCreatedAt().isBefore(monthEnd)) {
-                    java.math.BigDecimal price = device.getProduct().getBasePrice();
-                    if (device.getProduct().getDiscount() != null && device.getProduct().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
-                        price = price.multiply(java.math.BigDecimal.ONE.subtract(device.getProduct().getDiscount()));
+                if (device.getProduct() != null && device.getProduct().getId().equals(product.getId()) && product.getBasePrice() != null) {
+                    java.math.BigDecimal price = product.getBasePrice();
+                    if (product.getDiscount() != null && product.getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(product.getDiscount()));
                     }
-                    prodIncome = prodIncome.add(price);
+                    revenue = revenue.add(price);
                 }
             }
-            productIncomePerMonth.add(prodIncome);
-            totalIncomePerMonth.add(subIncome.add(prodIncome));
+            stat.put("revenue", revenue);
+
+            productStats.add(stat);
+            productNames.add(product.getName() != null ? product.getName() : "Unknown");
+            productSoldCounts.add(soldCount);
+            productRevenues.add(revenue);
         }
 
-        // User growth per month (last 6 months)
-        List<Object[]> userGrowthData = userRepository.countUsersPerMonth(sixMonthsAgo);
-        List<String> userGrowthMonths = new java.util.ArrayList<>();
-        List<Long> userGrowthCounts = new java.util.ArrayList<>();
-        for (Object[] row : userGrowthData) {
-            int monthNum = ((Number) row[0]).intValue();
-            userGrowthMonths.add(monthNames[monthNum - 1]);
-            userGrowthCounts.add(((Number) row[1]).longValue());
-        }
+        // Sort by sold count descending
+        productStats.sort((a, b) -> Long.compare((Long) b.get("soldCount"), (Long) a.get("soldCount")));
 
-        // Subscription growth per month
-        List<Object[]> subGrowthData = subscriptionRepository.countSubscriptionsPerMonth(sixMonthsAgo);
-        List<String> subGrowthMonths = new java.util.ArrayList<>();
-        List<Long> subGrowthCounts = new java.util.ArrayList<>();
-        for (Object[] row : subGrowthData) {
-            int monthNum = ((Number) row[0]).intValue();
-            subGrowthMonths.add(monthNames[monthNum - 1]);
-            subGrowthCounts.add(((Number) row[1]).longValue());
-        }
+        // Summary stats
+        long totalPlanSubscriptions = allSubscriptions.size();
+        long totalProductsSold = allDevices.stream().filter(d -> d.getProduct() != null).count();
+
+        java.math.BigDecimal totalPlanRevenue = planRevenues.stream()
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        java.math.BigDecimal totalProductRevenue = productRevenues.stream()
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
 
         // Add to model
-        model.addAttribute("totalUsers", totalUsers);
-        model.addAttribute("newUsersThisMonth", newUsersThisMonth);
-        model.addAttribute("activeSubscriptions", activeSubscriptions);
-        model.addAttribute("totalSubscriptions", totalSubscriptions);
-        model.addAttribute("freemiumToSubscriberRate", String.format("%.1f", freemiumToSubscriberRate));
-        model.addAttribute("totalProducts", totalProducts);
-        model.addAttribute("activeProducts", activeProducts);
-
-        // Income data
-        model.addAttribute("subscriptionIncomeThisMonth", subscriptionIncomeThisMonth);
-        model.addAttribute("productIncomeThisMonth", productIncomeThisMonth);
-        model.addAttribute("totalIncomeThisMonth", totalIncomeThisMonth);
-        model.addAttribute("totalIncomeAllTime", totalIncomeAllTime);
+        model.addAttribute("planStats", planStats);
+        model.addAttribute("productStats", productStats);
+        model.addAttribute("totalPlans", allPlans.size());
+        model.addAttribute("totalProducts", allProducts.size());
+        model.addAttribute("totalPlanSubscriptions", totalPlanSubscriptions);
+        model.addAttribute("totalProductsSold", totalProductsSold);
+        model.addAttribute("totalPlanRevenue", totalPlanRevenue);
+        model.addAttribute("totalProductRevenue", totalProductRevenue);
 
         // Chart data
-        model.addAttribute("userGrowthMonths", userGrowthMonths);
-        model.addAttribute("userGrowthCounts", userGrowthCounts);
-        model.addAttribute("subGrowthMonths", subGrowthMonths);
-        model.addAttribute("subGrowthCounts", subGrowthCounts);
-        model.addAttribute("incomeMonths", incomeMonths);
-        model.addAttribute("subscriptionIncomePerMonth", subscriptionIncomePerMonth);
-        model.addAttribute("productIncomePerMonth", productIncomePerMonth);
-        model.addAttribute("totalIncomePerMonth", totalIncomePerMonth);
+        model.addAttribute("planNames", planNames);
+        model.addAttribute("planSubscriberCounts", planSubscriberCounts);
+        model.addAttribute("planRevenues", planRevenues);
+        model.addAttribute("productNames", productNames);
+        model.addAttribute("productSoldCounts", productSoldCounts);
+        model.addAttribute("productRevenues", productRevenues);
 
         return "admin/admin-analytics";
     }
