@@ -39,6 +39,8 @@ public class AdminController {
     private final FeedbackRepository feedbackRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final DeviceRepository deviceRepository;
+    private final AlertRepository alertRepository;
+    private final OfferRepository offerRepository;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
@@ -52,7 +54,9 @@ public class AdminController {
                           SupportTicketRepository supportTicketRepository,
                           FeedbackRepository feedbackRepository,
                           SubscriptionRepository subscriptionRepository,
-                          DeviceRepository deviceRepository) {
+                          DeviceRepository deviceRepository,
+                          AlertRepository alertRepository,
+                          OfferRepository offerRepository) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
         this.planRepository = planRepository;
@@ -66,6 +70,8 @@ public class AdminController {
         this.feedbackRepository = feedbackRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.deviceRepository = deviceRepository;
+        this.alertRepository = alertRepository;
+        this.offerRepository = offerRepository;
     }
 
     /**
@@ -94,13 +100,46 @@ public class AdminController {
 
         log.info("Admin accessing dashboard");
 
-        // Mock data for overview (no database required)
-        long totalProducts = 0;
-        long activeProducts = 0;
-        long totalPlans = 0;
-        long activePlans = 0;
-        long totalUsers = userRepository.count();
-        long activeOffers = 0;
+        // Real data from database with safe fallbacks
+        long totalProducts = safeCount(() -> productRepository.count());
+        long activeProducts = safeCount(() -> (long) productRepository.findByActiveTrue().size());
+        long totalPlans = safeCount(() -> planRepository.count());
+        long activePlans = safeCount(() -> (long) planRepository.findByActiveTrue().size());
+        long totalUsers = safeCount(() -> userRepository.countNonAdminUsers());
+
+        // Offers table may not exist
+        long activeOffers = safeCount(() -> (long) offerRepository.findByActiveTrue().size());
+
+        // Support tickets counts
+        long openTickets = safeCount(() -> supportTicketRepository.countByStatus(be.kdg.programming3.int3t15.domain.Enums.TicketStatus.OPEN));
+        long inProgressTickets = safeCount(() -> supportTicketRepository.countByStatus(be.kdg.programming3.int3t15.domain.Enums.TicketStatus.IN_PROGRESS));
+
+        // Alerts - table may not exist
+        List<Alert> unresolvedAlerts = safeList(() -> alertRepository.findByResolvedFalse());
+        long unresolvedAlertCount = unresolvedAlerts.size();
+
+        // Devices status
+        long totalDevices = safeCount(() -> deviceRepository.count());
+        long onlineDevices = safeCount(() -> (long) deviceRepository.findByStatus("online").size());
+
+        // Recent activity - last 5 support tickets
+        List<SupportTicket> recentTickets = safeList(() -> supportTicketRepository.findAll(
+            org.springframework.data.domain.PageRequest.of(0, 5,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))
+        ).getContent());
+
+        // Recent feedback - last 5
+        List<Feedback> recentFeedback = safeList(() -> feedbackRepository.findAllWithUser().stream()
+            .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+            .limit(5)
+            .collect(java.util.stream.Collectors.toList()));
+
+        // New users today
+        LocalDateTime startOfToday = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        long newUsersToday = safeCount(() -> userRepository.countUsersCreatedAfter(startOfToday));
+
+        // Active subscriptions
+        long activeSubscriptions = safeCount(() -> subscriptionRepository.countActiveSubscriptions());
 
         model.addAttribute("totalProducts", totalProducts);
         model.addAttribute("activeProducts", activeProducts);
@@ -108,8 +147,42 @@ public class AdminController {
         model.addAttribute("activePlans", activePlans);
         model.addAttribute("totalUsers", totalUsers);
         model.addAttribute("activeOffers", activeOffers);
+        model.addAttribute("openTickets", openTickets);
+        model.addAttribute("inProgressTickets", inProgressTickets);
+        model.addAttribute("unresolvedAlertCount", unresolvedAlertCount);
+        model.addAttribute("unresolvedAlerts", unresolvedAlerts.stream().limit(5).collect(java.util.stream.Collectors.toList()));
+        model.addAttribute("totalDevices", totalDevices);
+        model.addAttribute("onlineDevices", onlineDevices);
+        model.addAttribute("recentTickets", recentTickets);
+        model.addAttribute("recentFeedback", recentFeedback);
+        model.addAttribute("newUsersToday", newUsersToday);
+        model.addAttribute("activeSubscriptions", activeSubscriptions);
 
         return "admin/admin-dashboard";
+    }
+
+    /**
+     * Safe count helper - returns 0 if table doesn't exist or query fails
+     */
+    private long safeCount(java.util.function.Supplier<Long> supplier) {
+        try {
+            return supplier.get();
+        } catch (Exception e) {
+            log.warn("Failed to get count: {}", e.getMessage());
+            return 0;
+        }
+    }
+
+    /**
+     * Safe list helper - returns empty list if table doesn't exist or query fails
+     */
+    private <T> List<T> safeList(java.util.function.Supplier<List<T>> supplier) {
+        try {
+            return supplier.get();
+        } catch (Exception e) {
+            log.warn("Failed to get list: {}", e.getMessage());
+            return new java.util.ArrayList<>();
+        }
     }
 
     /**
