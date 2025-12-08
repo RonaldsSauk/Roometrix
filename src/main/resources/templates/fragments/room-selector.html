@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Room Selector Styles - link to external CSS file -->
+    <link th:fragment="room-selector-styles" rel="stylesheet" th:href="@{/css/room-selector.css}">
+</head>
+<body>
+    <!-- Room Selector Component -->
+    <div th:fragment="room-selector" class="room-selector-container" id="roomSelectorContainer">
+        <span class="room-selector-label">
+            <i>🏠</i> Select Room:
+        </span>
+        <div class="room-selector-dropdown">
+            <select id="roomSelector" onchange="onRoomChange(this.value)">
+                <option value="">Loading rooms...</option>
+            </select>
+        </div>
+        <div class="room-info" id="roomInfo" style="display: none;">
+            <span class="room-info-item" id="roomDeviceCount">
+                <i>📱</i> <span>0 devices</span>
+            </span>
+            <span class="room-info-item" id="roomFloor">
+                <i>🏢</i> <span>Floor -</span>
+            </span>
+            <span class="room-info-item" id="roomCapacity">
+                <i>👥</i> <span>Capacity: -</span>
+            </span>
+        </div>
+        <div class="room-loading" id="roomLoading">
+            <div class="spinner"></div>
+            <span>Loading data...</span>
+        </div>
+    </div>
+
+    <!-- Room Selector JavaScript - link to external JS file -->
+    <script th:fragment="room-selector-script" th:src="@{/js/room-selector.js}"></script>
+</body>
+</html>
+

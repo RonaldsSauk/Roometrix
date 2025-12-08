@@ -983,8 +983,21 @@ function setupPeriodButtons(chartType, initFunction) {
             // Get period from button text
             const period = this.textContent.toLowerCase();
 
-            // Reinitialize charts with new period
-            initFunction(DEFAULT_DEVICE_ID, period);
+            // Store current period globally
+            window.currentPeriod = period;
+
+            // Check if a room is selected
+            const currentRoomId = window.currentRoomId;
+
+            if (currentRoomId) {
+                // If room is selected, fetch room-based data
+                console.log(`Fetching ${chartType} data for room ${currentRoomId} with period ${period}`);
+                fetchRoomDataForPeriod(currentRoomId, period, chartType);
+            } else {
+                // Use default device
+                console.log(`Fetching ${chartType} data for default device with period ${period}`);
+                initFunction(DEFAULT_DEVICE_ID, period);
+            }
 
             // Update subtitle text
             const subtitleMap = {
@@ -992,12 +1005,297 @@ function setupPeriodButtons(chartType, initFunction) {
                 '7d': 'Last 7 days',
                 '30d': 'Last 30 days'
             };
-            const subtitle = document.querySelector('.chart-subtitle');
-            if (subtitle && subtitleMap[period]) {
-                subtitle.textContent = subtitleMap[period];
-            }
+
+            // Update all subtitles on the page
+            document.querySelectorAll('.chart-subtitle').forEach(subtitle => {
+                if (subtitleMap[period]) {
+                    subtitle.textContent = subtitleMap[period];
+                }
+            });
         });
     });
+}
+
+/**
+ * Fetch room data for a specific period (used by period buttons)
+ */
+function fetchRoomDataForPeriod(roomId, period, chartType) {
+    const points = getResponsivePoints(period);
+
+    fetch(`/api/sensor-data/room/${roomId}/time-series?period=${period}&metric=all&points=${points}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (chartType === 'time-trends') {
+                    updateTimeTrendsWithData(data);
+                } else if (chartType === 'combined-metrics') {
+                    updateCombinedMetricsWithData(data);
+                    // Also load threshold events for the room
+                    fetchRoomThresholdEvents(roomId, period);
+                }
+            } else {
+                console.error('No data for room:', data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching room data for period:', error);
+        });
+}
+
+/**
+ * Fetch threshold events for a room
+ */
+function fetchRoomThresholdEvents(roomId, period) {
+    fetch(`/api/sensor-data/room/${roomId}/threshold-events?period=${period}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateThresholdEventsChart(data);
+            } else {
+                console.log('No threshold events data for room:', data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching room threshold events:', error);
+        });
+}
+
+/**
+ * Update threshold events chart with new data
+ */
+function updateThresholdEventsChart(data) {
+    const ctx = document.getElementById('thresholdEventsChart');
+    if (!ctx) return;
+
+    destroyChart('thresholdEventsChart');
+
+    const barColors = [
+        chartColors.temperature.border,
+        chartColors.humidity.border,
+        chartColors.co2.border,
+        chartColors.noise.border,
+        chartColors.occupancy.border
+    ];
+
+    chartInstances['thresholdEventsChart'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Exceedance Events',
+                data: data.data,
+                backgroundColor: barColors,
+                borderColor: barColors,
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1000,
+                easing: 'easeOutQuart',
+                delay: (context) => context.dataIndex * 100
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        title: (items) => items[0].label,
+                        label: (context) => {
+                            const metric = context.label.toLowerCase();
+                            const threshold = data.thresholds[metric] || '';
+                            return [
+                                `Events: ${context.raw}`,
+                                `Threshold: ${threshold}`,
+                                `Total readings: ${data.totalReadings}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Exceedances'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                }
+            }
+        }
+    });
+}
+
+/**
+ * Update time trends charts with new data
+ */
+function updateTimeTrendsWithData(data) {
+    const labels = data.labels;
+    const datasets = data.datasets;
+
+    // Temperature Chart
+    if (document.getElementById('temperatureChart')) {
+        destroyChart('temperatureChart');
+        createLineChart('temperatureChart', labels, [{
+            label: 'Temperature (°C)',
+            data: datasets.temperature,
+            borderColor: chartColors.temperature.border,
+            backgroundColor: chartColors.temperature.background,
+            fill: true
+        }]);
+    }
+
+    // Humidity Chart
+    if (document.getElementById('humidityChart')) {
+        destroyChart('humidityChart');
+        createLineChart('humidityChart', labels, [{
+            label: 'Humidity (%)',
+            data: datasets.humidity,
+            borderColor: chartColors.humidity.border,
+            backgroundColor: chartColors.humidity.background,
+            fill: true
+        }]);
+    }
+
+    // CO2 Chart
+    if (document.getElementById('co2Chart')) {
+        destroyChart('co2Chart');
+        createLineChart('co2Chart', labels, [{
+            label: 'CO₂ (ppm)',
+            data: datasets.co2,
+            borderColor: chartColors.co2.border,
+            backgroundColor: chartColors.co2.background,
+            fill: true
+        }]);
+    }
+
+    // Noise Chart
+    if (document.getElementById('noiseChart')) {
+        destroyChart('noiseChart');
+        createLineChart('noiseChart', labels, [{
+            label: 'Noise (dB)',
+            data: datasets.noise,
+            borderColor: chartColors.noise.border,
+            backgroundColor: chartColors.noise.background,
+            fill: true
+        }]);
+    }
+
+    // Occupancy Chart
+    if (document.getElementById('occupancyChart')) {
+        destroyChart('occupancyChart');
+        createLineChart('occupancyChart', labels, [{
+            label: 'Occupancy',
+            data: datasets.occupancy,
+            borderColor: chartColors.occupancy.border,
+            backgroundColor: chartColors.occupancy.background,
+            fill: true
+        }]);
+    }
+}
+
+/**
+ * Update combined metrics chart with new data
+ */
+function updateCombinedMetricsWithData(data) {
+    const labels = data.labels;
+    const datasets = data.datasets;
+
+    if (document.getElementById('combinedMetricsChart')) {
+        destroyChart('combinedMetricsChart');
+
+        const chartDatasets = [
+            {
+                label: 'Temperature (°C)',
+                data: datasets.temperature,
+                borderColor: chartColors.temperature.border,
+                backgroundColor: 'transparent',
+                fill: false,
+                yAxisID: 'y'
+            },
+            {
+                label: 'Humidity (%)',
+                data: datasets.humidity,
+                borderColor: chartColors.humidity.border,
+                backgroundColor: 'transparent',
+                fill: false,
+                yAxisID: 'y'
+            },
+            {
+                label: 'CO₂ (ppm)',
+                data: datasets.co2,
+                borderColor: chartColors.co2.border,
+                backgroundColor: 'transparent',
+                fill: false,
+                yAxisID: 'y1'
+            },
+            {
+                label: 'Noise (dB)',
+                data: datasets.noise,
+                borderColor: chartColors.noise.border,
+                backgroundColor: 'transparent',
+                fill: false,
+                yAxisID: 'y'
+            },
+            {
+                label: 'Occupancy',
+                data: datasets.occupancy,
+                borderColor: chartColors.occupancy.border,
+                backgroundColor: 'transparent',
+                fill: false,
+                yAxisID: 'y1'
+            }
+        ];
+
+        createLineChart('combinedMetricsChart', labels, chartDatasets, {
+            plugins: {
+                ...chartDefaults.plugins,
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: chartDefaults.scales.x,
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Temp / Humidity / Noise'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'CO₂ / Occupancy'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        });
+
+        // Update statistics cards if present
+        updateStatisticsCardsFromData(datasets);
+    }
 }
 
 /**
@@ -1080,6 +1378,17 @@ window.SensorCharts = {
     initPredictiveCharts,
     initForecastCharts,
     destroyChart,
-    getResponsivePoints
+    createLineChart,
+    updateTimeTrendsWithData,
+    updateCombinedMetricsWithData,
+    updateThresholdEventsChart,
+    fetchRoomDataForPeriod,
+    fetchRoomThresholdEvents,
+    getResponsivePoints,
+    chartColors
 };
+
+// Also export createLineChart and destroyChart globally for inline scripts
+window.createLineChart = createLineChart;
+window.destroyChart = destroyChart;
 

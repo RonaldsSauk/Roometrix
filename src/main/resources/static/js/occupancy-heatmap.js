@@ -135,10 +135,11 @@ async function loadHeatmapData() {
                 container.innerHTML = rooms.map(room => `
                     <div class="room-box ${room.dataStatus === 'stale' ? 'stale-data' : ''} ${room.dataStatus === 'offline' ? 'offline-data' : ''}"
                          style="background: ${getOccupancyColor(room.percentage)}"
-                         onclick="showRoomDetails(${room.deviceId})"
-                         title="${room.roomName}: ${room.occupancy}/${room.maxCapacity} (${room.percentage}%)">
+                         onclick="showRoomDetails(${room.roomId || (room.deviceIds && room.deviceIds[0]) || 0})"
+                         title="${room.roomName}: ${room.occupancy}/${room.maxCapacity} (${room.percentage}%)${room.deviceCount > 1 ? ' [' + room.deviceCount + ' sensors]' : ''}">
                         <div class="room-box-header">
                             ${getDataStatusBadge(room.dataStatus)}
+                            ${room.deviceCount > 1 ? '<span class="sensor-count" title="' + room.deviceCount + ' sensors in this room">📡' + room.deviceCount + '</span>' : ''}
                         </div>
                         <span class="room-name">${room.roomName}</span>
                         <span class="occupancy-count">${room.occupancy}</span>
@@ -161,6 +162,7 @@ async function loadHeatmapData() {
                     <tr class="${room.dataStatus === 'stale' ? 'table-warning' : ''} ${room.dataStatus === 'offline' ? 'table-danger' : ''}">
                         <td>
                             <strong>${room.roomName}</strong>
+                            ${room.deviceCount > 1 ? '<br><small class="text-muted">' + room.deviceCount + ' sensors (avg)</small>' : ''}
                         </td>
                         <td>${room.occupancy}</td>
                         <td>${room.maxCapacity}</td>

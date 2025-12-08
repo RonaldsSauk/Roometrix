@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.Location;
+import be.kdg.programming3.int3t15.domain.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,9 +27,9 @@ public interface LocationService {
     Optional<Location> getLocationByCode(String locationCode);
 
     /**
-     * Create a new location
+     * Create a new location for a user
      */
-    Location createLocation(String locationCode, String name, Double lat, Double lon);
+    Location createLocation(String locationCode, String name, Double lat, Double lon, User user);
 
     /**
      * Update location
@@ -49,5 +50,10 @@ public interface LocationService {
      * Check if location code exists
      */
     boolean locationCodeExists(String locationCode);
+
+    /**
+     * Get all locations belonging to a user
+     */
+    List<Location> getLocationsByUserId(Long userId);
 }
 

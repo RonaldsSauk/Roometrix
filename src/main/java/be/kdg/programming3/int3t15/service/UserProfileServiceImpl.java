@@ -28,7 +28,10 @@ public class UserProfileServiceImpl implements UserProfileService {
         return userDetailsRepository.findByUserId(user.getId())
                 .orElseGet(() -> {
                     log.info("Creating new UserDetails for user: {}", user.getId());
-                    UserDetails details = new UserDetails(user);
+                    // Fetch managed user entity from database to avoid detached entity issues
+                    User managedUser = userRepository.findById(user.getId())
+                            .orElseThrow(() -> new IllegalArgumentException("User not found: " + user.getId()));
+                    UserDetails details = new UserDetails(managedUser);
                     return userDetailsRepository.save(details);
                 });
     }
@@ -37,7 +40,10 @@ public class UserProfileServiceImpl implements UserProfileService {
         return userSettingsRepository.findByUserId(user.getId())
                 .orElseGet(() -> {
                     log.info("Creating new UserSettings for user: {}", user.getId());
-                    UserSettings settings = new UserSettings(user);
+                    // Fetch managed user entity from database to avoid detached entity issues
+                    User managedUser = userRepository.findById(user.getId())
+                            .orElseThrow(() -> new IllegalArgumentException("User not found: " + user.getId()));
+                    UserSettings settings = new UserSettings(managedUser);
                     return userSettingsRepository.save(settings);
                 });
     }

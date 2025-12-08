@@ -2,6 +2,7 @@ package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.Location;
 import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.repository.LocationRepository;
 import be.kdg.programming3.int3t15.repository.RoomRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -58,18 +59,15 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public Room createRoom(String roomNumber, int floor, int capacity, Location location) {
-        log.info("Creating new room: {}", roomNumber);
-
-        if (roomRepository.existsByRoomNumber(roomNumber)) {
-            throw new IllegalArgumentException("Room with number " + roomNumber + " already exists");
-        }
+    public Room createRoom(String roomNumber, int floor, int capacity, Location location, User user) {
+        log.info("Creating new room: {} for user: {}", roomNumber, user.getId());
 
         Room room = new Room();
         room.setRoomNumber(roomNumber);
         room.setFloor(floor);
         room.setCapacity(capacity);
         room.setLocation(location);
+        room.setUser(user);
 
         return roomRepository.save(room);
     }
@@ -77,14 +75,10 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public Room createRoomWithLocation(String roomNumber, int floor, int capacity,
                                         String locationCode, String locationName,
-                                        Double lat, Double lon) {
-        log.info("Creating room {} with location {}", roomNumber, locationCode);
+                                        Double lat, Double lon, User user) {
+        log.info("Creating room {} with location {} for user: {}", roomNumber, locationCode, user.getId());
 
-        if (roomRepository.existsByRoomNumber(roomNumber)) {
-            throw new IllegalArgumentException("Room with number " + roomNumber + " already exists");
-        }
-
-        // Find or create location
+        // Find or create location for this user
         Location location = locationRepository.findByLocationCode(locationCode)
                 .orElseGet(() -> {
                     Location newLocation = new Location();
@@ -92,6 +86,7 @@ public class RoomServiceImpl implements RoomService {
                     newLocation.setName(locationName);
                     newLocation.setLat(lat);
                     newLocation.setLon(lon);
+                    newLocation.setUser(user);
                     return locationRepository.save(newLocation);
                 });
 
@@ -100,6 +95,7 @@ public class RoomServiceImpl implements RoomService {
         room.setFloor(floor);
         room.setCapacity(capacity);
         room.setLocation(location);
+        room.setUser(user);
 
         return roomRepository.save(room);
     }
@@ -145,6 +141,24 @@ public class RoomServiceImpl implements RoomService {
     @Transactional(readOnly = true)
     public boolean roomNumberExists(String roomNumber) {
         return roomRepository.existsByRoomNumber(roomNumber);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Room> getRoomsWithDevicesByUserId(Long userId) {
+        return roomRepository.findRoomsWithDevicesByUserId(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Room> getRoomsWithDevices() {
+        return roomRepository.findRoomsWithDevices();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Room> getRoomsByUserId(Long userId) {
+        return roomRepository.findByUserId(userId);
     }
 }
 

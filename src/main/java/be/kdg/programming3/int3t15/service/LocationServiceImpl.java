@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.Location;
+import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.repository.LocationRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,18 +43,15 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public Location createLocation(String locationCode, String name, Double lat, Double lon) {
-        log.info("Creating new location: {}", locationCode);
-
-        if (locationRepository.existsByLocationCode(locationCode)) {
-            throw new IllegalArgumentException("Location with code " + locationCode + " already exists");
-        }
+    public Location createLocation(String locationCode, String name, Double lat, Double lon, User user) {
+        log.info("Creating new location: {} for user: {}", locationCode, user.getId());
 
         Location location = new Location();
         location.setLocationCode(locationCode);
         location.setName(name);
         location.setLat(lat);
         location.setLon(lon);
+        location.setUser(user);
 
         return locationRepository.save(location);
     }
@@ -94,6 +92,12 @@ public class LocationServiceImpl implements LocationService {
     @Transactional(readOnly = true)
     public boolean locationCodeExists(String locationCode) {
         return locationRepository.existsByLocationCode(locationCode);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Location> getLocationsByUserId(Long userId) {
+        return locationRepository.findByUserId(userId);
     }
 }
 

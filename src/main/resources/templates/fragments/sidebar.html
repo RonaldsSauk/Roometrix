@@ -82,7 +82,9 @@
         <div class="nav-section">
             <div class="nav-section-title" th:text="#{sidebar.account}">Account</div>
 
-            <a href="/pages/device-management" class="nav-item">
+            <!-- Device Management - hidden for admins -->
+            <a th:if="${user == null or user.role == null or !#strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+               href="/pages/device-management" class="nav-item">
                 <div class="nav-item-icon">📱</div>
                 <div class="nav-item-text" th:text="#{sidebar.deviceManagement}">Device Management</div>
             </a>

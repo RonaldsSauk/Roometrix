@@ -904,13 +904,17 @@ public class AdminController {
 
         log.info("Admin accessing notifications page");
 
+       // Get total registered users (excluding admins)
+        long totalUsers = safeCount(() -> userRepository.countNonAdminUsers());
+
         // Get count of users with email notifications enabled (excluding admins)
         List<UserSettings> usersWithNotifications = userSettingsRepository.findAllWithEmailNotificationsEnabled();
-        long eligibleCount = usersWithNotifications.stream()
-                .filter(us -> !"ADMIN".equalsIgnoreCase(us.getUser().getRole()))
+        long usersWithNotificationsEnabled = usersWithNotifications.stream()
+                .filter(us -> us.getUser() != null && !"ADMIN".equalsIgnoreCase(us.getUser().getRole()))
                 .count();
 
-        model.addAttribute("totalUsers", eligibleCount);
+        model.addAttribute("totalUsers", totalUsers);
+        model.addAttribute("usersWithNotificationsEnabled", usersWithNotificationsEnabled);
 
         return "admin/admin-notifications";
     }

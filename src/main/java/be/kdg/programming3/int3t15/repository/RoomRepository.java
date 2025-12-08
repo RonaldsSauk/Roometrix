@@ -40,5 +40,22 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
      * Check if room number exists
      */
     boolean existsByRoomNumber(String roomNumber);
+
+    /**
+     * Find rooms that have devices belonging to a user (through subscription)
+     */
+    @Query("SELECT DISTINCT r FROM Room r JOIN Device d ON d.room = r JOIN d.subscription s WHERE s.user.id = :userId")
+    List<Room> findRoomsWithDevicesByUserId(@Param("userId") Long userId);
+
+    /**
+     * Find all rooms that have at least one device
+     */
+    @Query("SELECT DISTINCT r FROM Room r JOIN Device d ON d.room = r")
+    List<Room> findRoomsWithDevices();
+
+    /**
+     * Find all rooms belonging to a user
+     */
+    List<Room> findByUserId(Long userId);
 }
 

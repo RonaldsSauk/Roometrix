@@ -38,4 +38,33 @@ public interface SensorDataService {
      * Get all distinct device IDs
      */
     List<Long> getAllDeviceIds();
+
+    /**
+     * Find latest sensor reading for user's devices
+     * @param deviceIds list of device IDs belonging to the user
+     * @return latest sensor data or null
+     */
+    SensorData getLatestSensorDataForDevices(List<Long> deviceIds);
+
+    /**
+     * Find latest readings for user's devices (one per device)
+     * @param deviceIds list of device IDs
+     * @return list of latest readings
+     */
+    List<SensorData> findLatestReadingsForDevices(List<Long> deviceIds);
+
+    /**
+     * Find sensor data for user's devices with time range
+     * @param deviceIds list of device IDs
+     * @param period time period
+     * @return list of sensor data
+     */
+    List<SensorData> findByDeviceIdsWithTimeRange(List<Long> deviceIds, String period);
+
+    /**
+     * Get averaged latest sensor data for multiple devices in a room
+     * @param deviceIds list of device IDs in the room
+     * @return averaged sensor data or null if no data
+     */
+    SensorData getAveragedLatestSensorData(List<Long> deviceIds);
 }

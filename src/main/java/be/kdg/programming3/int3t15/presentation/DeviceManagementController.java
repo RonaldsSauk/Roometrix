@@ -15,9 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Controller for Device and Room management
@@ -41,6 +39,7 @@ public class DeviceManagementController {
 
     /**
      * Device and Room management page
+     * Note: Admin users should not access this page
      */
     @GetMapping("/device-management")
     public String showDeviceManagement(Model model, HttpSession session) {
@@ -50,16 +49,29 @@ public class DeviceManagementController {
             return "redirect:/login";
         }
 
-        List<Device> devices = deviceService.getAllDevices();
-        List<Room> rooms = roomService.getAllRooms();
-        List<Location> locations = locationService.getAllLocations();
+        // Admin should not access device management - redirect to admin dashboard
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            log.info("Admin user tried to access device management, redirecting to admin dashboard");
+            return "redirect:/admin/dashboard";
+        }
+
+        // Get devices for current user through subscription (excluding ToRegister status)
+        List<Device> devices = deviceService.getRegisteredDevicesByUserId(user.getId());
+        log.info("User {} has {} registered devices", user.getId(), devices.size());
+
+        // Get rooms and locations belonging to this user
+        List<Room> userRooms = roomService.getRoomsByUserId(user.getId());
+        List<Location> userLocations = locationService.getLocationsByUserId(user.getId());
 
         model.addAttribute("user", user);
         model.addAttribute("devices", devices);
-        model.addAttribute("rooms", rooms);
-        model.addAttribute("locations", locations);
+        model.addAttribute("rooms", userRooms);
+        model.addAttribute("locations", userLocations);
+        model.addAttribute("allRooms", userRooms);
+        model.addAttribute("allLocations", userLocations);
 
-        log.info("Showing device management page for user: {}", user.getId());
+        log.info("Showing device management page for user: {} with {} devices, {} rooms, {} locations",
+                user.getId(), devices.size(), userRooms.size(), userLocations.size());
         return "user/device-management";
     }
 
@@ -90,18 +102,30 @@ public class DeviceManagementController {
                 return "redirect:/pages/device-management";
             }
 
-            if (deviceService.serialNumberExists(serialNumber)) {
-                redirectAttributes.addFlashAttribute("error", "Device with this serial number already exists");
-                return "redirect:/pages/device-management";
-            }
-
             Room room = roomService.getRoomById(roomId)
                     .orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-            deviceService.createDevice(serialNumber, "Roometrix Sensor", room);
+            // Check if device already exists (e.g., purchased in store with ToRegister status)
+            Optional<Device> existingDevice = deviceService.getDeviceBySerialNumber(serialNumber);
 
-            redirectAttributes.addFlashAttribute("success", "Device added successfully");
-            log.info("Device added successfully: {}", serialNumber);
+            if (existingDevice.isPresent()) {
+                Device device = existingDevice.get();
+
+                // If device is in ToRegister status, register it (update status and assign to room/user)
+                if ("ToRegister".equals(device.getStatus())) {
+                    deviceService.registerExistingDevice(serialNumber, room, user.getId());
+                    redirectAttributes.addFlashAttribute("success", "Device registered successfully");
+                    log.info("Existing device registered: {}", serialNumber);
+                } else {
+                    // Device already registered
+                    redirectAttributes.addFlashAttribute("error", "Device with this serial number is already registered");
+                }
+            } else {
+                // Create new device
+                deviceService.createDeviceForUser(serialNumber, "Roometrix Sensor", room, user.getId());
+                redirectAttributes.addFlashAttribute("success", "Device added successfully");
+                log.info("New device added: {}", serialNumber);
+            }
         } catch (Exception e) {
             log.error("Error adding device", e);
             redirectAttributes.addFlashAttribute("error", "Failed to add device: " + e.getMessage());
@@ -192,17 +216,12 @@ public class DeviceManagementController {
         }
 
         try {
-            log.info("Adding new room: roomNumber={}, locationId={}", roomNumber, locationId);
-
-            if (roomService.roomNumberExists(roomNumber)) {
-                redirectAttributes.addFlashAttribute("error", "Room with this number already exists");
-                return "redirect:/pages/device-management";
-            }
+            log.info("Adding new room: roomNumber={}, locationId={} for user={}", roomNumber, locationId, user.getId());
 
             Location location = locationService.getLocationById(locationId)
                     .orElseThrow(() -> new IllegalArgumentException("Location not found"));
 
-            roomService.createRoom(roomNumber, floor, capacity, location);
+            roomService.createRoom(roomNumber, floor, capacity, location, user);
 
             redirectAttributes.addFlashAttribute("success", "Room added successfully");
             log.info("Room added successfully: {}", roomNumber);
@@ -291,14 +310,9 @@ public class DeviceManagementController {
         }
 
         try {
-            log.info("Adding new location: locationCode={}", locationCode);
+            log.info("Adding new location: locationCode={} for user={}", locationCode, user.getId());
 
-            if (locationService.locationCodeExists(locationCode)) {
-                redirectAttributes.addFlashAttribute("error", "Location with this code already exists");
-                return "redirect:/pages/device-management";
-            }
-
-            locationService.createLocation(locationCode, locationName, lat, lon);
+            locationService.createLocation(locationCode, locationName, lat, lon, user);
 
             redirectAttributes.addFlashAttribute("success", "Location added successfully");
             log.info("Location added successfully: {}", locationCode);

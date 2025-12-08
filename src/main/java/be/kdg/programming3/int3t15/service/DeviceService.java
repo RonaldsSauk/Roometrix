@@ -2,6 +2,8 @@ package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.Device;
 import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.domain.Subscription;
+import be.kdg.programming3.int3t15.domain.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +44,11 @@ public interface DeviceService {
     Device createDevice(String serialNumber, String deviceType, Room room);
 
     /**
+     * Create a new device and assign it to user's subscription
+     */
+    Device createDeviceForUser(String serialNumber, String deviceType, Room room, Long userId);
+
+    /**
      * Register a device with device ID and serial number
      */
     Device registerDevice(String deviceId, String serialNumber, Long roomId);
@@ -65,5 +72,49 @@ public interface DeviceService {
      * Validate device ID and serial number pair
      */
     boolean validateDeviceCredentials(String deviceId, String serialNumber);
-}
 
+    /**
+     * Get all devices belonging to a user (through subscription)
+     */
+    List<Device> getDevicesByUserId(Long userId);
+
+    /**
+     * Get all device IDs belonging to a user
+     */
+    List<Long> getDeviceIdsByUserId(Long userId);
+
+    /**
+     * Get device IDs by room and user
+     */
+    List<Long> getDeviceIdsByRoomAndUser(Long roomId, Long userId);
+
+    /**
+     * Get device IDs by room
+     */
+    List<Long> getDeviceIdsByRoom(Long roomId);
+
+    /**
+     * Get all device IDs from the database
+     */
+    List<Long> getAllDeviceIds();
+
+    /**
+     * Get all registered devices (excluding ToRegister status)
+     */
+    List<Device> getRegisteredDevices();
+
+    /**
+     * Get registered devices for a specific user (excluding ToRegister status)
+     */
+    List<Device> getRegisteredDevicesByUserId(Long userId);
+
+    /**
+     * Register an existing device (e.g., purchased in store) - updates status and assigns to room/user
+     */
+    Device registerExistingDevice(String serialNumber, Room room, Long userId);
+
+    /**
+     * Get or create a subscription for a user (creates FREE subscription if none exists)
+     */
+    Subscription getOrCreateSubscriptionForUser(User user);
+}

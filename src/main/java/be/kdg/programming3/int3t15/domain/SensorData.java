@@ -138,4 +138,29 @@ public class SensorData {
     public String getOccupancyLabel() {
         return occupancyLabel;
     }
+
+    // Setters for averaged data creation
+    public void setTemperatureLast(Double temperatureLast) {
+        this.temperatureLast = temperatureLast;
+    }
+
+    public void setHumidityLast(Double humidityLast) {
+        this.humidityLast = humidityLast;
+    }
+
+    public void setCo2Last(Double co2Last) {
+        this.co2Last = co2Last;
+    }
+
+    public void setNoiseLast(Double noiseLast) {
+        this.noiseLast = noiseLast;
+    }
+
+    public void setOccupancyLast(Integer occupancyLast) {
+        this.occupancyLast = occupancyLast;
+    }
+
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+    }
 }

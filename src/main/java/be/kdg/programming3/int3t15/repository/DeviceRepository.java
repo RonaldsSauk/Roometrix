@@ -54,5 +54,58 @@ public interface DeviceRepository extends JpaRepository<Device, Long> {
            "WHERE product_id IS NOT NULL AND created_at >= :startDate " +
            "GROUP BY EXTRACT(MONTH FROM created_at) ORDER BY month", nativeQuery = true)
     List<Object[]> countDevicesSoldPerMonth(@Param("startDate") LocalDateTime startDate);
+
+    /**
+     * Find all devices by user (through subscription)
+     */
+    @Query("SELECT d FROM Device d JOIN d.subscription s WHERE s.user.id = :userId")
+    List<Device> findByUserId(@Param("userId") Long userId);
+
+    /**
+     * Find all device IDs by user (through subscription)
+     */
+    @Query("SELECT d.id FROM Device d JOIN d.subscription s WHERE s.user.id = :userId")
+    List<Long> findDeviceIdsByUserId(@Param("userId") Long userId);
+
+    /**
+     * Find all device IDs - includes devices with or without subscription
+     */
+    @Query("SELECT d.id FROM Device d")
+    List<Long> findAllDeviceIds();
+
+    /**
+     * Find all devices by room
+     */
+    @Query("SELECT d FROM Device d WHERE d.room.id = :roomId")
+    List<Device> findByRoom(@Param("roomId") Long roomId);
+
+    /**
+     * Find device IDs by room
+     */
+    @Query("SELECT d.id FROM Device d WHERE d.room.id = :roomId")
+    List<Long> findDeviceIdsByRoomId(@Param("roomId") Long roomId);
+
+    /**
+     * Find device IDs by room and user (to ensure user owns the devices)
+     */
+    @Query("SELECT d.id FROM Device d JOIN d.subscription s WHERE d.room.id = :roomId AND s.user.id = :userId")
+    List<Long> findDeviceIdsByRoomIdAndUserId(@Param("roomId") Long roomId, @Param("userId") Long userId);
+
+    /**
+     * Find the maximum device ID in the database
+     */
+    @Query("SELECT MAX(d.id) FROM Device d")
+    Long findMaxDeviceId();
+
+    /**
+     * Find all devices excluding a specific status
+     */
+    List<Device> findByStatusNot(String status);
+
+    /**
+     * Find devices by user excluding a specific status
+     */
+    @Query("SELECT d FROM Device d JOIN d.subscription s WHERE s.user.id = :userId AND d.status != :status")
+    List<Device> findByUserIdAndStatusNot(@Param("userId") Long userId, @Param("status") String status);
 }
 

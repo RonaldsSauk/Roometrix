@@ -1,90 +1,107 @@
 /**
- * Realtime Panel JavaScript Module
- * Handles realtime data updates with metric changes
+ * Realtime Panel Page JavaScript
+ * Handles real-time data updates for the sensor panel
  */
 
-const REALTIME_DEVICE_ID = 101;
+// Function called when a room is selected
+function onRoomSelected(roomId) {
+    console.log('Room selected:', roomId);
+    fetchRoomData(roomId);
+}
 
-/**
- * Update metric card with value and change indicator
- */
-function updateMetricCard(metricName, data) {
-    const valueEl = document.getElementById(`${metricName}Value`);
-    const changeEl = document.querySelector(`#${metricName}Value`)?.closest('.metric-card')?.querySelector('.metric-change');
+// Function called when "All Rooms" is selected
+function onAllRoomsSelected() {
+    console.log('All rooms selected');
+    // For all rooms, we could show aggregated data or a different view
+    fetchAllRoomsData();
+}
 
-    if (valueEl && data.value !== null && data.value !== undefined) {
-        valueEl.textContent = typeof data.value === 'number' ?
-            (Number.isInteger(data.value) ? data.value : data.value.toFixed(1)) :
-            data.value;
-    }
+// Fetch data for a specific room
+function fetchRoomData(roomId) {
+    fetch(`/api/sensor-data/room/${roomId}/latest`)
+        .then(response => response.json())
+        .then(data => {
+            showRoomLoading(false);
+            if (data.success) {
+                updateMetricCards(data);
+                updateTimestamp(data.timestamp);
+            } else {
+                showNoDataMessage();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching room data:', error);
+            showRoomLoading(false);
+            showNoDataMessage();
+        });
+}
 
-    if (changeEl && data.change !== undefined) {
-        const changeValue = Math.abs(data.change);
-        const arrow = data.direction === 'up' ? '↑' : '↓';
-        const unit = data.unit || '';
+// Fetch data for all rooms (aggregated)
+function fetchAllRoomsData() {
+    showRoomLoading(true);
+    fetch('/pages/api/latest-sensor-data')
+        .then(response => response.json())
+        .then(data => {
+            showRoomLoading(false);
+            if (data.success) {
+                updateMetricCards(data);
+                updateTimestamp(data.timestamp);
+            } else {
+                showNoDataMessage();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching all rooms data:', error);
+            showRoomLoading(false);
+            showNoDataMessage();
+        });
+}
 
-        changeEl.textContent = `${arrow} ${changeValue}${unit}`;
-        changeEl.classList.remove('positive', 'negative');
+// Update metric cards with data
+function updateMetricCards(data) {
+    const tempEl = document.getElementById('temperatureValue');
+    const humidityEl = document.getElementById('humidityValue');
+    const co2El = document.getElementById('co2Value');
+    const noiseEl = document.getElementById('noiseValue');
 
-        // For temperature and CO2, up is generally bad; for humidity in range is good
-        // Simplified: up = positive class (green arrow), down = negative class (red arrow)
-        // You can customize this logic based on what "good" means for each metric
-        if (data.direction === 'up') {
-            changeEl.classList.add('positive');
+    if (tempEl) tempEl.textContent = data.temperature || '--';
+    if (humidityEl) humidityEl.textContent = data.humidity || '--';
+    if (co2El) co2El.textContent = data.co2 || '--';
+    if (noiseEl) noiseEl.textContent = data.noise || '--';
+}
+
+// Update timestamp display
+function updateTimestamp(timestamp) {
+    const timestampEl = document.getElementById('lastUpdateTimestamp');
+    if (timestampEl) {
+        if (timestamp) {
+            timestampEl.textContent = timestamp;
         } else {
-            changeEl.classList.add('negative');
+            timestampEl.textContent = new Date().toLocaleString();
         }
     }
 }
 
-/**
- * Load realtime data from API
- */
-async function loadRealtimeData() {
-    try {
-        const response = await fetch(`/api/sensor-data/${REALTIME_DEVICE_ID}/realtime`);
-        const data = await response.json();
+// Show no data message
+function showNoDataMessage() {
+    const tempEl = document.getElementById('temperatureValue');
+    const humidityEl = document.getElementById('humidityValue');
+    const co2El = document.getElementById('co2Value');
+    const noiseEl = document.getElementById('noiseValue');
 
-        if (!data.success) {
-            console.error('Failed to fetch realtime data');
-            return;
-        }
+    if (tempEl) tempEl.textContent = '--';
+    if (humidityEl) humidityEl.textContent = '--';
+    if (co2El) co2El.textContent = '--';
+    if (noiseEl) noiseEl.textContent = '--';
+}
 
-        // Update timestamp
-        const timestampEl = document.getElementById('lastUpdateTimestamp');
-        if (timestampEl && data.timestamp) {
-            timestampEl.textContent = data.timestamp;
-        }
-
-        // Update each metric card
-        if (data.temperature) updateMetricCard('temperature', data.temperature);
-        if (data.humidity) updateMetricCard('humidity', data.humidity);
-        if (data.co2) updateMetricCard('co2', data.co2);
-        if (data.noise) updateMetricCard('noise', data.noise);
-        if (data.occupancy) updateMetricCard('occupancy', data.occupancy);
-
-    } catch (error) {
-        console.error('Error loading realtime data:', error);
+// Auto-refresh data every 30 seconds
+setInterval(() => {
+    const roomId = getCurrentRoomId();
+    if (roomId === 'all') {
+        fetchAllRoomsData();
+    } else if (roomId) {
+        fetchRoomData(roomId);
     }
-}
-
-/**
- * Initialize realtime panel
- */
-function initRealtimePanel() {
-    // Load data immediately
-    loadRealtimeData();
-
-    // Listen for global refresh events
-    window.addEventListener('liveDataRefresh', loadRealtimeData);
-}
-
-// Initialize when DOM is ready
-document.addEventListener('DOMContentLoaded', initRealtimePanel);
-
-// Export for external use
-window.RealtimePanel = {
-    loadRealtimeData,
-    updateMetricCard
-};
+}, 30000);
 

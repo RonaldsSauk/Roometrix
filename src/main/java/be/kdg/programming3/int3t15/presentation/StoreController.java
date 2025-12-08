@@ -42,6 +42,8 @@ public class StoreController {
     private final EmailService emailService;
     private final PdfInvoiceService pdfInvoiceService;
     private final SubscriptionService subscriptionService;
+    private final SerialNumberService serialNumberService;
+    private final DeviceService deviceService;
 
     private static final String SERIAL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -55,7 +57,9 @@ public class StoreController {
                           UserProfileService userProfileService,
                           EmailService emailService,
                           PdfInvoiceService pdfInvoiceService,
-                          SubscriptionService subscriptionService) {
+                          SubscriptionService subscriptionService,
+                          SerialNumberService serialNumberService,
+                          DeviceService deviceService) {
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
         this.productRepository = productRepository;
@@ -66,6 +70,8 @@ public class StoreController {
         this.emailService = emailService;
         this.pdfInvoiceService = pdfInvoiceService;
         this.subscriptionService = subscriptionService;
+        this.serialNumberService = serialNumberService;
+        this.deviceService = deviceService;
     }
 
     /**
@@ -506,25 +512,47 @@ public class StoreController {
             return;
         }
 
+        // Get or create subscription for user
+        Subscription subscription = deviceService.getOrCreateSubscriptionForUser(user);
+
         // Create a device for each quantity purchased
         for (int i = 0; i < cartItem.getQuantity(); i++) {
+            // Generate next available device ID
+            int deviceId = getNextAvailableDeviceId();
+            String serialNumber = serialNumberService.generateSerialNumber(deviceId);
+
             Device device = new Device();
+            device.setId((long) deviceId);
             device.setProduct(product);
-            device.setSerialNumber(generateSerialNumber());
+            device.setSerialNumber(serialNumber);
             device.setDeviceType(product.getName()); // Use product name as device type
             device.setStatus("ToRegister");
+            device.setSubscription(subscription); // Assign to user's subscription
             device.setCreatedAt(LocalDateTime.now());
             device.setUpdatedAt(LocalDateTime.now());
 
             deviceRepository.save(device);
-            log.info("Created device {} for product {} purchased by user {}",
-                     device.getSerialNumber(), product.getName(), user.getEmail());
+            log.info("Created device {} (ID: {}) for product {} purchased by user {}, subscription {}",
+                     device.getSerialNumber(), deviceId, product.getName(), user.getEmail(), subscription.getId());
         }
     }
 
     /**
-     * Generate a unique 12-character serial number (alphanumeric)
+     * Get the next available device ID by finding the maximum existing ID and incrementing
      */
+    private int getNextAvailableDeviceId() {
+        Long maxId = deviceRepository.findMaxDeviceId();
+        if (maxId == null) {
+            return 1; // Start from 1 if no devices exist
+        }
+        return maxId.intValue() + 1;
+    }
+
+    /**
+     * Generate a unique 12-character serial number (alphanumeric)
+     * @deprecated Use SerialNumberService.generateSerialNumber instead
+     */
+    @Deprecated
     private String generateSerialNumber() {
         StringBuilder sb = new StringBuilder(12);
         for (int i = 0; i < 12; i++) {

@@ -2,7 +2,12 @@ package be.kdg.programming3.int3t15.presentation;
 
 
 import be.kdg.programming3.int3t15.domain.SensorData;
+import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
+import be.kdg.programming3.int3t15.service.RoomService;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -18,10 +23,197 @@ import java.util.*;
 public class SensorDataController {
 
     private final SensorDataService sensorDataService;
+    private final DeviceService deviceService;
+    private final RoomService roomService;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    public SensorDataController(SensorDataService sensorDataService) {
+    public SensorDataController(SensorDataService sensorDataService, DeviceService deviceService, RoomService roomService) {
         this.sensorDataService = sensorDataService;
+        this.deviceService = deviceService;
+        this.roomService = roomService;
+    }
+
+    /**
+     * Check if user has access to the specified device
+     */
+    private boolean userHasAccessToDevice(User user, Long deviceId) {
+        if (user == null) return false;
+        // Admin has access to all devices
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            return true;
+        }
+        // Check if device belongs to user
+        List<Long> userDeviceIds = deviceService.getDeviceIdsByUserId(user.getId());
+        return userDeviceIds.contains(deviceId);
+    }
+
+    /**
+     * Get device IDs for the current user
+     */
+    private List<Long> getUserDeviceIds(User user) {
+        if (user == null) return List.of();
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            return sensorDataService.getAllDeviceIds();
+        }
+
+        // Get devices through subscription - user sees only their own devices
+        return deviceService.getDeviceIdsByUserId(user.getId());
+    }
+
+    /**
+     * Get rooms with devices for the current user (for room selector dropdown)
+     */
+    @GetMapping("/api/user/rooms")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getUserRooms(HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        if (user == null) {
+            response.put("success", false);
+            response.put("message", "Not authenticated");
+            return ResponseEntity.status(401).body(response);
+        }
+
+        // Get rooms that have devices belonging to the current user (through subscription)
+        List<Room> rooms = roomService.getRoomsWithDevicesByUserId(user.getId());
+
+        List<Map<String, Object>> roomData = new ArrayList<>();
+        for (Room room : rooms) {
+            Map<String, Object> roomMap = new LinkedHashMap<>();
+            roomMap.put("id", room.getId());
+            roomMap.put("roomNumber", room.getRoomNumber());
+            roomMap.put("floor", room.getFloor());
+            roomMap.put("capacity", room.getCapacity());
+            if (room.getLocation() != null) {
+                roomMap.put("locationName", room.getLocation().getName());
+                roomMap.put("locationCode", room.getLocation().getLocationCode());
+            }
+            // Count devices in room for this user
+            List<Long> deviceIds = deviceService.getDeviceIdsByRoomAndUser(room.getId(), user.getId());
+            roomMap.put("deviceCount", deviceIds.size());
+            roomMap.put("deviceIds", deviceIds);
+            roomData.add(roomMap);
+        }
+
+        response.put("success", true);
+        response.put("rooms", roomData);
+        response.put("totalRooms", rooms.size());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get sensor data by room (averaged if multiple devices)
+     */
+    @GetMapping("/api/sensor-data/room/{roomId}/latest")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getRoomLatestData(
+            @PathVariable Long roomId,
+            HttpSession session) {
+
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        // Get all device IDs for this room
+        List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+
+        if (deviceIds.isEmpty()) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "No devices in this room"));
+        }
+
+        SensorData averaged = sensorDataService.getAveragedLatestSensorData(deviceIds);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+        response.put("roomId", roomId);
+        response.put("deviceCount", deviceIds.size());
+
+        if (averaged != null) {
+            java.text.DecimalFormat df = new java.text.DecimalFormat("#0.0");
+            response.put("temperature", averaged.getTemperatureLast() != null ? df.format(averaged.getTemperatureLast()) : "--");
+            response.put("humidity", averaged.getHumidityLast() != null ? df.format(averaged.getHumidityLast()) : "--");
+            response.put("co2", averaged.getCo2Last() != null ? df.format(averaged.getCo2Last()) : "--");
+            response.put("noise", averaged.getNoiseLast() != null ? df.format(averaged.getNoiseLast()) : "--");
+            response.put("occupancy", averaged.getOccupancyLast() != null ? averaged.getOccupancyLast() : "--");
+            response.put("timestamp", averaged.getTimestamp() != null ? averaged.getTimestamp().format(DATE_FORMATTER) : null);
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get time series data for a room (averaged if multiple devices)
+     */
+    @GetMapping("/api/sensor-data/room/{roomId}/time-series")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getRoomTimeSeriesData(
+            @PathVariable Long roomId,
+            @RequestParam(defaultValue = "7d") String period,
+            @RequestParam(defaultValue = "all") String metric,
+            @RequestParam(defaultValue = "24") int points,
+            HttpSession session) {
+
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        // Get all device IDs for this room
+        List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+
+        if (deviceIds.isEmpty()) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "No devices in this room"));
+        }
+
+        log.info("Fetching time-series data for room {} with {} devices, period {} and {} points",
+                roomId, deviceIds.size(), period, points);
+
+        // Get data for all devices in the room
+        List<SensorData> rawData = sensorDataService.findByDeviceIdsWithTimeRange(deviceIds, period);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("roomId", roomId);
+        response.put("deviceCount", deviceIds.size());
+        response.put("period", period);
+        response.put("totalRawRecords", rawData.size());
+
+        // Aggregate data into requested number of points
+        List<Map<String, Object>> aggregatedData = aggregateTimeSeriesData(rawData, points, period);
+
+        List<String> labels = new ArrayList<>();
+        Map<String, List<Object>> datasets = new LinkedHashMap<>();
+
+        datasets.put("temperature", new ArrayList<>());
+        datasets.put("humidity", new ArrayList<>());
+        datasets.put("co2", new ArrayList<>());
+        datasets.put("noise", new ArrayList<>());
+        datasets.put("occupancy", new ArrayList<>());
+
+        for (Map<String, Object> dataPoint : aggregatedData) {
+            labels.add((String) dataPoint.get("label"));
+            datasets.get("temperature").add(dataPoint.get("temperature"));
+            datasets.get("humidity").add(dataPoint.get("humidity"));
+            datasets.get("co2").add(dataPoint.get("co2"));
+            datasets.get("noise").add(dataPoint.get("noise"));
+            datasets.get("occupancy").add(dataPoint.get("occupancy"));
+        }
+
+        response.put("labels", labels);
+        response.put("pointsReturned", aggregatedData.size());
+
+        if ("all".equals(metric)) {
+            response.put("datasets", datasets);
+        } else {
+            Map<String, List<Object>> filteredDataset = new HashMap<>();
+            filteredDataset.put(metric, datasets.getOrDefault(metric, new ArrayList<>()));
+            response.put("datasets", filteredDataset);
+        }
+
+        return ResponseEntity.ok(response);
     }
 
     // ==================== VIEW ENDPOINTS ====================
@@ -50,7 +242,18 @@ public class SensorDataController {
             @PathVariable Long deviceId,
             @RequestParam(defaultValue = "7d") String period,
             @RequestParam(defaultValue = "all") String metric,
-            @RequestParam(defaultValue = "24") int points) {
+            @RequestParam(defaultValue = "24") int points,
+            HttpSession session) {
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        // Check if user has access to this device
+        if (!userHasAccessToDevice(user, deviceId)) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "Access denied to this device");
+            return ResponseEntity.status(403).body(errorResponse);
+        }
 
         log.info("Fetching time-series data for device {} with period {} and {} points", deviceId, period, points);
 
@@ -236,80 +439,140 @@ public class SensorDataController {
 
     /**
      * Get room occupancy heatmap data
-     * Returns latest occupancy for all devices/rooms with data freshness status
+     * Returns latest occupancy for all rooms with data freshness status
+     * Multiple devices in the same room are aggregated (averaged)
      */
     @GetMapping("/api/sensor-data/rooms/occupancy-heatmap")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getRoomOccupancyHeatmap() {
+    public ResponseEntity<Map<String, Object>> getRoomOccupancyHeatmap(HttpSession session) {
         log.info("Fetching room occupancy heatmap data");
+
+        User user = (User) session.getAttribute("loggedInUser");
+        List<Long> userDeviceIds = getUserDeviceIds(user);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("success", true);
         response.put("serverTime", java.time.LocalDateTime.now().toString());
 
-        List<SensorData> latestReadings = sensorDataService.findLatestReadingsForAllDevices();
-        List<Map<String, Object>> rooms = new ArrayList<>();
+        // Get only readings for user's devices
+        List<SensorData> latestReadings = userDeviceIds.isEmpty()
+                ? List.of()
+                : sensorDataService.findLatestReadingsForDevices(userDeviceIds);
 
-        Map<Long, String> roomNames = Map.of(
-                101L, "Conference Room A",
-                102L, "Conference Room B",
-                103L, "Open Office",
-                104L, "Meeting Room 1",
-                105L, "Meeting Room 2",
-                106L, "Lobby",
-                107L, "Cafeteria",
-                108L, "Training Room"
-        );
+        // Build device to room mapping from database
+        Map<Long, Long> deviceToRoomId = new HashMap<>();  // deviceId -> roomId
+        Map<Long, Room> roomsById = new HashMap<>();       // roomId -> Room object
 
-        Map<Long, Integer> roomCapacities = Map.of(
-                101L, 20,
-                102L, 15,
-                103L, 50,
-                104L, 8,
-                105L, 8,
-                106L, 30,
-                107L, 40,
-                108L, 25
-        );
+        for (Long deviceId : userDeviceIds) {
+            deviceService.getDeviceById(deviceId).ifPresent(device -> {
+                Room room = device.getRoom();
+                if (room != null && room.getId() != null) {
+                    deviceToRoomId.put(deviceId, room.getId());
+                    roomsById.put(room.getId(), room);
+                }
+            });
+        }
 
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         java.time.LocalDateTime twoMinutesAgo = now.minusMinutes(2);
 
+        // Aggregate sensor data by room
+        Map<Long, List<SensorData>> readingsByRoom = new HashMap<>();
+        for (SensorData reading : latestReadings) {
+            Long deviceId = reading.getDeviceId();
+            Long roomId = deviceToRoomId.get(deviceId);
+            if (roomId != null) {
+                readingsByRoom.computeIfAbsent(roomId, k -> new ArrayList<>()).add(reading);
+            } else {
+                // Device without room - create virtual room with deviceId as key
+                readingsByRoom.computeIfAbsent(-deviceId, k -> new ArrayList<>()).add(reading);
+            }
+        }
+
+        List<Map<String, Object>> rooms = new ArrayList<>();
         int freshSensors = 0;
         int staleSensors = 0;
         int offlineSensors = 0;
 
-        for (SensorData reading : latestReadings) {
-            Long deviceId = reading.getDeviceId();
+        for (Map.Entry<Long, List<SensorData>> entry : readingsByRoom.entrySet()) {
+            Long roomId = entry.getKey();
+            List<SensorData> roomReadings = entry.getValue();
 
-            Map<String, Object> room = new LinkedHashMap<>();
-            Integer occupancy = reading.getOccupancyLast() != null ? reading.getOccupancyLast() : 0;
+            Map<String, Object> roomData = new LinkedHashMap<>();
 
-            room.put("deviceId", deviceId);
-            room.put("roomName", roomNames.getOrDefault(deviceId, "Room " + deviceId));
-            room.put("occupancy", occupancy);
+            // Get room info
+            Room room = roomsById.get(roomId);
+            String roomName;
+            int maxCapacity;
+            List<Long> deviceIds = new ArrayList<>();
 
-            int maxCapacity = roomCapacities.getOrDefault(deviceId, 30);
-            room.put("maxCapacity", maxCapacity);
+            if (room != null) {
+                // Format: "RoomNumber - LocationName"
+                if (room.getLocation() != null && room.getLocation().getName() != null) {
+                    roomName = room.getRoomNumber() + " - " + room.getLocation().getName();
+                } else {
+                    roomName = room.getRoomNumber() != null ? room.getRoomNumber() : "Room " + roomId;
+                }
+                maxCapacity = room.getCapacity() > 0 ? room.getCapacity() : 30;
+            } else {
+                // Virtual room for device without room assignment
+                Long deviceId = -roomId;  // Reverse the negative
+                roomName = "Device " + deviceId;
+                maxCapacity = 30;
+            }
 
-            double percentage = maxCapacity > 0 ? (occupancy * 100.0) / maxCapacity : 0;
-            room.put("percentage", Math.round(percentage * 10) / 10.0);
+            // Collect device IDs for this room
+            for (SensorData reading : roomReadings) {
+                deviceIds.add(reading.getDeviceId());
+            }
 
-            room.put("temperature", reading.getTemperatureLast());
-            room.put("humidity", reading.getHumidityLast());
-            room.put("co2", reading.getCo2Last());
-            room.put("noise", reading.getNoiseLast());
+            // Calculate aggregated values (average of all sensors in room)
+            double avgOccupancy = roomReadings.stream()
+                    .map(SensorData::getOccupancyLast)
+                    .filter(java.util.Objects::nonNull)
+                    .mapToInt(Integer::intValue)
+                    .average()
+                    .orElse(0);
 
-            // Add both formatted and ISO timestamp for frontend processing
-            room.put("timestamp", reading.getTimestamp() != null ?
-                    reading.getTimestamp().format(DATE_FORMATTER) : null);
-            room.put("timestampISO", reading.getTimestamp() != null ?
-                    reading.getTimestamp().toString() : null);
+            Double avgTemperature = roomReadings.stream()
+                    .map(SensorData::getTemperatureLast)
+                    .filter(java.util.Objects::nonNull)
+                    .mapToDouble(Double::doubleValue)
+                    .average()
+                    .stream().boxed().findFirst().orElse(null);
 
-            // Calculate data freshness for each sensor
+            Double avgHumidity = roomReadings.stream()
+                    .map(SensorData::getHumidityLast)
+                    .filter(java.util.Objects::nonNull)
+                    .mapToDouble(Double::doubleValue)
+                    .average()
+                    .stream().boxed().findFirst().orElse(null);
+
+            Double avgCo2 = roomReadings.stream()
+                    .map(SensorData::getCo2Last)
+                    .filter(java.util.Objects::nonNull)
+                    .mapToDouble(Double::doubleValue)
+                    .average()
+                    .stream().boxed().findFirst().orElse(null);
+
+            Double avgNoise = roomReadings.stream()
+                    .map(SensorData::getNoiseLast)
+                    .filter(java.util.Objects::nonNull)
+                    .mapToDouble(Double::doubleValue)
+                    .average()
+                    .stream().boxed().findFirst().orElse(null);
+
+            // Get the most recent timestamp
+            java.time.LocalDateTime latestTimestamp = roomReadings.stream()
+                    .map(SensorData::getTimestamp)
+                    .filter(java.util.Objects::nonNull)
+                    .max(java.time.LocalDateTime::compareTo)
+                    .orElse(null);
+
+            // Calculate data freshness based on most recent reading
             String sensorStatus = "offline";
-            if (reading.getTimestamp() != null) {
-                if (reading.getTimestamp().isAfter(twoMinutesAgo)) {
+            if (latestTimestamp != null) {
+                if (latestTimestamp.isAfter(twoMinutesAgo)) {
                     sensorStatus = "fresh";
                     freshSensors++;
                 } else {
@@ -319,9 +582,26 @@ public class SensorDataController {
             } else {
                 offlineSensors++;
             }
-            room.put("dataStatus", sensorStatus);
 
-            rooms.add(room);
+            int occupancy = (int) Math.round(avgOccupancy);
+            double percentage = maxCapacity > 0 ? (occupancy * 100.0) / maxCapacity : 0;
+
+            roomData.put("roomId", roomId > 0 ? roomId : null);
+            roomData.put("deviceIds", deviceIds);
+            roomData.put("deviceCount", deviceIds.size());
+            roomData.put("roomName", roomName);
+            roomData.put("occupancy", occupancy);
+            roomData.put("maxCapacity", maxCapacity);
+            roomData.put("percentage", Math.round(percentage * 10) / 10.0);
+            roomData.put("temperature", avgTemperature != null ? Math.round(avgTemperature * 10) / 10.0 : null);
+            roomData.put("humidity", avgHumidity != null ? Math.round(avgHumidity * 10) / 10.0 : null);
+            roomData.put("co2", avgCo2 != null ? Math.round(avgCo2) : null);
+            roomData.put("noise", avgNoise != null ? Math.round(avgNoise * 10) / 10.0 : null);
+            roomData.put("timestamp", latestTimestamp != null ? latestTimestamp.format(DATE_FORMATTER) : null);
+            roomData.put("timestampISO", latestTimestamp != null ? latestTimestamp.toString() : null);
+            roomData.put("dataStatus", sensorStatus);
+
+            rooms.add(roomData);
         }
 
         response.put("rooms", rooms);
@@ -329,7 +609,7 @@ public class SensorDataController {
 
         // Overall data status: green (all fresh), yellow (some stale), red (all offline/stale)
         String overallStatus;
-        if (freshSensors == rooms.size() && rooms.size() > 0) {
+        if (freshSensors == rooms.size() && !rooms.isEmpty()) {
             overallStatus = "green";
         } else if (freshSensors > 0) {
             overallStatus = "yellow";
@@ -355,7 +635,18 @@ public class SensorDataController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> getCombinedMetrics(
             @PathVariable Long deviceId,
-            @RequestParam(defaultValue = "24h") String period) {
+            @RequestParam(defaultValue = "24h") String period,
+            HttpSession session) {
+
+        User user = (User) session.getAttribute("loggedInUser");
+
+        // Check if user has access to this device
+        if (!userHasAccessToDevice(user, deviceId)) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "Access denied to this device");
+            return ResponseEntity.status(403).body(errorResponse);
+        }
 
         log.info("Fetching combined metrics for device {} with period {}", deviceId, period);
 
@@ -402,7 +693,11 @@ public class SensorDataController {
      */
     @GetMapping("/api/sensor-data/{deviceId}/distribution")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getDistributionData(@PathVariable Long deviceId) {
+    public ResponseEntity<Map<String, Object>> getDistributionData(@PathVariable Long deviceId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
         log.info("Fetching distribution data (placeholder) for device {}", deviceId);
 
         Map<String, Object> response = new HashMap<>();
@@ -423,7 +718,11 @@ public class SensorDataController {
      */
     @GetMapping("/api/sensor-data/{deviceId}/correlation")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getCorrelationData(@PathVariable Long deviceId) {
+    public ResponseEntity<Map<String, Object>> getCorrelationData(@PathVariable Long deviceId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
         log.info("Fetching correlation data (placeholder) for device {}", deviceId);
 
         Map<String, Object> response = new HashMap<>();
@@ -457,7 +756,11 @@ public class SensorDataController {
      */
     @GetMapping("/api/sensor-data/{deviceId}/predictive")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getPredictiveData(@PathVariable Long deviceId) {
+    public ResponseEntity<Map<String, Object>> getPredictiveData(@PathVariable Long deviceId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
         log.info("Fetching predictive data (placeholder) for device {}", deviceId);
 
         Map<String, Object> response = new HashMap<>();
@@ -478,7 +781,11 @@ public class SensorDataController {
      */
     @GetMapping("/api/sensor-data/{deviceId}/forecast")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getForecastData(@PathVariable Long deviceId) {
+    public ResponseEntity<Map<String, Object>> getForecastData(@PathVariable Long deviceId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
         log.info("Fetching forecast data (placeholder) for device {}", deviceId);
 
         Map<String, Object> response = new HashMap<>();
@@ -507,7 +814,11 @@ public class SensorDataController {
      */
     @GetMapping("/api/sensor-data/{deviceId}/realtime")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getRealtimeData(@PathVariable Long deviceId) {
+    public ResponseEntity<Map<String, Object>> getRealtimeData(@PathVariable Long deviceId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
         log.info("Fetching realtime data with changes for device {}", deviceId);
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -594,7 +905,12 @@ public class SensorDataController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> getThresholdEvents(
             @PathVariable Long deviceId,
-            @RequestParam(defaultValue = "24h") String period) {
+            @RequestParam(defaultValue = "24h") String period,
+            HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
         log.info("Fetching threshold events for device {} with period {}", deviceId, period);
 
         List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, period);
@@ -615,11 +931,11 @@ public class SensorDataController {
 
         for (SensorData reading : data) {
             if (reading.getTemperatureLast() != null &&
-                (reading.getTemperatureLast() > TEMP_HIGH || reading.getTemperatureLast() < TEMP_LOW)) {
+                    (reading.getTemperatureLast() > TEMP_HIGH || reading.getTemperatureLast() < TEMP_LOW)) {
                 tempExceedances++;
             }
             if (reading.getHumidityLast() != null &&
-                (reading.getHumidityLast() > HUMIDITY_HIGH || reading.getHumidityLast() < HUMIDITY_LOW)) {
+                    (reading.getHumidityLast() > HUMIDITY_HIGH || reading.getHumidityLast() < HUMIDITY_LOW)) {
                 humidityExceedances++;
             }
             if (reading.getCo2Last() != null && reading.getCo2Last() > CO2_HIGH) {
@@ -640,11 +956,96 @@ public class SensorDataController {
 
         // Thresholds info for tooltip
         response.put("thresholds", Map.of(
-            "temperature", String.format("%.0f-%.0f°C", TEMP_LOW, TEMP_HIGH),
-            "humidity", String.format("%.0f-%.0f%%", HUMIDITY_LOW, HUMIDITY_HIGH),
-            "co2", String.format("<%.0f ppm", CO2_HIGH),
-            "noise", String.format("<%.0f dB", NOISE_HIGH),
-            "occupancy", String.format("<%d people", OCCUPANCY_HIGH)
+                "temperature", String.format("%.0f-%.0f°C", TEMP_LOW, TEMP_HIGH),
+                "humidity", String.format("%.0f-%.0f%%", HUMIDITY_LOW, HUMIDITY_HIGH),
+                "co2", String.format("<%.0f ppm", CO2_HIGH),
+                "noise", String.format("<%.0f dB", NOISE_HIGH),
+                "occupancy", String.format("<%d people", OCCUPANCY_HIGH)
+        ));
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get threshold exceedance events for a room (aggregated from all devices in room)
+     */
+    @GetMapping("/api/sensor-data/room/{roomId}/threshold-events")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getRoomThresholdEvents(
+            @PathVariable Long roomId,
+            @RequestParam(defaultValue = "24h") String period,
+            HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Fetching threshold events for room {} with period {}", roomId, period);
+
+        // Get all device IDs for this room
+        List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+
+        if (deviceIds.isEmpty()) {
+            return ResponseEntity.ok(Map.of(
+                "success", false,
+                "message", "No devices in this room",
+                "labels", List.of("Temperature", "Humidity", "CO₂", "Noise", "Occupancy"),
+                "data", List.of(0, 0, 0, 0, 0),
+                "totalReadings", 0
+            ));
+        }
+
+        // Get data for all devices in the room
+        List<SensorData> data = sensorDataService.findByDeviceIdsWithTimeRange(deviceIds, period);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+        response.put("roomId", roomId);
+        response.put("deviceCount", deviceIds.size());
+        response.put("period", period);
+
+        // Define thresholds
+        final double TEMP_HIGH = 26.0, TEMP_LOW = 18.0;
+        final double HUMIDITY_HIGH = 70.0, HUMIDITY_LOW = 30.0;
+        final double CO2_HIGH = 1000.0;
+        final double NOISE_HIGH = 70.0;
+        final int OCCUPANCY_HIGH = 50;
+
+        int tempExceedances = 0, humidityExceedances = 0, co2Exceedances = 0;
+        int noiseExceedances = 0, occupancyExceedances = 0;
+
+        for (SensorData reading : data) {
+            if (reading.getTemperatureLast() != null &&
+                    (reading.getTemperatureLast() > TEMP_HIGH || reading.getTemperatureLast() < TEMP_LOW)) {
+                tempExceedances++;
+            }
+            if (reading.getHumidityLast() != null &&
+                    (reading.getHumidityLast() > HUMIDITY_HIGH || reading.getHumidityLast() < HUMIDITY_LOW)) {
+                humidityExceedances++;
+            }
+            if (reading.getCo2Last() != null && reading.getCo2Last() > CO2_HIGH) {
+                co2Exceedances++;
+            }
+            if (reading.getNoiseLast() != null && reading.getNoiseLast() > NOISE_HIGH) {
+                noiseExceedances++;
+            }
+            if (reading.getOccupancyLast() != null && reading.getOccupancyLast() > OCCUPANCY_HIGH) {
+                occupancyExceedances++;
+            }
+        }
+
+        // Prepare data for bar chart
+        response.put("labels", List.of("Temperature", "Humidity", "CO₂", "Noise", "Occupancy"));
+        response.put("data", List.of(tempExceedances, humidityExceedances, co2Exceedances, noiseExceedances, occupancyExceedances));
+        response.put("totalReadings", data.size());
+
+        // Thresholds info for tooltip
+        response.put("thresholds", Map.of(
+                "temperature", String.format("%.0f-%.0f°C", TEMP_LOW, TEMP_HIGH),
+                "humidity", String.format("%.0f-%.0f%%", HUMIDITY_LOW, HUMIDITY_HIGH),
+                "co2", String.format("<%.0f ppm", CO2_HIGH),
+                "noise", String.format("<%.0f dB", NOISE_HIGH),
+                "occupancy", String.format("<%d people", OCCUPANCY_HIGH)
         ));
 
         return ResponseEntity.ok(response);
@@ -665,7 +1066,7 @@ public class SensorDataController {
     }
 
     private Map<String, Object> calculateStatistics(List<Double> temperature, List<Double> humidity,
-                                                     List<Double> co2, List<Double> noise, List<Double> occupancy) {
+                                                    List<Double> co2, List<Double> noise, List<Double> occupancy) {
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("temperature", calculateMetricStats(temperature, "°C"));
         stats.put("humidity", calculateMetricStats(humidity, "%"));

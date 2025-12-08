@@ -46,4 +46,22 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
      */
     @Query(value = "SELECT DISTINCT device_id FROM rm.sensorreadings ORDER BY device_id", nativeQuery = true)
     List<Long> findAllDistinctDeviceIds();
+
+    /**
+     * Find latest sensor reading for specific devices (user's devices)
+     */
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id IN :deviceIds ORDER BY timestamp DESC LIMIT 1", nativeQuery = true)
+    SensorData findLatestByDeviceIds(@Param("deviceIds") List<Long> deviceIds);
+
+    /**
+     * Find latest readings for specific devices (one per device)
+     */
+    @Query(value = "SELECT DISTINCT ON (device_id) * FROM rm.sensorreadings WHERE device_id IN :deviceIds ORDER BY device_id, timestamp DESC", nativeQuery = true)
+    List<SensorData> findLatestReadingsForDevices(@Param("deviceIds") List<Long> deviceIds);
+
+    /**
+     * Find sensor readings for specific devices with time range
+     */
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id IN :deviceIds AND timestamp > :startTime ORDER BY timestamp ASC", nativeQuery = true)
+    List<SensorData> findByDeviceIdsAndTimestampAfter(@Param("deviceIds") List<Long> deviceIds, @Param("startTime") LocalDateTime startTime);
 }
