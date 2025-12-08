@@ -127,6 +127,44 @@
         width: 100%;
         flex-wrap: wrap;
     }
+
+    /* Device cards */
+    .device-card {
+        margin-bottom: 1rem;
+    }
+
+    .device-card-image {
+        font-size: 3rem;
+        padding: 1.5rem;
+    }
+
+    .device-card-body {
+        padding: 1rem;
+    }
+
+    .device-card-title {
+        font-size: 1rem;
+    }
+
+    .device-card-description {
+        font-size: 0.85rem;
+    }
+
+    .device-card-footer .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    /* Info section icons */
+    .icon-wrapper {
+        font-size: 2rem;
+    }
+
+    /* Product features list */
+    .product-features li {
+        font-size: 0.8rem;
+        padding: 0.3rem 0;
+    }
 }
 
 @media (max-width: 576px) {

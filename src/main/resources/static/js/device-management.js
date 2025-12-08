@@ -179,8 +179,20 @@ function validateDeviceInputs() {
 // ===========================================
 // CONFIRMATION DIALOGS
 // ===========================================
+// DELETE CONFIRMATION
+// ===========================================
 function confirmDelete(message) {
     return confirm(message || 'Are you sure you want to delete this item?');
+}
+
+// ===========================================
+// MOBILE CARD TOGGLE
+// ===========================================
+function toggleMobileCardDetails(headerElement) {
+    const card = headerElement.closest('.mobile-card');
+    if (card) {
+        card.classList.toggle('expanded');
+    }
 }
 
 // Export for external use
@@ -195,6 +207,10 @@ window.DeviceManagement = {
     openAddLocationModal,
     openEditLocationModal,
     validateDeviceInputs,
-    confirmDelete
+    confirmDelete,
+    toggleMobileCardDetails
 };
+
+// Make toggleMobileCardDetails available globally
+window.toggleMobileCardDetails = toggleMobileCardDetails;
 

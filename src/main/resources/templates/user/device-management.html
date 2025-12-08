@@ -60,41 +60,91 @@
                             <h5>No devices registered yet</h5>
                             <p>Add your first device using the button above</p>
                         </div>
-                        <table th:if="${devices != null and !devices.empty}" class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Serial Number</th>
-                                    <th>Type</th>
-                                    <th>Room</th>
-                                    <th>Status</th>
-                                    <th>Last Seen</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="device : ${devices}">
-                                    <td>
+
+                        <!-- Desktop Table View -->
+                        <div th:if="${devices != null and !devices.empty}" class="table-responsive-wrapper desktop-only">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Serial Number</th>
+                                        <th>Type</th>
+                                        <th>Room</th>
+                                        <th>Status</th>
+                                        <th>Last Seen</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="device : ${devices}">
+                                        <td><strong th:text="${device.serialNumber}">SN-12345</strong></td>
+                                        <td th:text="${device.deviceType ?: 'Roometrix Sensor'}">Sensor</td>
+                                        <td>
+                                            <span th:if="${device.room != null}" th:text="${device.room.roomNumber}">Room 101</span>
+                                            <span th:if="${device.room == null}" class="info-badge">Not assigned</span>
+                                        </td>
+                                        <td>
+                                            <span class="status-indicator"
+                                                  th:classappend="${device.status == 'online'} ? 'status-online' : (${device.status == 'maintenance'} ? 'status-maintenance' : 'status-offline')">
+                                                <span th:if="${device.status == 'online'}">●</span>
+                                                <span th:if="${device.status == 'offline'}">○</span>
+                                                <span th:if="${device.status == 'maintenance'}">◐</span>
+                                                <span th:text="${device.status ?: 'offline'}">offline</span>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${device.lastSeen != null}" th:text="${#temporals.format(device.lastSeen, 'dd/MM/yyyy HH:mm')}">Never</span>
+                                            <span th:if="${device.lastSeen == null}" class="info-badge">Never</span>
+                                        </td>
+                                        <td>
+                                            <button class="action-btn action-btn-edit"
+                                                    th:data-device-id="${device.id}"
+                                                    th:data-serial-number="${device.serialNumber}"
+                                                    th:data-room-id="${device.room != null ? device.room.id : ''}"
+                                                    onclick="openEditDeviceModal(this)">
+                                                ✏️ Edit
+                                            </button>
+                                            <form th:action="@{/pages/device-management/delete-device}" method="post" style="display: inline;">
+                                                <input type="hidden" name="deviceId" th:value="${device.id}">
+                                                <button type="submit" class="action-btn action-btn-delete"
+                                                        onclick="return confirm('Are you sure you want to delete this device?')">
+                                                    🗑️ Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div th:if="${devices != null and !devices.empty}" class="mobile-cards mobile-only">
+                            <div th:each="device : ${devices}" class="mobile-card">
+                                <div class="mobile-card-header" th:attr="onclick='toggleMobileCardDetails(this)'">
+                                    <div class="mobile-card-main">
                                         <strong th:text="${device.serialNumber}">SN-12345</strong>
-                                    </td>
-                                    <td th:text="${device.deviceType ?: 'Roometrix Sensor'}">Sensor</td>
-                                    <td>
-                                        <span th:if="${device.room != null}" th:text="${device.room.roomNumber}">Room 101</span>
-                                        <span th:if="${device.room == null}" class="info-badge">Not assigned</span>
-                                    </td>
-                                    <td>
+                                        <span class="mobile-card-room" th:if="${device.room != null}" th:text="${device.room.roomNumber}">Room 101</span>
+                                        <span class="mobile-card-room info-badge" th:if="${device.room == null}">Not assigned</span>
+                                    </div>
+                                    <span class="mobile-card-expand">▼</span>
+                                </div>
+                                <div class="mobile-card-details">
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Type:</span>
+                                        <span th:text="${device.deviceType ?: 'Roometrix Sensor'}">Sensor</span>
+                                    </div>
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Status:</span>
                                         <span class="status-indicator"
                                               th:classappend="${device.status == 'online'} ? 'status-online' : (${device.status == 'maintenance'} ? 'status-maintenance' : 'status-offline')">
-                                            <span th:if="${device.status == 'online'}">●</span>
-                                            <span th:if="${device.status == 'offline'}">○</span>
-                                            <span th:if="${device.status == 'maintenance'}">◐</span>
                                             <span th:text="${device.status ?: 'offline'}">offline</span>
                                         </span>
-                                    </td>
-                                    <td>
+                                    </div>
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Last Seen:</span>
                                         <span th:if="${device.lastSeen != null}" th:text="${#temporals.format(device.lastSeen, 'dd/MM/yyyy HH:mm')}">Never</span>
-                                        <span th:if="${device.lastSeen == null}" class="info-badge">Never</span>
-                                    </td>
-                                    <td>
+                                        <span th:if="${device.lastSeen == null}">Never</span>
+                                    </div>
+                                    <div class="mobile-card-actions">
                                         <button class="action-btn action-btn-edit"
                                                 th:data-device-id="${device.id}"
                                                 th:data-serial-number="${device.serialNumber}"
@@ -109,10 +159,10 @@
                                                 🗑️ Delete
                                             </button>
                                         </form>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -134,28 +184,75 @@
                             <h5>No rooms configured yet</h5>
                             <p>Add your first room to start assigning devices</p>
                         </div>
-                        <table th:if="${rooms != null and !rooms.empty}" class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Room Number</th>
-                                    <th>Floor</th>
-                                    <th>Capacity</th>
-                                    <th>Location</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="room : ${rooms}">
-                                    <td>
+
+                        <!-- Desktop Table View -->
+                        <div th:if="${rooms != null and !rooms.empty}" class="table-responsive-wrapper desktop-only">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Room Number</th>
+                                        <th>Floor</th>
+                                        <th>Capacity</th>
+                                        <th>Location</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="room : ${rooms}">
+                                        <td><strong th:text="${room.roomNumber}">Room 101</strong></td>
+                                        <td th:text="${room.floor}">1</td>
+                                        <td th:text="${room.capacity}">10</td>
+                                        <td>
+                                            <span th:if="${room.location != null}" th:text="${room.location.name}">Building A</span>
+                                            <span th:if="${room.location == null}" class="info-badge">Not assigned</span>
+                                        </td>
+                                        <td>
+                                            <button class="action-btn action-btn-edit"
+                                                    th:data-room-id="${room.id}"
+                                                    th:data-room-number="${room.roomNumber}"
+                                                    th:data-floor="${room.floor}"
+                                                    th:data-capacity="${room.capacity}"
+                                                    th:data-location-id="${room.location != null ? room.location.id : ''}"
+                                                    onclick="openEditRoomModal(this)">
+                                                ✏️ Edit
+                                            </button>
+                                            <form th:action="@{/pages/device-management/delete-room}" method="post" style="display: inline;">
+                                                <input type="hidden" name="roomId" th:value="${room.id}">
+                                                <button type="submit" class="action-btn action-btn-delete"
+                                                        onclick="return confirm('Are you sure you want to delete this room?')">
+                                                    🗑️ Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div th:if="${rooms != null and !rooms.empty}" class="mobile-cards mobile-only">
+                            <div th:each="room : ${rooms}" class="mobile-card">
+                                <div class="mobile-card-header" th:attr="onclick='toggleMobileCardDetails(this)'">
+                                    <div class="mobile-card-main">
                                         <strong th:text="${room.roomNumber}">Room 101</strong>
-                                    </td>
-                                    <td th:text="${room.floor}">1</td>
-                                    <td th:text="${room.capacity}">10</td>
-                                    <td>
+                                    </div>
+                                    <span class="mobile-card-expand">▼</span>
+                                </div>
+                                <div class="mobile-card-details">
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Floor:</span>
+                                        <span th:text="${room.floor}">1</span>
+                                    </div>
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Capacity:</span>
+                                        <span th:text="${room.capacity}">10</span>
+                                    </div>
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Location:</span>
                                         <span th:if="${room.location != null}" th:text="${room.location.name}">Building A</span>
-                                        <span th:if="${room.location == null}" class="info-badge">Not assigned</span>
-                                    </td>
-                                    <td>
+                                        <span th:if="${room.location == null}">Not assigned</span>
+                                    </div>
+                                    <div class="mobile-card-actions">
                                         <button class="action-btn action-btn-edit"
                                                 th:data-room-id="${room.id}"
                                                 th:data-room-number="${room.roomNumber}"
@@ -168,14 +265,14 @@
                                         <form th:action="@{/pages/device-management/delete-room}" method="post" style="display: inline;">
                                             <input type="hidden" name="roomId" th:value="${room.id}">
                                             <button type="submit" class="action-btn action-btn-delete"
-                                                    onclick="return confirm('Are you sure you want to delete this room? All devices assigned to it will be unassigned.')">
+                                                    onclick="return confirm('Are you sure you want to delete this room?')">
                                                 🗑️ Delete
                                             </button>
                                         </form>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -197,29 +294,75 @@
                             <h5>No locations configured yet</h5>
                             <p>Add your first location (building/facility)</p>
                         </div>
-                        <table th:if="${locations != null and !locations.empty}" class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Location Code</th>
-                                    <th>Name</th>
-                                    <th>Coordinates</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="location : ${locations}">
-                                    <td>
+
+                        <!-- Desktop Table View -->
+                        <div th:if="${locations != null and !locations.empty}" class="table-responsive-wrapper desktop-only">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Location Code</th>
+                                        <th>Name</th>
+                                        <th>Coordinates</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="location : ${locations}">
+                                        <td><strong th:text="${location.locationCode}">LOC-001</strong></td>
+                                        <td th:text="${location.name}">Building A</td>
+                                        <td>
+                                            <span th:if="${location.lat != null and location.lon != null}">
+                                                <span th:text="${#numbers.formatDecimal(location.lat, 1, 4)}">51.1234</span>,
+                                                <span th:text="${#numbers.formatDecimal(location.lon, 1, 4)}">4.5678</span>
+                                            </span>
+                                            <span th:if="${location.lat == null or location.lon == null}" class="info-badge">Not set</span>
+                                        </td>
+                                        <td>
+                                            <button class="action-btn action-btn-edit"
+                                                    th:data-location-id="${location.id}"
+                                                    th:data-location-code="${location.locationCode}"
+                                                    th:data-location-name="${location.name}"
+                                                    th:data-lat="${location.lat}"
+                                                    th:data-lon="${location.lon}"
+                                                    onclick="openEditLocationModal(this)">
+                                                ✏️ Edit
+                                            </button>
+                                            <form th:action="@{/pages/device-management/delete-location}" method="post" style="display: inline;">
+                                                <input type="hidden" name="locationId" th:value="${location.id}">
+                                                <button type="submit" class="action-btn action-btn-delete"
+                                                        onclick="return confirm('Are you sure you want to delete this location?')">
+                                                    🗑️ Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div th:if="${locations != null and !locations.empty}" class="mobile-cards mobile-only">
+                            <div th:each="location : ${locations}" class="mobile-card">
+                                <div class="mobile-card-header" th:attr="onclick='toggleMobileCardDetails(this)'">
+                                    <div class="mobile-card-main">
                                         <strong th:text="${location.locationCode}">LOC-001</strong>
-                                    </td>
-                                    <td th:text="${location.name}">Building A</td>
-                                    <td>
+                                    </div>
+                                    <span class="mobile-card-expand">▼</span>
+                                </div>
+                                <div class="mobile-card-details">
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Name:</span>
+                                        <span th:text="${location.name}">Building A</span>
+                                    </div>
+                                    <div class="mobile-card-row">
+                                        <span class="mobile-card-label">Coordinates:</span>
                                         <span th:if="${location.lat != null and location.lon != null}">
                                             <span th:text="${#numbers.formatDecimal(location.lat, 1, 4)}">51.1234</span>,
                                             <span th:text="${#numbers.formatDecimal(location.lon, 1, 4)}">4.5678</span>
                                         </span>
-                                        <span th:if="${location.lat == null or location.lon == null}" class="info-badge">Not set</span>
-                                    </td>
-                                    <td>
+                                        <span th:if="${location.lat == null or location.lon == null}">Not set</span>
+                                    </div>
+                                    <div class="mobile-card-actions">
                                         <button class="action-btn action-btn-edit"
                                                 th:data-location-id="${location.id}"
                                                 th:data-location-code="${location.locationCode}"
@@ -232,14 +375,14 @@
                                         <form th:action="@{/pages/device-management/delete-location}" method="post" style="display: inline;">
                                             <input type="hidden" name="locationId" th:value="${location.id}">
                                             <button type="submit" class="action-btn action-btn-delete"
-                                                    onclick="return confirm('Are you sure you want to delete this location? All rooms assigned to it will be unassigned.')">
+                                                    onclick="return confirm('Are you sure you want to delete this location?')">
                                                 🗑️ Delete
                                             </button>
                                         </form>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

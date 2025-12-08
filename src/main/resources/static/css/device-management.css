@@ -49,9 +49,15 @@
 /* ===========================================
    DATA TABLE
    =========================================== */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .data-table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 500px;
 }
 
 .data-table th,
@@ -334,14 +340,34 @@
         flex: 1;
         text-align: center;
         padding: 0.625rem 1rem;
+        min-width: 100px;
+    }
+
+    /* Fix Bootstrap row overflow */
+    .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .row > [class*="col-"] {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
     }
 }
 
 @media (max-width: 768px) {
-    .data-table {
+    /* Table responsive wrapper */
+    .table-responsive-wrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        width: 100%;
         display: block;
-        overflow-x: auto;
-        white-space: nowrap;
+    }
+
+    .data-table {
+        min-width: 550px;
+        width: max-content;
     }
 
     .section-header {
@@ -352,33 +378,205 @@
 
     .add-btn {
         justify-content: center;
+        width: 100%;
     }
 
     .modal-custom {
         width: 95%;
         max-height: 95vh;
+        margin: 1rem;
     }
 
     .form-row {
         grid-template-columns: 1fr;
     }
+
+    /* Management tabs on mobile */
+    .management-tabs {
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .management-tab {
+        width: 100%;
+        text-align: center;
+        padding: 0.75rem;
+    }
+
+    /* Card adjustments */
+    .card-custom {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-header-custom {
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .card-title-custom {
+        font-size: 1rem;
+    }
+
+    .card-body-custom {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* Empty state */
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+    }
+
+    /* Hide desktop table, show mobile cards */
+    .desktop-only {
+        display: none !important;
+    }
+
+    .mobile-only {
+        display: block !important;
+    }
 }
 
 @media (max-width: 576px) {
     .management-tab {
-        padding: 0.5rem 0.75rem;
-        font-size: 0.875rem;
+        padding: 0.6rem 0.5rem;
+        font-size: 0.8rem;
     }
 
     .action-btn {
-        padding: 0.25rem 0.5rem;
+        padding: 0.3rem 0.6rem;
         font-size: 0.75rem;
     }
+}
 
-    .data-table th,
-    .data-table td {
-        padding: 0.625rem 0.75rem;
-        font-size: 0.875rem;
-    }
+/* ===========================================
+   DESKTOP/MOBILE VISIBILITY
+   =========================================== */
+.desktop-only {
+    display: block;
+}
+
+.mobile-only {
+    display: none;
+}
+
+/* ===========================================
+   MOBILE CARDS
+   =========================================== */
+.mobile-cards {
+    padding: 0.5rem;
+}
+
+.mobile-card {
+    background: var(--bg-white, #fff);
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+
+.mobile-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    background: var(--bg-gray, #f8f9fa);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mobile-card-header:hover {
+    background: var(--border-color, #e5e7eb);
+}
+
+.mobile-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.mobile-card-main strong {
+    font-size: 0.95rem;
+    color: var(--text-primary, #212529);
+}
+
+.mobile-card-room {
+    font-size: 0.8rem;
+    color: var(--text-secondary, #6c757d);
+}
+
+.mobile-card-expand {
+    font-size: 0.75rem;
+    color: var(--text-secondary, #6c757d);
+    transition: transform 0.2s ease;
+}
+
+.mobile-card.expanded .mobile-card-expand {
+    transform: rotate(180deg);
+}
+
+.mobile-card-details {
+    display: none;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid var(--border-color, #e0e0e0);
+    background: var(--bg-white, #fff);
+}
+
+.mobile-card.expanded .mobile-card-details {
+    display: block;
+}
+
+.mobile-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border-light, #f0f0f0);
+}
+
+.mobile-card-row:last-of-type {
+    border-bottom: none;
+}
+
+.mobile-card-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary, #6c757d);
+    font-weight: 500;
+}
+
+.mobile-card-row span:last-child {
+    font-size: 0.85rem;
+    color: var(--text-primary, #212529);
+}
+
+.mobile-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color, #e0e0e0);
+    flex-wrap: wrap;
+}
+
+.mobile-card-actions .action-btn {
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+    padding: 0.5rem 0.75rem;
+}
+
+.mobile-card-actions form {
+    flex: 1;
+    min-width: 80px;
+}
+
+.mobile-card-actions form .action-btn {
+    width: 100%;
 }
 
