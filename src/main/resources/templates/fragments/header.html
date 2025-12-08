@@ -59,6 +59,13 @@
             <span th:text="${currentPlanName != null ? currentPlanName : 'Freemium'}">Freemium</span>
         </div>
 
+
+
+        <div th:if="${user != null}" class="logout-button">
+            <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+
+
         <!-- User avatar with initials -->
         <div class="user-avatar" th:title="${user != null ? user.username : 'User'}">
             <span class="user-avatar-initial" th:if="${user != null}" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">U</span>
