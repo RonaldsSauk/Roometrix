@@ -14,6 +14,9 @@
 </head>
 <body>
 
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <div class="dashboard-layout">
     <!-- Sidebar -->
     <div th:replace="fragments/sidebar :: sidebar"></div>
@@ -38,7 +41,7 @@
                                 <strong>Ticket Submitted!</strong> Your support request has been received. Ticket #<span th:text="${ticketId}">12345</span>
                             </div>
 
-                            <form th:action="@{/pages/support/submit}" method="post" enctype="multipart/form-data">
+                            <form th:action="@{/pages/support/submit}" method="post">
 
                                 <div class="row">
                                     <div class="col-md-6">
@@ -58,19 +61,6 @@
                                 </div>
 
                                 <div class="form-group-custom">
-                                    <label class="form-label-custom">Support Category</label>
-                                    <select name="category" class="form-control-custom" required>
-                                        <option value="">Select a category...</option>
-                                        <option value="technical">Technical Issue</option>
-                                        <option value="billing">Billing Question</option>
-                                        <option value="account">Account Management</option>
-                                        <option value="feature">Feature Request</option>
-                                        <option value="bug">Bug Report</option>
-                                        <option value="other">Other</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group-custom">
                                     <label class="form-label-custom">Subject</label>
                                     <input type="text" name="subject" class="form-control-custom" placeholder="Brief description of your issue" required>
                                 </div>
@@ -79,12 +69,6 @@
                                     <label class="form-label-custom">Description</label>
                                     <textarea name="description" class="form-control-custom" rows="6"
                                               placeholder="Please provide as much detail as possible..." required></textarea>
-                                </div>
-
-                                <div class="form-group-custom">
-                                    <label class="form-label-custom">Attach Screenshot or File (optional)</label>
-                                    <input type="file" name="attachment" class="form-control-custom" accept="image/*,.pdf,.doc,.docx">
-                                    <small class="text-secondary">Max file size: 5MB. Accepted: Images, PDF, Word documents</small>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary-custom">Submit Ticket</button>
@@ -103,47 +87,33 @@
                         </div>
                         <div class="card-body-custom">
 
-                            <div class="alert-card info mb-3">
-                                <div class="alert-card-header">
-                                    <div class="alert-card-title" style="font-size: 0.9rem;">Ticket #12847</div>
-                                    <span class="status-badge warning">Open</span>
-                                </div>
+                            <!-- Show message if no tickets -->
+                            <div th:if="${recentTickets == null || recentTickets.isEmpty()}" class="alert-card info mb-3">
                                 <div class="alert-card-body" style="font-size: 0.85rem;">
-                                    Sensor connectivity issue
-                                </div>
-                                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                                    Submitted 2 hours ago
+                                    No support tickets yet. Submit a ticket to get help.
                                 </div>
                             </div>
 
-                            <div class="alert-card mb-3">
+                            <!-- Show actual tickets -->
+                            <div th:each="ticket : ${recentTickets}" class="alert-card mb-3"
+                                 th:classappend="${ticket.status.name() == 'OPEN'} ? 'info' : ''">
                                 <div class="alert-card-header">
-                                    <div class="alert-card-title" style="font-size: 0.9rem;">Ticket #12801</div>
-                                    <span class="status-badge success">Resolved</span>
+                                    <div class="alert-card-title" style="font-size: 0.9rem;">Ticket #<span th:text="${ticket.id}">12345</span></div>
+                                    <span class="status-badge"
+                                          th:classappend="${ticket.status.name() == 'OPEN'} ? 'warning' :
+                                                          (${ticket.status.name() == 'IN_PROGRESS'} ? 'info' : 'success')"
+                                          th:text="${ticket.status}">Open</span>
                                 </div>
-                                <div class="alert-card-body" style="font-size: 0.85rem;">
-                                    Billing question about upgrade
+                                <div class="alert-card-body" style="font-size: 0.85rem;" th:text="${ticket.subject}">
+                                    Ticket subject
                                 </div>
                                 <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                                    Resolved 2 days ago
-                                </div>
-                            </div>
-
-                            <div class="alert-card">
-                                <div class="alert-card-header">
-                                    <div class="alert-card-title" style="font-size: 0.9rem;">Ticket #12756</div>
-                                    <span class="status-badge success">Resolved</span>
-                                </div>
-                                <div class="alert-card-body" style="font-size: 0.85rem;">
-                                    Dashboard display error
-                                </div>
-                                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                                    Resolved 1 week ago
+                                    Submitted <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">date</span>
                                 </div>
                             </div>
 
                             <div class="text-center mt-3">
-                                <a href="/support/tickets" class="btn btn-secondary-custom btn-sm">View All Tickets</a>
+                                <a th:href="@{/pages/support/tickets}" class="btn btn-secondary-custom btn-sm">View All Tickets</a>
                             </div>
 
                         </div>

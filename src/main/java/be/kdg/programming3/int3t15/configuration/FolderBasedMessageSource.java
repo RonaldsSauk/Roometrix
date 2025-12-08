@@ -26,7 +26,7 @@ import java.util.Locale;
  * - messages_user.properties
  * - messages_legal.properties
  * 
- * @author Roometrix Team
+ * @author Paweł Ryfiak
  */
 public class FolderBasedMessageSource implements MessageSource {
     

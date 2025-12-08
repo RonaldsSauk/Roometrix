@@ -9,7 +9,7 @@
 <header th:fragment="header" class="header">
     <div class="header-left">
         <div class="header-logo" id="mobileMenuTrigger">
-            <div class="header-logo-icon">R</div>
+            <img th:src="@{/img/roometrix.png}" alt="Roometrix" class="header-logo-img"/>
             <span th:text="#{app.name}">Roometrix</span>
         </div>
         <div class="header-timestamp">
@@ -22,28 +22,63 @@
             Live Data
         </div>
 
-        <!-- Language Selector -->
-        <div class="header-language">
-            <select class="header-language-select" id="dashboardLanguageSelect" th:aria-label="#{app.language}">
-                <option value="en">EN</option>
-                <option value="nl">NL</option>
-                <option value="fr">FR</option>
-                <option value="de">DE</option>
-            </select>
+        <!-- Language Selector - Improved Dropdown -->
+        <div class="header-language-dropdown" id="languageDropdown">
+            <button type="button" class="language-dropdown-btn" id="languageDropdownBtn" aria-haspopup="true" aria-expanded="false">
+                <span class="language-flag" id="currentLanguageFlag">🇬🇧</span>
+                <span class="language-code" id="currentLanguageCode">EN</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="language-dropdown-menu" id="languageDropdownMenu">
+                <a href="?lang=en" class="language-option" data-lang="en" data-flag="🇬🇧">
+                    <span class="language-flag">🇬🇧</span>
+                    <span class="language-name">English</span>
+                </a>
+                <a href="?lang=nl" class="language-option" data-lang="nl" data-flag="🇳🇱">
+                    <span class="language-flag">🇳🇱</span>
+                    <span class="language-name">Nederlands</span>
+                </a>
+                <a href="?lang=fr" class="language-option" data-lang="fr" data-flag="🇫🇷">
+                    <span class="language-flag">🇫🇷</span>
+                    <span class="language-name">Français</span>
+                </a>
+                <a href="?lang=de" class="language-option" data-lang="de" data-flag="🇩🇪">
+                    <span class="language-flag">🇩🇪</span>
+                    <span class="language-name">Deutsch</span>
+                </a>
+            </div>
         </div>
 
-        <!-- Plan badge - default to Free (subscription plans not implemented yet) -->
-        <div th:if="${user != null}" class="plan-badge">
-            <span th:text="#{header.plan.free}">Free</span>
+        <!-- Plan badge - Admin or current subscription plan -->
+        <div th:if="${user != null and user.role != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}" class="plan-badge plan-badge-admin">
+            <span class="plan-icon">⚡</span>
+            <span>Admin</span>
         </div>
+        <div th:if="${user != null and (user.role == null or !#strings.equalsIgnoreCase(user.role, 'ADMIN'))}" class="plan-badge" th:classappend="${currentPlanName == 'Pro' or currentPlanName == 'Business' or currentPlanName == 'Enterprise'} ? 'plan-badge-premium' : 'plan-badge-free'">
+            <span class="plan-icon" th:text="${currentPlanName == 'Freemium' ? '🆓' : '💎'}">💎</span>
+            <span th:text="${currentPlanName != null ? currentPlanName : 'Freemium'}">Freemium</span>
+        </div>
+
+
+
+        <div th:if="${user != null}" class="logout-button">
+            <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+
+
         <!-- User avatar with initials -->
         <div class="user-avatar" th:title="${user != null ? user.username : 'User'}">
-            <span th:if="${user != null}" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">U</span>
-            <span th:if="${user == null}">U</span>
+            <span class="user-avatar-initial" th:if="${user != null}" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">U</span>
+            <span class="user-avatar-initial" th:if="${user == null}">U</span>
         </div>
     </div>
+    <!-- Current locale from server session -->
+    <script th:inline="javascript">
+        window.currentLocale = /*[[${#locale.language}]]*/ 'en';
+    </script>
     <!-- Live Data Status Script - loaded with header -->
     <script th:src="@{/js/live-data-status.js}"></script>
+    <script th:src="@{/js/language-dropdown.js}"></script>
 </header>
 
 <!-- Admin User Preview Mode Banner -->

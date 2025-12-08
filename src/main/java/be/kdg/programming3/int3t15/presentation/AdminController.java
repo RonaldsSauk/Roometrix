@@ -1,10 +1,11 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.*;
+import be.kdg.programming3.int3t15.domain.Enums.TicketStatus;
 import be.kdg.programming3.int3t15.repository.*;
 import be.kdg.programming3.int3t15.service.EmailService;
-import be.kdg.programming3.int3t15.service.ProductService;
-import be.kdg.programming3.int3t15.service.PlanService;
+import be.kdg.programming3.int3t15.service.PlanServiceImpl;
+import be.kdg.programming3.int3t15.service.ProductServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -29,30 +30,48 @@ public class AdminController {
     private final ProductBulletPointRepository productBulletPointRepository;
     private final PlanRepository planRepository;
     private final PlanBulletPointRepository planBulletPointRepository;
-    private final OfferRepository offerRepository;
     private final UserRepository userRepository;
+    private final UserSettingsRepository userSettingsRepository;
     private final EmailService emailService;
-    private final ProductService productService;
-    private final PlanService planService;
+    private final ProductServiceImpl productServiceImpl;
+    private final PlanServiceImpl planServiceImpl;
+    private final SupportTicketRepository supportTicketRepository;
+    private final FeedbackRepository feedbackRepository;
+    private final SubscriptionRepository subscriptionRepository;
+    private final DeviceRepository deviceRepository;
+    private final AlertRepository alertRepository;
+    private final OfferRepository offerRepository;
 
     public AdminController(ProductRepository productRepository,
                           ProductBulletPointRepository productBulletPointRepository,
                           PlanRepository planRepository,
                           PlanBulletPointRepository planBulletPointRepository,
-                          OfferRepository offerRepository,
                           UserRepository userRepository,
+                          UserSettingsRepository userSettingsRepository,
                           EmailService emailService,
-                          ProductService productService,
-                          PlanService planService) {
+                          ProductServiceImpl productServiceImpl,
+                          PlanServiceImpl planServiceImpl,
+                          SupportTicketRepository supportTicketRepository,
+                          FeedbackRepository feedbackRepository,
+                          SubscriptionRepository subscriptionRepository,
+                          DeviceRepository deviceRepository,
+                          AlertRepository alertRepository,
+                          OfferRepository offerRepository) {
         this.productRepository = productRepository;
         this.productBulletPointRepository = productBulletPointRepository;
         this.planRepository = planRepository;
         this.planBulletPointRepository = planBulletPointRepository;
-        this.offerRepository = offerRepository;
         this.userRepository = userRepository;
+        this.userSettingsRepository = userSettingsRepository;
         this.emailService = emailService;
-        this.productService = productService;
-        this.planService = planService;
+        this.productServiceImpl = productServiceImpl;
+        this.planServiceImpl = planServiceImpl;
+        this.supportTicketRepository = supportTicketRepository;
+        this.feedbackRepository = feedbackRepository;
+        this.subscriptionRepository = subscriptionRepository;
+        this.deviceRepository = deviceRepository;
+        this.alertRepository = alertRepository;
+        this.offerRepository = offerRepository;
     }
 
     /**
@@ -81,13 +100,128 @@ public class AdminController {
 
         log.info("Admin accessing dashboard");
 
-        // Mock data for overview (no database required)
-        long totalProducts = 0;
-        long activeProducts = 0;
-        long totalPlans = 0;
-        long activePlans = 0;
-        long totalUsers = userRepository.count();
-        long activeOffers = 0;
+        // Real data from database with safe fallbacks
+        long totalProducts = safeCount(() -> productRepository.count());
+        long activeProducts = safeCount(() -> (long) productRepository.findByActiveTrue().size());
+        long totalPlans = safeCount(() -> planRepository.count());
+        long activePlans = safeCount(() -> (long) planRepository.findByActiveTrue().size());
+        long totalUsers = safeCount(() -> userRepository.countNonAdminUsers());
+
+        // Offers table may not exist
+        long activeOffers = safeCount(() -> (long) offerRepository.findByActiveTrue().size());
+
+        // Support tickets counts
+        long openTickets = safeCount(() -> supportTicketRepository.countByStatus(be.kdg.programming3.int3t15.domain.Enums.TicketStatus.OPEN));
+        long inProgressTickets = safeCount(() -> supportTicketRepository.countByStatus(be.kdg.programming3.int3t15.domain.Enums.TicketStatus.IN_PROGRESS));
+
+        // Alerts - table may not exist
+        List<Alert> unresolvedAlerts = safeList(() -> alertRepository.findByResolvedFalse());
+        long unresolvedAlertCount = unresolvedAlerts.size();
+
+        // Devices status
+        long totalDevices = safeCount(() -> deviceRepository.count());
+        long onlineDevices = safeCount(() -> (long) deviceRepository.findByStatus("online").size());
+
+        // Recent activity - last 5 support tickets
+        List<SupportTicket> recentTickets = safeList(() -> supportTicketRepository.findAll(
+            org.springframework.data.domain.PageRequest.of(0, 5,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))
+        ).getContent());
+
+        // Recent feedback - last 5
+        List<Feedback> recentFeedback = safeList(() -> feedbackRepository.findAllWithUser().stream()
+            .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+            .limit(5)
+            .collect(java.util.stream.Collectors.toList()));
+
+        // New users today
+        LocalDateTime startOfToday = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        long newUsersToday = safeCount(() -> userRepository.countUsersCreatedAfter(startOfToday));
+
+        // Active subscriptions
+        long activeSubscriptions = safeCount(() -> subscriptionRepository.countActiveSubscriptions());
+        long totalSubscriptions = safeCount(() -> subscriptionRepository.count());
+
+        // ============ INCOME CALCULATIONS ============
+        LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+        List<Subscription> allSubscriptions = safeList(() -> subscriptionRepository.findAll());
+        List<Device> allDevices = safeList(() -> deviceRepository.findAll());
+
+        java.math.BigDecimal subscriptionIncomeThisMonth = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal totalSubscriptionIncome = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal productIncomeThisMonth = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal totalProductIncome = java.math.BigDecimal.ZERO;
+
+        for (Subscription sub : allSubscriptions) {
+            if (sub.getPlan() != null && sub.getPlan().getPrice() != null) {
+                java.math.BigDecimal planPrice = sub.getPlan().getPrice();
+                if (sub.getPlan().getDiscount() != null && sub.getPlan().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    planPrice = planPrice.multiply(java.math.BigDecimal.ONE.subtract(sub.getPlan().getDiscount()));
+                }
+                totalSubscriptionIncome = totalSubscriptionIncome.add(planPrice);
+                if (sub.getCreatedAt() != null && sub.getCreatedAt().isAfter(startOfMonth) && sub.getCreatedAt().isBefore(endOfMonth)) {
+                    subscriptionIncomeThisMonth = subscriptionIncomeThisMonth.add(planPrice);
+                }
+            }
+        }
+
+        for (Device device : allDevices) {
+            if (device.getProduct() != null && device.getProduct().getBasePrice() != null) {
+                java.math.BigDecimal productPrice = device.getProduct().getBasePrice();
+                if (device.getProduct().getDiscount() != null && device.getProduct().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    productPrice = productPrice.multiply(java.math.BigDecimal.ONE.subtract(device.getProduct().getDiscount()));
+                }
+                totalProductIncome = totalProductIncome.add(productPrice);
+                if (device.getCreatedAt() != null && device.getCreatedAt().isAfter(startOfMonth) && device.getCreatedAt().isBefore(endOfMonth)) {
+                    productIncomeThisMonth = productIncomeThisMonth.add(productPrice);
+                }
+            }
+        }
+
+        java.math.BigDecimal totalIncomeThisMonth = subscriptionIncomeThisMonth.add(productIncomeThisMonth);
+        java.math.BigDecimal totalIncomeAllTime = totalSubscriptionIncome.add(totalProductIncome);
+
+        // Income per month for chart (last 6 months)
+        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        List<String> incomeMonths = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> subscriptionIncomePerMonth = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> productIncomePerMonth = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> totalIncomePerMonth = new java.util.ArrayList<>();
+
+        for (int i = 5; i >= 0; i--) {
+            LocalDateTime monthStart = LocalDateTime.now().minusMonths(i).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+            LocalDateTime monthEnd = monthStart.plusMonths(1);
+            incomeMonths.add(monthNames[monthStart.getMonthValue() - 1]);
+
+            java.math.BigDecimal subIncome = java.math.BigDecimal.ZERO;
+            for (Subscription sub : allSubscriptions) {
+                if (sub.getCreatedAt() != null && sub.getPlan() != null && sub.getPlan().getPrice() != null &&
+                    sub.getCreatedAt().isAfter(monthStart) && sub.getCreatedAt().isBefore(monthEnd)) {
+                    java.math.BigDecimal price = sub.getPlan().getPrice();
+                    if (sub.getPlan().getDiscount() != null && sub.getPlan().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(sub.getPlan().getDiscount()));
+                    }
+                    subIncome = subIncome.add(price);
+                }
+            }
+            subscriptionIncomePerMonth.add(subIncome);
+
+            java.math.BigDecimal prodIncome = java.math.BigDecimal.ZERO;
+            for (Device device : allDevices) {
+                if (device.getCreatedAt() != null && device.getProduct() != null && device.getProduct().getBasePrice() != null &&
+                    device.getCreatedAt().isAfter(monthStart) && device.getCreatedAt().isBefore(monthEnd)) {
+                    java.math.BigDecimal price = device.getProduct().getBasePrice();
+                    if (device.getProduct().getDiscount() != null && device.getProduct().getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(device.getProduct().getDiscount()));
+                    }
+                    prodIncome = prodIncome.add(price);
+                }
+            }
+            productIncomePerMonth.add(prodIncome);
+            totalIncomePerMonth.add(subIncome.add(prodIncome));
+        }
 
         model.addAttribute("totalProducts", totalProducts);
         model.addAttribute("activeProducts", activeProducts);
@@ -95,8 +229,53 @@ public class AdminController {
         model.addAttribute("activePlans", activePlans);
         model.addAttribute("totalUsers", totalUsers);
         model.addAttribute("activeOffers", activeOffers);
+        model.addAttribute("openTickets", openTickets);
+        model.addAttribute("inProgressTickets", inProgressTickets);
+        model.addAttribute("unresolvedAlertCount", unresolvedAlertCount);
+        model.addAttribute("unresolvedAlerts", unresolvedAlerts.stream().limit(5).collect(java.util.stream.Collectors.toList()));
+        model.addAttribute("totalDevices", totalDevices);
+        model.addAttribute("onlineDevices", onlineDevices);
+        model.addAttribute("recentTickets", recentTickets);
+        model.addAttribute("recentFeedback", recentFeedback);
+        model.addAttribute("newUsersToday", newUsersToday);
+        model.addAttribute("activeSubscriptions", activeSubscriptions);
+        model.addAttribute("totalSubscriptions", totalSubscriptions);
+
+        // Income data
+        model.addAttribute("subscriptionIncomeThisMonth", subscriptionIncomeThisMonth);
+        model.addAttribute("productIncomeThisMonth", productIncomeThisMonth);
+        model.addAttribute("totalIncomeThisMonth", totalIncomeThisMonth);
+        model.addAttribute("totalIncomeAllTime", totalIncomeAllTime);
+        model.addAttribute("incomeMonths", incomeMonths);
+        model.addAttribute("subscriptionIncomePerMonth", subscriptionIncomePerMonth);
+        model.addAttribute("productIncomePerMonth", productIncomePerMonth);
+        model.addAttribute("totalIncomePerMonth", totalIncomePerMonth);
 
         return "admin/admin-dashboard";
+    }
+
+    /**
+     * Safe count helper - returns 0 if table doesn't exist or query fails
+     */
+    private long safeCount(java.util.function.Supplier<Long> supplier) {
+        try {
+            return supplier.get();
+        } catch (Exception e) {
+            log.warn("Failed to get count: {}", e.getMessage());
+            return 0;
+        }
+    }
+
+    /**
+     * Safe list helper - returns empty list if table doesn't exist or query fails
+     */
+    private <T> List<T> safeList(java.util.function.Supplier<List<T>> supplier) {
+        try {
+            return supplier.get();
+        } catch (Exception e) {
+            log.warn("Failed to get list: {}", e.getMessage());
+            return new java.util.ArrayList<>();
+        }
     }
 
     /**
@@ -111,7 +290,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         // Load all products (including inactive) from database
-        List<Product> products = productService.getAllProducts();
+        List<Product> products = productServiceImpl.getAllProducts();
         model.addAttribute("products", products);
         model.addAttribute("user", user);
 
@@ -140,7 +319,7 @@ public class AdminController {
             Product product = new Product(title, pricePerMonth, shortDescription);
             product.setActive(active);
             product.setDiscount(discount);
-            productService.saveProduct(product);
+            productServiceImpl.saveProduct(product);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + title + "' created successfully!");
             log.info("Admin {} created product: {}", user.getEmail(), title);
@@ -171,7 +350,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             product.setName(title);
@@ -180,7 +359,7 @@ public class AdminController {
             product.setDiscount(discount);
             product.setActive(active);
 
-            productService.saveProduct(product);
+            productServiceImpl.saveProduct(product);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + title + "' updated successfully!");
             log.info("Admin {} updated product: {}", user.getEmail(), title);
@@ -206,11 +385,11 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             String productTitle = product.getName();
-            productService.deleteProduct(productId);
+            productServiceImpl.deleteProduct(productId);
 
             redirectAttributes.addFlashAttribute("success", "Product '" + productTitle + "' deleted successfully!");
             log.info("Admin {} deleted product: {}", user.getEmail(), productTitle);
@@ -236,11 +415,11 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             product.setActive(!product.isActive());
-            productService.saveProduct(product);
+            productServiceImpl.saveProduct(product);
 
             String status = product.isActive() ? "activated" : "deactivated";
             redirectAttributes.addFlashAttribute("success", "Product '" + product.getName() + "' " + status + "!");
@@ -269,7 +448,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product product = productService.getProductById(productId)
+            Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             ProductBulletPoint bulletPoint = new ProductBulletPoint(product, text, displayOrder);
@@ -317,7 +496,7 @@ public class AdminController {
     @GetMapping("/products/{id}/bullet-points")
     @ResponseBody
     public List<ProductBulletPoint> getProductBulletPoints(@PathVariable Long id) {
-        Product product = productService.getProductById(id).orElse(null);
+        Product product = productServiceImpl.getProductById(id).orElse(null);
         if (product != null) {
             return product.getBulletPoints();
         }
@@ -336,9 +515,9 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         // Load all subscription plans (including inactive) from database
-        List<Plan> plans = planService.getAllPlans();
+        List<Plan> plans = planServiceImpl.getAllPlans();
         model.addAttribute("plans", plans);
-        model.addAttribute("planService", planService); // For icon helper
+        model.addAttribute("planService", planServiceImpl); // For icon helper
         model.addAttribute("user", user);
 
         log.info("Admin {} viewing subscription plans management with {} plans", user.getEmail(), plans.size());
@@ -365,7 +544,7 @@ public class AdminController {
         try {
             Plan plan = new Plan(title, pricePerMonth, shortDescription);
             plan.setActive(active);
-            plan.setDiscount(discount); planService.savePlan(plan);
+            plan.setDiscount(discount); planServiceImpl.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' created successfully!");
             log.info("Admin {} created subscription plan: {}", user.getEmail(), title);
@@ -396,14 +575,14 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
             plan.setName(title);
             plan.setPrice(pricePerMonth);
             plan.setDescription(shortDescription);
             plan.setDiscount(discount);
-            plan.setActive(active); planService.savePlan(plan);
+            plan.setActive(active); planServiceImpl.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' updated successfully!");
             log.info("Admin {} updated subscription plan: {}", user.getEmail(), title);
@@ -429,10 +608,10 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            String planTitle = plan.getName(); planService.deletePlan(planId);
+            String planTitle = plan.getName(); planServiceImpl.deletePlan(planId);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + planTitle + "' deleted successfully!");
             log.info("Admin {} deleted subscription plan: {}", user.getEmail(), planTitle);
@@ -458,10 +637,10 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            plan.setActive(!plan.isActive()); planService.savePlan(plan);
+            plan.setActive(!plan.isActive()); planServiceImpl.savePlan(plan);
 
             String status = plan.isActive() ? "activated" : "deactivated";
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + plan.getName() + "' " + status + "!");
@@ -488,7 +667,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan original = planService.getPlanById(id)
+            Plan original = planServiceImpl.getPlanById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
             Plan duplicate = new Plan(
@@ -497,7 +676,7 @@ public class AdminController {
                 original.getDescription()
             );
             duplicate.setActive(original.isActive());
-            duplicate.setDiscount(original.getDiscount()); planService.savePlan(duplicate);
+            duplicate.setDiscount(original.getDiscount()); planServiceImpl.savePlan(duplicate);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + original.getName() + "' duplicated successfully!");
             log.info("Admin {} duplicated subscription plan: {}", user.getEmail(), original.getName());
@@ -525,7 +704,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Plan plan = planService.getPlanById(planId)
+            Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
             PlanBulletPoint bulletPoint = new PlanBulletPoint(plan, text, displayOrder); planBulletPointRepository.save(bulletPoint);
@@ -571,7 +750,7 @@ public class AdminController {
     @GetMapping("/subscription-plans/{id}/bullet-points")
     @ResponseBody
     public List<PlanBulletPoint> getPlanBulletPoints(@PathVariable Long id) {
-        Plan plan = planService.getPlanById(id).orElse(null);
+        Plan plan = planServiceImpl.getPlanById(id).orElse(null);
         if (plan != null) {
             return plan.getBulletPoints();
         }
@@ -579,7 +758,7 @@ public class AdminController {
     }
 
     /**
-     * Sales Analytics Page
+     * Product & Plan Popularity Analytics Page
      */
     @GetMapping("/analytics")
     public String showAnalyticsPage(HttpSession session, Model model) {
@@ -587,37 +766,131 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        log.info("Admin accessing analytics page");
+        log.info("Admin accessing plan/product popularity analytics page");
 
-        // Placeholder data - will be replaced with actual analytics
-        model.addAttribute("totalRevenue", 0);
-        model.addAttribute("monthlyRevenue", 0);
-        model.addAttribute("activeSubscriptions", 0);
+        // Get all plans with subscription counts
+        List<Plan> allPlans = safeList(() -> planRepository.findAll());
+        List<Subscription> allSubscriptions = safeList(() -> subscriptionRepository.findAll());
+        List<Product> allProducts = safeList(() -> productRepository.findAll());
+        List<Device> allDevices = safeList(() -> deviceRepository.findAll());
 
-        return "admin/admin-analytics";
-    }
+        // Build plan statistics
+        List<java.util.Map<String, Object>> planStats = new java.util.ArrayList<>();
+        List<String> planNames = new java.util.ArrayList<>();
+        List<Long> planSubscriberCounts = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> planRevenues = new java.util.ArrayList<>();
 
-    /**
-     * Offers/Promotions Management Page
-     */
-    @GetMapping("/promotions")
-    public String showPromotionsPage(HttpSession session, Model model) {
-        if (!checkAdmin(session, model)) {
-            return "redirect:/login";
+        for (Plan plan : allPlans) {
+            java.util.Map<String, Object> stat = new java.util.HashMap<>();
+            stat.put("id", plan.getId());
+            stat.put("name", plan.getName());
+            stat.put("price", plan.getPrice());
+            stat.put("active", plan.isActive());
+
+            // Count subscriptions for this plan
+            long subCount = allSubscriptions.stream()
+                .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId()))
+                .count();
+            stat.put("subscriberCount", subCount);
+
+            // Count active subscriptions
+            long activeCount = allSubscriptions.stream()
+                .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId())
+                    && s.getStatus() != null && s.getStatus().name().equals("ACTIVE"))
+                .count();
+            stat.put("activeCount", activeCount);
+
+            // Calculate revenue from this plan
+            java.math.BigDecimal revenue = java.math.BigDecimal.ZERO;
+            for (Subscription sub : allSubscriptions) {
+                if (sub.getPlan() != null && sub.getPlan().getId().equals(plan.getId()) && plan.getPrice() != null) {
+                    java.math.BigDecimal price = plan.getPrice();
+                    if (plan.getDiscount() != null && plan.getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(plan.getDiscount()));
+                    }
+                    revenue = revenue.add(price);
+                }
+            }
+            stat.put("revenue", revenue);
+
+            planStats.add(stat);
+            planNames.add(plan.getName());
+            planSubscriberCounts.add(subCount);
+            planRevenues.add(revenue);
         }
 
-        log.info("Admin accessing promotions page");
+        // Sort by subscriber count descending
+        planStats.sort((a, b) -> Long.compare((Long) b.get("subscriberCount"), (Long) a.get("subscriberCount")));
 
-        // Mock empty lists (no database required)
-        List<Offer> offers = new java.util.ArrayList<>();
-        List<Product> products = new java.util.ArrayList<>();
-        List<Plan> plans = new java.util.ArrayList<>();
+        // Build product statistics
+        List<java.util.Map<String, Object>> productStats = new java.util.ArrayList<>();
+        List<String> productNames = new java.util.ArrayList<>();
+        List<Long> productSoldCounts = new java.util.ArrayList<>();
+        List<java.math.BigDecimal> productRevenues = new java.util.ArrayList<>();
 
-        model.addAttribute("offers", offers);
-        model.addAttribute("products", products);
-        model.addAttribute("plans", plans);
+        for (Product product : allProducts) {
+            java.util.Map<String, Object> stat = new java.util.HashMap<>();
+            stat.put("id", product.getId());
+            stat.put("name", product.getName());
+            stat.put("price", product.getBasePrice());
+            stat.put("active", product.isActive());
 
-        return "admin/admin-promotions";
+            // Count devices sold for this product
+            long soldCount = allDevices.stream()
+                .filter(d -> d.getProduct() != null && d.getProduct().getId().equals(product.getId()))
+                .count();
+            stat.put("soldCount", soldCount);
+
+            // Calculate revenue from this product
+            java.math.BigDecimal revenue = java.math.BigDecimal.ZERO;
+            for (Device device : allDevices) {
+                if (device.getProduct() != null && device.getProduct().getId().equals(product.getId()) && product.getBasePrice() != null) {
+                    java.math.BigDecimal price = product.getBasePrice();
+                    if (product.getDiscount() != null && product.getDiscount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        price = price.multiply(java.math.BigDecimal.ONE.subtract(product.getDiscount()));
+                    }
+                    revenue = revenue.add(price);
+                }
+            }
+            stat.put("revenue", revenue);
+
+            productStats.add(stat);
+            productNames.add(product.getName() != null ? product.getName() : "Unknown");
+            productSoldCounts.add(soldCount);
+            productRevenues.add(revenue);
+        }
+
+        // Sort by sold count descending
+        productStats.sort((a, b) -> Long.compare((Long) b.get("soldCount"), (Long) a.get("soldCount")));
+
+        // Summary stats
+        long totalPlanSubscriptions = allSubscriptions.size();
+        long totalProductsSold = allDevices.stream().filter(d -> d.getProduct() != null).count();
+
+        java.math.BigDecimal totalPlanRevenue = planRevenues.stream()
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        java.math.BigDecimal totalProductRevenue = productRevenues.stream()
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+        // Add to model
+        model.addAttribute("planStats", planStats);
+        model.addAttribute("productStats", productStats);
+        model.addAttribute("totalPlans", allPlans.size());
+        model.addAttribute("totalProducts", allProducts.size());
+        model.addAttribute("totalPlanSubscriptions", totalPlanSubscriptions);
+        model.addAttribute("totalProductsSold", totalProductsSold);
+        model.addAttribute("totalPlanRevenue", totalPlanRevenue);
+        model.addAttribute("totalProductRevenue", totalProductRevenue);
+
+        // Chart data
+        model.addAttribute("planNames", planNames);
+        model.addAttribute("planSubscriberCounts", planSubscriberCounts);
+        model.addAttribute("planRevenues", planRevenues);
+        model.addAttribute("productNames", productNames);
+        model.addAttribute("productSoldCounts", productSoldCounts);
+        model.addAttribute("productRevenues", productRevenues);
+
+        return "admin/admin-analytics";
     }
 
     /**
@@ -631,59 +904,251 @@ public class AdminController {
 
         log.info("Admin accessing notifications page");
 
-        List<User> allUsers = userRepository.findAll();
-        model.addAttribute("totalUsers", allUsers.size());
+       // Get total registered users (excluding admins)
+        long totalUsers = safeCount(() -> userRepository.countNonAdminUsers());
+
+        // Get count of users with email notifications enabled (excluding admins)
+        List<UserSettings> usersWithNotifications = userSettingsRepository.findAllWithEmailNotificationsEnabled();
+        long usersWithNotificationsEnabled = usersWithNotifications.stream()
+                .filter(us -> us.getUser() != null && !"ADMIN".equalsIgnoreCase(us.getUser().getRole()))
+                .count();
+
+        model.addAttribute("totalUsers", totalUsers);
+        model.addAttribute("usersWithNotificationsEnabled", usersWithNotificationsEnabled);
 
         return "admin/admin-notifications";
     }
 
-    /**
-     * FAQ Editor Page
-     */
-    @GetMapping("/faq-editor")
-    public String showFaqEditorPage(HttpSession session, Model model) {
-        if (!checkAdmin(session, model)) {
-            return "redirect:/login";
-        }
-
-        log.info("Admin accessing FAQ editor page");
-
-        // Mock empty FAQ list (no database required)
-        model.addAttribute("faqs", new java.util.ArrayList<>());
-
-        return "admin/admin-faq-editor";
-    }
 
     /**
-     * Support Tickets Page
+     * Support Tickets Page with pagination
      */
     @GetMapping("/support-tickets")
-    public String showSupportTicketsPage(HttpSession session, Model model) {
+    public String showSupportTicketsPage(HttpSession session, Model model,
+                                         @RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "10") int size,
+                                         @RequestParam(required = false) String status) {
         if (!checkAdmin(session, model)) {
             return "redirect:/login";
         }
 
-        log.info("Admin accessing support tickets page");
+        log.info("Admin accessing support tickets page (page={}, size={}, status={})", page, size, status);
 
-        // Mock empty tickets list (no database required)
-        model.addAttribute("tickets", new java.util.ArrayList<>());
+        // Get all tickets from database
+        List<SupportTicket> allTickets = supportTicketRepository.findAllByOrderByCreatedAtDesc();
+
+        // Filter by status if specified
+        List<SupportTicket> filteredTickets;
+        if (status != null && !status.isEmpty() && !status.equals("all")) {
+            try {
+                TicketStatus ticketStatus = TicketStatus.valueOf(status.toUpperCase());
+                filteredTickets = allTickets.stream()
+                        .filter(t -> t.getStatus() == ticketStatus)
+                        .collect(java.util.stream.Collectors.toList());
+            } catch (IllegalArgumentException e) {
+                filteredTickets = allTickets;
+            }
+        } else {
+            filteredTickets = allTickets;
+        }
+
+        // Manual pagination
+        int totalItems = filteredTickets.size();
+        int totalPages = (int) Math.ceil((double) totalItems / size);
+        int start = page * size;
+        int end = Math.min(start + size, totalItems);
+
+        List<SupportTicket> pagedTickets = start < totalItems
+                ? filteredTickets.subList(start, end)
+                : new java.util.ArrayList<>();
+
+        model.addAttribute("tickets", pagedTickets);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalItems", totalItems);
+        model.addAttribute("pageSize", size);
+        model.addAttribute("currentStatus", status != null ? status : "all");
+
+        // Get ticket counts by status
+        long openCount = supportTicketRepository.countByStatus(TicketStatus.OPEN);
+        long inProgressCount = supportTicketRepository.countByStatus(TicketStatus.IN_PROGRESS);
+        long resolvedCount = supportTicketRepository.countByStatus(TicketStatus.RESOLVED);
+        model.addAttribute("openCount", openCount);
+        model.addAttribute("inProgressCount", inProgressCount);
+        model.addAttribute("resolvedCount", resolvedCount);
 
         return "admin/admin-support-tickets";
     }
 
     /**
-     * Feedback Page
+     * Update ticket status
+     */
+    @PostMapping("/support-tickets/{id}/status")
+    public String updateTicketStatus(@PathVariable Long id,
+                                     @RequestParam String status,
+                                     HttpSession session,
+                                     RedirectAttributes redirectAttributes) {
+        if (!checkAdmin(session, new ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        User admin = (User) session.getAttribute("loggedInUser");
+
+        try {
+            SupportTicket ticket = supportTicketRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Ticket not found"));
+
+            TicketStatus newStatus = TicketStatus.valueOf(status.toUpperCase());
+            ticket.setStatus(newStatus);
+            supportTicketRepository.save(ticket);
+
+            log.info("Admin {} updated ticket {} status to {}", admin.getEmail(), id, newStatus);
+            redirectAttributes.addFlashAttribute("success", "Ticket #" + id + " status updated to " + newStatus);
+        } catch (Exception e) {
+            log.error("Error updating ticket status", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to update ticket status: " + e.getMessage());
+        }
+
+        return "redirect:/admin/support-tickets";
+    }
+
+    /**
+     * Send email response to ticket user
+     */
+    @PostMapping("/support-tickets/{id}/respond")
+    public String respondToTicket(@PathVariable Long id,
+                                  @RequestParam String responseMessage,
+                                  @RequestParam(required = false, defaultValue = "false") boolean markResolved,
+                                  HttpSession session,
+                                  RedirectAttributes redirectAttributes) {
+        if (!checkAdmin(session, new ExtendedModelMap())) {
+            return "redirect:/login";
+        }
+
+        User admin = (User) session.getAttribute("loggedInUser");
+
+        try {
+            SupportTicket ticket = supportTicketRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Ticket not found"));
+
+            // Send email to the user
+            String subject = "Re: " + ticket.getSubject() + " [Ticket #" + id + "]";
+            String emailBody = "Dear Customer,\n\n" +
+                    "Thank you for contacting Roometrix Support regarding your ticket:\n\n" +
+                    "Subject: " + ticket.getSubject() + "\n" +
+                    "Your message: " + ticket.getDescription() + "\n\n" +
+                    "--- Our Response ---\n\n" +
+                    responseMessage + "\n\n" +
+                    "---\n\n" +
+                    "If you have any further questions, please don't hesitate to contact us.\n\n" +
+                    "Best regards,\n" +
+                    "Roometrix Support Team";
+
+            emailService.sendEmail(ticket.getUserEmail(), subject, emailBody);
+
+            // Update ticket status
+            if (markResolved) {
+                ticket.setStatus(TicketStatus.RESOLVED);
+            } else if (ticket.getStatus() == TicketStatus.OPEN) {
+                ticket.setStatus(TicketStatus.IN_PROGRESS);
+            }
+            supportTicketRepository.save(ticket);
+
+            log.info("Admin {} responded to ticket {} (resolved: {})", admin.getEmail(), id, markResolved);
+            redirectAttributes.addFlashAttribute("success", "Response sent to " + ticket.getUserEmail() +
+                    (markResolved ? " and ticket marked as resolved" : ""));
+        } catch (Exception e) {
+            log.error("Error responding to ticket", e);
+            redirectAttributes.addFlashAttribute("error", "Failed to send response: " + e.getMessage());
+        }
+
+        return "redirect:/admin/support-tickets";
+    }
+
+    /**
+     * Get ticket details (for AJAX)
+     */
+    @GetMapping("/support-tickets/{id}")
+    @ResponseBody
+    public java.util.Map<String, Object> getTicketDetails(@PathVariable Long id, HttpSession session) {
+        java.util.Map<String, Object> response = new java.util.HashMap<>();
+
+        User admin = (User) session.getAttribute("loggedInUser");
+        if (admin == null || !"ADMIN".equalsIgnoreCase(admin.getRole())) {
+            response.put("error", "Unauthorized");
+            return response;
+        }
+
+        try {
+            SupportTicket ticket = supportTicketRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Ticket not found"));
+
+            response.put("id", ticket.getId());
+            response.put("subject", ticket.getSubject());
+            response.put("description", ticket.getDescription());
+            response.put("status", ticket.getStatus().name());
+            response.put("userEmail", ticket.getUserEmail());
+            response.put("createdAt", ticket.getCreatedAt().toString());
+            response.put("updatedAt", ticket.getUpdatedAt() != null ? ticket.getUpdatedAt().toString() : null);
+        } catch (Exception e) {
+            response.put("error", e.getMessage());
+        }
+
+        return response;
+    }
+
+    /**
+     * Feedback Page with pagination
      */
     @GetMapping("/feedback")
-    public String showFeedbackPage(HttpSession session, Model model) {
+    public String showFeedbackPage(HttpSession session, Model model,
+                                   @RequestParam(defaultValue = "0") int page,
+                                   @RequestParam(defaultValue = "10") int size) {
         if (!checkAdmin(session, model)) {
             return "redirect:/login";
         }
 
-        log.info("Admin accessing feedback page");
+        log.info("Admin accessing feedback page (page={}, size={})", page, size);
 
-        // Mock empty feedback list (no database required)
-        model.addAttribute("feedbacks", new java.util.ArrayList<>());
+        // Get all feedback from database with users eagerly loaded
+        List<Feedback> allFeedbacks = feedbackRepository.findAllWithUser();
+
+        // Calculate statistics (on all data)
+        int totalFeedback = allFeedbacks.size();
+        double avgRating = allFeedbacks.stream()
+                .mapToInt(Feedback::getRating)
+                .average()
+                .orElse(0.0);
+
+        // Count this month's feedback
+        LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
+        long thisMonthCount = allFeedbacks.stream()
+                .filter(f -> f.getCreatedAt().isAfter(startOfMonth))
+                .count();
+
+        // Calculate positive percentage (rating >= 4)
+        long positiveCount = allFeedbacks.stream()
+                .filter(f -> f.getRating() >= 4)
+                .count();
+        int positivePercentage = totalFeedback > 0 ? (int) ((positiveCount * 100) / totalFeedback) : 0;
+
+        // Manual pagination
+        int totalPages = (int) Math.ceil((double) totalFeedback / size);
+        int start = page * size;
+        int end = Math.min(start + size, totalFeedback);
+
+        List<Feedback> pagedFeedbacks = start < totalFeedback
+                ? allFeedbacks.subList(start, end)
+                : new java.util.ArrayList<>();
+
+        model.addAttribute("feedbacks", pagedFeedbacks);
+        model.addAttribute("totalFeedback", totalFeedback);
+        model.addAttribute("avgRating", String.format("%.1f", avgRating));
+        model.addAttribute("thisMonthCount", thisMonthCount);
+        model.addAttribute("positivePercentage", positivePercentage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("pageSize", size);
 
         return "admin/admin-feedback";
     }
@@ -702,7 +1167,7 @@ public class AdminController {
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
-            Product original = productService.getProductById(id)
+            Product original = productServiceImpl.getProductById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             Product duplicate = new Product(
@@ -713,7 +1178,7 @@ public class AdminController {
             duplicate.setActive(original.isActive());
             duplicate.setDiscount(original.getDiscount()); // Copy discount!
 
-            productService.saveProduct(duplicate);
+            productServiceImpl.saveProduct(duplicate);
 
             log.info("Admin {} duplicated product: {}", user.getEmail(), original.getName());
             redirectAttributes.addFlashAttribute("success", "Product '" + original.getName() + "' duplicated successfully!");
@@ -726,60 +1191,42 @@ public class AdminController {
     }
 
 
+
     /**
-     * Add new offer
+     * Preview email - sends to Roometrix for review
      */
-    @PostMapping("/promotions/add")
-    public String addOffer(@RequestParam String title,
-                          @RequestParam String description,
-                          @RequestParam BigDecimal discountPercent,
-                          @RequestParam String validFrom,
-                          @RequestParam String validUntil,
-                          @RequestParam String targetType,
-                          @RequestParam(required = false) Long targetId,
-                          HttpSession session,
-                          RedirectAttributes redirectAttributes) {
+    @PostMapping("/notifications/preview")
+    public String previewNotification(@RequestParam String recipientType,
+                                      @RequestParam String subject,
+                                      @RequestParam String message,
+                                      HttpSession session,
+                                      RedirectAttributes redirectAttributes) {
         if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
             return "redirect:/login";
         }
 
-        Offer offer = new Offer(
-            title,
-            description,
-            discountPercent,
-            LocalDateTime.parse(validFrom),
-            LocalDateTime.parse(validUntil),
-            targetType,
-            targetId
-        );
-        offerRepository.save(offer);
+        try {
+            // Send preview to Roometrix email
+            String previewSubject = "[PREVIEW] " + subject;
+            String previewMessage = "=== EMAIL PREVIEW ===\n" +
+                    "Recipients: " + recipientType + "\n" +
+                    "Subject: " + subject + "\n" +
+                    "========================\n\n" + message;
 
-        log.info("Admin added new offer: {}", title);
-        redirectAttributes.addFlashAttribute("success", "Offer added successfully");
+            emailService.sendEmail("roometrixcompany@gmail.com", previewSubject, previewMessage);
 
-        return "redirect:/admin/promotions";
-    }
-
-    /**
-     * Delete offer (disabled - frontend only)
-     */
-    // @PostMapping("/promotions/{id}/delete")
-    public String deleteOffer(@PathVariable Long id,
-                             HttpSession session,
-                             RedirectAttributes redirectAttributes) {
-        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
-            return "redirect:/login";
+            log.info("Admin sent preview email to Roometrix");
+            redirectAttributes.addFlashAttribute("success", "Preview email sent to roometrixcompany@gmail.com");
+        } catch (Exception e) {
+            log.error("Failed to send preview email: {}", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Failed to send preview: " + e.getMessage());
         }
 
-        offerRepository.deleteById(id);
-        log.info("Admin deleted offer with ID: {}", id);
-        redirectAttributes.addFlashAttribute("success", "Offer deleted successfully");
-
-        return "redirect:/admin/promotions";
+        return "redirect:/admin/notifications";
     }
 
     /**
-     * Send email notification
+     * Send email notification to users with email notifications enabled
      */
     @PostMapping("/notifications/send")
     public String sendNotification(@RequestParam String recipientType,
@@ -791,25 +1238,31 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        List<User> recipients;
-        if ("all".equals(recipientType)) {
-            recipients = userRepository.findAll();
-        } else {
-            // For now, send to all - can be extended to filter by subscription type
-            recipients = userRepository.findAll();
-        }
+        // Get users with email notifications enabled
+        List<UserSettings> usersWithNotifications = userSettingsRepository.findAllWithEmailNotificationsEnabled();
 
         int sentCount = 0;
-        for (User recipient : recipients) {
+        int skippedCount = 0;
+
+        for (UserSettings userSettings : usersWithNotifications) {
+            User recipient = userSettings.getUser();
+
+            // Skip admin users
+            if ("ADMIN".equalsIgnoreCase(recipient.getRole())) {
+                skippedCount++;
+                continue;
+            }
+
             try {
-                //emailService.sendEmail(recipient.getEmail(), subject, message);
+                emailService.sendEmail(recipient.getEmail(), subject, message);
                 sentCount++;
+                log.debug("Sent notification to: {}", recipient.getEmail());
             } catch (Exception e) {
                 log.error("Failed to send email to {}: {}", recipient.getEmail(), e.getMessage());
             }
         }
 
-        log.info("Admin sent notification to {} users", sentCount);
+        log.info("Admin sent notification to {} users ({} skipped)", sentCount, skippedCount);
         redirectAttributes.addFlashAttribute("success", "Notification sent to " + sentCount + " users");
 
         return "redirect:/admin/notifications";

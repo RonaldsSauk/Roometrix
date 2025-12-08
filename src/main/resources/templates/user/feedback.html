@@ -10,13 +10,16 @@
     <link rel="stylesheet" th:href="@{/css/layout.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
-
-    </head>
+    <link rel="stylesheet" th:href="@{/css/feedback.css}">
+</head>
 <body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="dashboard-layout">
     <!-- Sidebar navigation -->
-<div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="fragments/sidebar :: sidebar"></div>
 
     <div class="main-content-wrapper">
         <div th:replace="fragments/header :: header"></div>
@@ -28,7 +31,7 @@
 
                     <h2 class="mb-4 text-center">Give Us Your Feedback</h2>
                     <p class="text-center text-secondary mb-4">
-                        We value your opinion! Help us improve Roometrix by sharing your experience.
+                        We value your opinion! Help us improve Roometrix by rating different aspects of our service.
                     </p>
 
                     <!-- Success Message -->
@@ -41,49 +44,103 @@
                         <div class="card-body-custom">
                             <form th:action="@{/pages/feedback}" method="post">
 
-                                <!-- Star Rating -->
-                                <div class="form-group-custom text-center">
-                                    <label class="form-label-custom">How would you rate Roometrix?</label>
-                                    <div class="star-rating d-flex justify-content-center gap-2" id="starRating">
+                                <!-- Overall Experience -->
+                                <div class="feedback-category">
+                                    <h5>🌟 Overall Experience</h5>
+                                    <p>How would you rate your overall experience with Roometrix?</p>
+                                    <div class="star-rating" data-category="overall">
                                         <span class="star" data-rating="5">★</span>
                                         <span class="star" data-rating="4">★</span>
                                         <span class="star" data-rating="3">★</span>
                                         <span class="star" data-rating="2">★</span>
                                         <span class="star" data-rating="1">★</span>
                                     </div>
-                                    <input type="hidden" name="rating" id="ratingInput" value="0" required>
-                                    <small class="text-secondary d-block mt-2">Click to rate from 1 to 5 stars</small>
+                                    <input type="hidden" name="ratingOverall" id="ratingOverall" value="0">
+                                    <div class="rating-label" id="labelOverall">Click to rate</div>
+                                    <div class="comment-input">
+                                        <label>What do you like most about Roometrix?</label>
+                                        <textarea name="commentOverall" class="form-control-custom" rows="2"
+                                                  placeholder="Share what you appreciate about our service..."></textarea>
+                                    </div>
                                 </div>
 
-                                <!-- Feedback Category -->
-                                <div class="form-group-custom">
-                                    <label class="form-label-custom">Feedback Category</label>
-                                    <select name="category" class="form-control-custom" required>
-                                        <option value="">Select a category...</option>
-                                        <option value="general">General Feedback</option>
-                                        <option value="feature">Feature Request</option>
-                                        <option value="bug">Bug Report</option>
-                                        <option value="performance">Performance</option>
-                                        <option value="ui">User Interface</option>
-                                        <option value="support">Customer Support</option>
-                                    </select>
+                                <!-- Product Satisfaction -->
+                                <div class="feedback-category">
+                                    <h5>📦 Product Satisfaction</h5>
+                                    <p>How satisfied are you with the Roometrix sensors and hardware?</p>
+                                    <div class="star-rating" data-category="product">
+                                        <span class="star" data-rating="5">★</span>
+                                        <span class="star" data-rating="4">★</span>
+                                        <span class="star" data-rating="3">★</span>
+                                        <span class="star" data-rating="2">★</span>
+                                        <span class="star" data-rating="1">★</span>
+                                    </div>
+                                    <input type="hidden" name="ratingProduct" id="ratingProduct" value="0">
+                                    <div class="rating-label" id="labelProduct">Click to rate</div>
+                                    <div class="comment-input">
+                                        <label>What do you like about our products?</label>
+                                        <textarea name="commentProduct" class="form-control-custom" rows="2"
+                                                  placeholder="Tell us what features you find most useful..."></textarea>
+                                    </div>
                                 </div>
 
-                                <!-- Review Text -->
-                                <div class="form-group-custom">
-                                    <label class="form-label-custom">Your Review</label>
-                                    <textarea name="review" class="form-control-custom" rows="6"
-                                              placeholder="Tell us what you think about Roometrix. What do you like? What could be improved?"
-                                              required></textarea>
+                                <!-- Subscription Satisfaction -->
+                                <div class="feedback-category">
+                                    <h5>💳 Subscription Satisfaction</h5>
+                                    <p>How satisfied are you with your subscription plan and its value?</p>
+                                    <div class="star-rating" data-category="subscription">
+                                        <span class="star" data-rating="5">★</span>
+                                        <span class="star" data-rating="4">★</span>
+                                        <span class="star" data-rating="3">★</span>
+                                        <span class="star" data-rating="2">★</span>
+                                        <span class="star" data-rating="1">★</span>
+                                    </div>
+                                    <input type="hidden" name="ratingSubscription" id="ratingSubscription" value="0">
+                                    <div class="rating-label" id="labelSubscription">Click to rate</div>
+                                    <div class="comment-input">
+                                        <label>How can we improve our subscription plans?</label>
+                                        <textarea name="commentSubscription" class="form-control-custom" rows="2"
+                                                  placeholder="Share your suggestions for our plans and pricing..."></textarea>
+                                    </div>
                                 </div>
 
-                                <!-- Email for Follow-up -->
-                                <div class="form-group-custom">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="allowContact" name="allowContact">
-                                        <label class="form-check-label" for="allowContact">
-                                            I agree to be contacted regarding my feedback
-                                        </label>
+                                <!-- Customer Support -->
+                                <div class="feedback-category">
+                                    <h5>🎧 Customer Support</h5>
+                                    <p>How would you rate our customer support team?</p>
+                                    <div class="star-rating" data-category="support">
+                                        <span class="star" data-rating="5">★</span>
+                                        <span class="star" data-rating="4">★</span>
+                                        <span class="star" data-rating="3">★</span>
+                                        <span class="star" data-rating="2">★</span>
+                                        <span class="star" data-rating="1">★</span>
+                                    </div>
+                                    <input type="hidden" name="ratingSupport" id="ratingSupport" value="0">
+                                    <div class="rating-label" id="labelSupport">Click to rate</div>
+                                    <div class="comment-input">
+                                        <label>How can we improve our support service?</label>
+                                        <textarea name="commentSupport" class="form-control-custom" rows="2"
+                                                  placeholder="Tell us how we can better assist you..."></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- User Dashboard -->
+                                <div class="feedback-category">
+                                    <h5>📊 User Dashboard</h5>
+                                    <p>How would you rate the dashboard and its features?</p>
+                                    <div class="star-rating" data-category="dashboard">
+                                        <span class="star" data-rating="5">★</span>
+                                        <span class="star" data-rating="4">★</span>
+                                        <span class="star" data-rating="3">★</span>
+                                        <span class="star" data-rating="2">★</span>
+                                        <span class="star" data-rating="1">★</span>
+                                    </div>
+                                    <input type="hidden" name="ratingDashboard" id="ratingDashboard" value="0">
+                                    <div class="rating-label" id="labelDashboard">Click to rate</div>
+                                    <div class="comment-input">
+                                        <label>What features would you like to see in the dashboard?</label>
+                                        <textarea name="commentDashboard" class="form-control-custom" rows="2"
+                                                  placeholder="Share your ideas for new features or improvements..."></textarea>
                                     </div>
                                 </div>
 
@@ -101,8 +158,8 @@
                                 Need immediate help? Our support team is here for you.
                             </p>
                             <div class="d-flex gap-2 justify-content-center">
-                                <a href="/pages/support" class="btn btn-secondary-custom">Contact Support</a>
-                                <a href="/pages/faq" class="btn btn-secondary-custom">View FAQ</a>
+                                <a th:href="@{/pages/dashboard-support}" class="btn btn-secondary-custom">Contact Support</a>
+                                <a href="/faq" class="btn btn-secondary-custom">View FAQ</a>
                             </div>
                         </div>
                     </div>
@@ -114,53 +171,14 @@
     </div>
 </div>
 
-
-<script>
-// Star rating functionality
-document.addEventListener('DOMContentLoaded', function() {
-    const stars = document.querySelectorAll('.star');
-    const ratingInput = document.getElementById('ratingInput');
-    let selectedRating = 0;
-
-    stars.forEach(star => {
-        star.addEventListener('click', function() {
-            selectedRating = parseInt(this.getAttribute('data-rating'));
-            ratingInput.value = selectedRating;
-            updateStars();
-        });
-
-        star.addEventListener('mouseenter', function() {
-            const rating = parseInt(this.getAttribute('data-rating'));
-            highlightStars(rating);
-        });
-    });
-
-    document.querySelector('.star-rating').addEventListener('mouseleave', function() {
-        updateStars();
-    });
-
-    function highlightStars(rating) {
-        stars.forEach(star => {
-            const starRating = parseInt(star.getAttribute('data-rating'));
-            if (starRating <= rating) {
-                star.classList.add('filled');
-            } else {
-                star.classList.remove('filled');
-            }
-        });
-    }
-
-    function updateStars() {
-        highlightStars(selectedRating);
-    }
-});
-</script>
-
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- Load sidebar JavaScript -->
 <script src="/js/sidebar.js"></script>
+
+<!-- Feedback JavaScript -->
+<script th:src="@{/js/feedback.js}"></script>
 </body>
 </html>
 

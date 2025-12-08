@@ -12,15 +12,15 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/utility.css}">
     <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
 </head>
 <body>
 
 <div class="dashboard-layout">
-    <!-- Sidebar navigation -->
-    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
     <div class="main-content-wrapper">
-        <div th:replace="fragments/header :: header"></div>
+        <div th:replace="~{fragments/header :: header}"></div>
 
         <main class="main-content fade-in">
             <h2 class="mb-4" th:text="#{admin.dashboard.welcome}">Admin Dashboard</h2>
@@ -36,12 +36,13 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-1">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.dashboard.products}">Products</div>
-                            <div class="metric-card-icon blue">📦</div>
+                            <div class="metric-card-title" th:text="#{admin.dashboard.users}">Total Users</div>
+                            <div class="metric-card-icon blue">👥</div>
                         </div>
-                        <div class="metric-card-value" th:text="${totalProducts}">0</div>
+                        <div class="metric-card-value" th:text="${totalUsers} ?: 0">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="${activeProducts} + ' ' + #{admin.dashboard.active}">0 Active</span>
+                            <span class="metric-card-label text-success" th:if="${newUsersToday != null and newUsersToday gt 0}">+<span th:text="${newUsersToday}">0</span> today</span>
+                            <span class="metric-card-label" th:if="${newUsersToday == null or newUsersToday == 0}" th:text="#{admin.dashboard.registered}">Registered</span>
                         </div>
                     </div>
                 </div>
@@ -49,12 +50,12 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-2">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.dashboard.plans}">Subscription Plans</div>
+                            <div class="metric-card-title">Active Subscriptions</div>
                             <div class="metric-card-icon green">💎</div>
                         </div>
-                        <div class="metric-card-value" th:text="${totalPlans}">0</div>
+                        <div class="metric-card-value" th:text="${activeSubscriptions} ?: 0">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="${activePlans} + ' ' + #{admin.dashboard.active}">0 Active</span>
+                            <span class="metric-card-label">Paying customers</span>
                         </div>
                     </div>
                 </div>
@@ -62,12 +63,12 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-3">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.dashboard.users}">Total Users</div>
-                            <div class="metric-card-icon orange">👥</div>
+                            <div class="metric-card-title">Open Tickets</div>
+                            <div class="metric-card-icon orange">🎫</div>
                         </div>
-                        <div class="metric-card-value" th:text="${totalUsers}">0</div>
+                        <div class="metric-card-value" th:text="${openTickets} ?: 0">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="#{admin.dashboard.registered}">Registered</span>
+                            <span class="metric-card-label"><span th:text="${inProgressTickets} ?: 0">0</span> in progress</span>
                         </div>
                     </div>
                 </div>
@@ -75,41 +76,222 @@
                 <div class="col-lg-3 col-md-6 fade-in-delay-4">
                     <div class="metric-card">
                         <div class="metric-card-header">
-                            <div class="metric-card-title" th:text="#{admin.dashboard.offers}">Active Offers</div>
-                            <div class="metric-card-icon red">🎁</div>
+                            <div class="metric-card-title">System Alerts</div>
+                            <div class="metric-card-icon" th:classappend="${unresolvedAlertCount != null and unresolvedAlertCount gt 0} ? 'red' : 'green'">
+                                <span th:if="${unresolvedAlertCount != null and unresolvedAlertCount gt 0}">⚠️</span>
+                                <span th:if="${unresolvedAlertCount == null or unresolvedAlertCount == 0}">✅</span>
+                            </div>
                         </div>
-                        <div class="metric-card-value" th:text="${activeOffers}">0</div>
+                        <div class="metric-card-value" th:text="${unresolvedAlertCount} ?: 0">0</div>
                         <div class="metric-card-footer">
-                            <span class="metric-card-label" th:text="#{admin.dashboard.promotions}">Promotions</span>
+                            <span class="metric-card-label" th:if="${unresolvedAlertCount != null and unresolvedAlertCount gt 0}" style="color: var(--status-orange);">Needs attention</span>
+                            <span class="metric-card-label" th:if="${unresolvedAlertCount == null or unresolvedAlertCount == 0}" style="color: var(--status-green);">All clear</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Quick Actions -->
-            <div class="row g-4">
-                <div class="col-lg-12 fade-in-delay-5">
+            <!-- Status Cards Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-3 col-md-6 fade-in-delay-5">
+                    <div class="status-card">
+                        <div class="status-card-icon info">📦</div>
+                        <div class="status-card-content">
+                            <div class="status-card-label">Products</div>
+                            <div class="status-card-value" th:text="${totalProducts} ?: 0">0</div>
+                        </div>
+                        <span class="status-card-badge success" th:text="${(activeProducts ?: 0)} + ' active'">0 active</span>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 fade-in-delay-5">
+                    <div class="status-card">
+                        <div class="status-card-icon success">📋</div>
+                        <div class="status-card-content">
+                            <div class="status-card-label">Plans</div>
+                            <div class="status-card-value" th:text="${totalPlans} ?: 0">0</div>
+                        </div>
+                        <span class="status-card-badge success" th:text="${(activePlans ?: 0)} + ' active'">0 active</span>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 fade-in-delay-5">
+                    <div class="status-card">
+                        <div class="status-card-icon warning">🎁</div>
+                        <div class="status-card-content">
+                            <div class="status-card-label">Active Offers</div>
+                            <div class="status-card-value" th:text="${activeOffers} ?: 0">0</div>
+                        </div>
+                        <span class="status-card-badge" th:classappend="${activeOffers != null and activeOffers gt 0} ? 'success' : 'warning'">
+                            <span th:if="${activeOffers != null and activeOffers gt 0}">Running</span>
+                            <span th:if="${activeOffers == null or activeOffers == 0}">None</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 fade-in-delay-5">
+                    <div class="status-card">
+                        <div class="status-card-icon" th:classappend="${onlineDevices != null and onlineDevices gt 0} ? 'success' : 'warning'">📡</div>
+                        <div class="status-card-content">
+                            <div class="status-card-label">Devices Online</div>
+                            <div class="status-card-value"><span th:text="${onlineDevices} ?: 0">0</span>/<span th:text="${totalDevices} ?: 0">0</span></div>
+                        </div>
+                        <span class="status-card-badge danger" th:if="${totalDevices == null or totalDevices == 0}">No devices</span>
+                        <span class="status-card-badge"
+                              th:if="${totalDevices != null and totalDevices gt 0}"
+                              th:classappend="${onlineDevices == totalDevices} ? 'success' : (${onlineDevices != null and onlineDevices gt 0} ? 'warning' : 'danger')"
+                              th:text="${#numbers.formatDecimal(((onlineDevices ?: 0) * 100.0) / totalDevices, 1, 0) + '%'}">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Income Report Section -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8 fade-in-delay-5">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom" th:text="#{admin.dashboard.quickActions}">Quick Actions</h5>
+                            <h5 class="card-title-custom">💰 Income Report (Last 6 Months)</h5>
                         </div>
                         <div class="card-body-custom">
-                            <div class="d-flex flex-wrap gap-3">
-                                <a th:href="@{/admin/products}" class="btn-primary">
-                                    📦 <span th:text="#{admin.dashboard.manageProducts}">Manage Products</span>
-                                </a>
-                                <a th:href="@{/admin/subscription-plans}" class="btn-primary">
-                                    💎 <span th:text="#{admin.dashboard.managePlans}">Manage Subscription Plans</span>
-                                </a>
-                                <a th:href="@{/admin/promotions}" class="btn-primary">
-                                    🎁 <span th:text="#{admin.dashboard.manageOffers}">Manage Offers</span>
-                                </a>
-                                <a th:href="@{/admin/analytics}" class="btn-primary">
-                                    📊 <span th:text="#{admin.dashboard.viewAnalytics}">View Analytics</span>
-                                </a>
-                                <a th:href="@{/admin/notifications}" class="btn-secondary">
-                                    📢 <span th:text="#{admin.dashboard.sendNotifications}">Send Notifications</span>
-                                </a>
+                            <div class="chart-container" style="height: 280px;">
+                                <canvas id="incomeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 fade-in-delay-5">
+                    <div class="card-custom h-100">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">📊 Revenue Summary</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="stats-grid" style="grid-template-columns: 1fr;">
+                                <div class="stat-item">
+                                    <div class="stat-icon green">💎</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Subscriptions (This Month)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(subscriptionIncomeThisMonth ?: 0, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon orange">📦</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Products (This Month)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(productIncomeThisMonth ?: 0, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon blue">📊</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Total (This Month)</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(totalIncomeThisMonth ?: 0, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon purple">💰</div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">All Time Revenue</div>
+                                        <div class="stat-value">€<span th:text="${#numbers.formatDecimal(totalIncomeAllTime ?: 0, 1, 2)}">0.00</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Row -->
+            <div class="row g-4">
+                <!-- Recent Support Tickets -->
+                <div class="col-lg-6 fade-in-delay-6">
+                    <div class="card-custom">
+                        <div class="card-header-custom d-flex justify-content-between align-items-center">
+                            <h5 class="card-title-custom mb-0">🎫 Recent Support Tickets</h5>
+                            <a th:href="@{/admin/support-tickets}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body-custom p-0">
+                            <div th:if="${recentTickets == null or #lists.isEmpty(recentTickets)}" class="dashboard-empty">
+                                <div class="dashboard-empty-icon">🎫</div>
+                                <div class="dashboard-empty-text">No support tickets yet</div>
+                            </div>
+                            <div th:if="${recentTickets != null and !#lists.isEmpty(recentTickets)}" class="activity-feed">
+                                <div th:each="ticket : ${recentTickets}" class="activity-item">
+                                    <div class="activity-icon ticket">🎫</div>
+                                    <div class="activity-content">
+                                        <div class="activity-title" th:text="${ticket.subject}">Ticket Subject</div>
+                                        <div class="activity-description" th:text="${ticket.description}">Description...</div>
+                                        <div class="activity-time">
+                                            <span class="badge"
+                                                  th:classappend="${ticket.status.name() == 'OPEN'} ? 'bg-warning' : (${ticket.status.name() == 'IN_PROGRESS'} ? 'bg-info' : 'bg-success')"
+                                                  th:text="${ticket.status}">OPEN</span>
+                                            • <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, HH:mm')}">Dec 07, 10:30</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Feedback -->
+                <div class="col-lg-6 fade-in-delay-6">
+                    <div class="card-custom">
+                        <div class="card-header-custom d-flex justify-content-between align-items-center">
+                            <h5 class="card-title-custom mb-0">⭐ Recent Feedback</h5>
+                            <a th:href="@{/admin/feedback}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body-custom p-0">
+                            <div th:if="${recentFeedback == null or #lists.isEmpty(recentFeedback)}" class="dashboard-empty">
+                                <div class="dashboard-empty-icon">⭐</div>
+                                <div class="dashboard-empty-text">No feedback yet</div>
+                            </div>
+                            <div th:if="${recentFeedback != null and !#lists.isEmpty(recentFeedback)}" class="activity-feed">
+                                <div th:each="feedback : ${recentFeedback}" class="activity-item">
+                                    <div class="activity-icon feedback">⭐</div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">
+                                            <span th:text="${feedback.user.username}">Username</span>
+                                            <span class="rating-stars-small ms-2">
+                                                <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                                      th:text="${i <= feedback.rating} ? '★' : '☆'">★</span>
+                                            </span>
+                                        </div>
+                                        <div class="activity-description" th:if="${feedback.comment != null}" th:text="${feedback.comment}">Comment...</div>
+                                        <div class="activity-time">
+                                            <span class="badge bg-secondary" th:text="${feedback.category}">OVERALL</span>
+                                            • <span th:text="${#temporals.format(feedback.createdAt, 'MMM dd, HH:mm')}">Dec 07, 10:30</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section (if any) -->
+            <div th:if="${unresolvedAlertCount != null and unresolvedAlertCount gt 0}" class="row g-4 mt-0">
+                <div class="col-12 fade-in-delay-7">
+                    <div class="card-custom" style="border-left: 4px solid #F44336;">
+                        <div class="card-header-custom d-flex justify-content-between align-items-center">
+                            <h5 class="card-title-custom mb-0">⚠️ Unresolved System Alerts</h5>
+                            <span class="badge bg-danger" th:text="${unresolvedAlertCount} + ' alerts'">0 alerts</span>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="alert-list">
+                                <div th:each="alert : ${unresolvedAlerts}" class="alert-item">
+                                    <div class="alert-item-icon">
+                                        <span th:switch="${alert.alertType}">
+                                            <span th:case="'CO2'">💨</span>
+                                            <span th:case="'Temperature'">🌡️</span>
+                                            <span th:case="'Humidity'">💧</span>
+                                            <span th:case="'Noise'">🔊</span>
+                                            <span th:case="*">⚠️</span>
+                                        </span>
+                                    </div>
+                                    <div class="alert-item-content">
+                                        <div class="alert-item-type" th:text="${alert.alertType} + ' Alert'">Alert Type</div>
+                                        <div class="alert-item-location" th:text="'Room: ' + ${alert.room != null ? alert.room.name : 'Unknown'}">Room: Unknown</div>
+                                    </div>
+                                    <div class="alert-item-time" th:text="${#temporals.format(alert.timestamp, 'MMM dd, HH:mm')}">Dec 07, 10:30</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -119,8 +301,18 @@
     </div>
 </div>
 
+<!-- Pass data to JavaScript via data attributes -->
+<div id="analyticsData"
+     th:data-income-months="${incomeMonths}"
+     th:data-subscription-income="${subscriptionIncomePerMonth}"
+     th:data-product-income="${productIncomePerMonth}"
+     th:data-total-income="${totalIncomePerMonth}"
+     style="display: none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/dashboard.js}"></script>
+<script th:src="@{/js/admin-analytics.js}"></script>
 
 </body>
 </html>

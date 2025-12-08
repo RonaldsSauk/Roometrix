@@ -57,9 +57,9 @@ public class UserServiceImpl implements UserService {
      */
     @Override
     public User saveUser(User user) {
-//        for development purposes only
-        user.setPassword(user.getPassword());
-//        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        //for development purposes only
+        //user.setPassword(user.getPassword());
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 

@@ -7,7 +7,7 @@
 
     <div class="sidebar-header">
         <div class="sidebar-logo">
-            <div class="header-logo-icon">R</div>
+            <img th:src="@{/img/roometrix.png}" alt="Roometrix" class="sidebar-logo-img"/>
             <span>Roometrix</span>
         </div>
     </div>
@@ -82,6 +82,13 @@
         <div class="nav-section">
             <div class="nav-section-title" th:text="#{sidebar.account}">Account</div>
 
+            <!-- Device Management - hidden for admins -->
+            <a th:if="${user == null or user.role == null or !#strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+               href="/pages/device-management" class="nav-item">
+                <div class="nav-item-icon">📱</div>
+                <div class="nav-item-text" th:text="#{sidebar.deviceManagement}">Device Management</div>
+            </a>
+
             <a href="/pages/subscription-management" class="nav-item">
                 <div class="nav-item-icon">⚙️</div>
                 <div class="nav-item-text" th:text="#{sidebar.manageSubscription}">Manage Subscription</div>
@@ -99,10 +106,6 @@
 
             <!-- Admin-specific support links -->
             <div th:if="${user != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}">
-                <a href="/admin/faq-editor" class="nav-item">
-                    <div class="nav-item-icon">📝</div>
-                    <div class="nav-item-text" th:text="#{admin.support.faqEditor}">Edit FAQ</div>
-                </a>
 
                 <a href="/admin/support-tickets" class="nav-item">
                     <div class="nav-item-icon">📋</div>
@@ -153,11 +156,6 @@
                 <div class="nav-item-text" th:text="#{sidebar.admin.plans}">Subscription Plans</div>
             </a>
 
-            <a href="/admin/promotions" class="nav-item">
-                <div class="nav-item-icon">🎁</div>
-                <div class="nav-item-text" th:text="#{sidebar.admin.promotions}">Promotions</div>
-            </a>
-
             <a href="/admin/analytics" class="nav-item">
                 <div class="nav-item-icon">📈</div>
                 <div class="nav-item-text" th:text="#{sidebar.admin.analytics}">Analytics</div>
@@ -171,15 +169,43 @@
 
         <!-- LANGUAGE Section (mobile only) -->
         <div class="nav-section nav-section-language">
-            <div class="nav-section-title">Language</div>
-            <div class="sidebar-language-selector">
-                <select class="sidebar-language-select">
-                    <option value="en">🇬🇧 English</option>
-                    <option value="nl">🇳🇱 Nederlands</option>
-                    <option value="fr">🇫🇷 Français</option>
-                    <option value="de">🇩🇪 Deutsch</option>
-                </select>
+            <div class="nav-section-title" th:text="#{sidebar.language}">Language</div>
+            <div class="sidebar-language-options">
+                <a href="?lang=en" class="sidebar-language-option" data-lang="en">
+                    <span class="language-flag">🇬🇧</span>
+                    <span class="language-name">English</span>
+                </a>
+                <a href="?lang=nl" class="sidebar-language-option" data-lang="nl">
+                    <span class="language-flag">🇳🇱</span>
+                    <span class="language-name">Nederlands</span>
+                </a>
+                <a href="?lang=fr" class="sidebar-language-option" data-lang="fr">
+                    <span class="language-flag">🇫🇷</span>
+                    <span class="language-name">Français</span>
+                </a>
+                <a href="?lang=de" class="sidebar-language-option" data-lang="de">
+                    <span class="language-flag">🇩🇪</span>
+                    <span class="language-name">Deutsch</span>
+                </a>
             </div>
+        </div>
+
+        <!-- Mobile-only items (live indicator and plan badge) -->
+        <div class="sidebar-mobile-items">
+            <div class="live-indicator" th:text="#{header.liveData}">Live Data</div>
+            <!-- Plan Badge -->
+            <th:block th:if="${user != null}">
+                <div th:if="${user.role != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+                     class="plan-badge plan-badge-admin">
+                    <span class="plan-icon">👑</span>
+                    <span th:text="#{header.admin}">Admin</span>
+                </div>
+                <div th:unless="${user.role != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+                     th:class="${currentPlan != null and !#strings.equalsIgnoreCase(currentPlan, 'FREE') and !#strings.equalsIgnoreCase(currentPlan, 'Freemium')} ? 'plan-badge plan-badge-premium' : 'plan-badge plan-badge-free'">
+                    <span class="plan-icon" th:text="${currentPlan != null and !#strings.equalsIgnoreCase(currentPlan, 'FREE') and !#strings.equalsIgnoreCase(currentPlan, 'Freemium')} ? '⭐' : '🆓'">🆓</span>
+                    <span th:text="${currentPlan != null} ? ${currentPlan} : 'Freemium'">Freemium</span>
+                </div>
+            </th:block>
         </div>
     </nav>
 </aside>

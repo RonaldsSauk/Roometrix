@@ -11,12 +11,16 @@ public class Room {
     @Column(name = "room_id")
     private Long id;
 
-    @Column(name = "room_number", unique = true)
+    @Column(name = "room_number")
     private String roomNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id")
     private Location location;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     private int floor;
     private int capacity;
@@ -43,6 +47,14 @@ public class Room {
 
     public void setLocation(Location location) {
         this.location = location;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public int getFloor() {

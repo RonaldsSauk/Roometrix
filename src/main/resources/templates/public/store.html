@@ -22,8 +22,8 @@
     <div class="container">
 
         <div class="text-center mb-5 fade-in">
-            <h1 class="page-title">Device Store</h1>
-            <p class="page-subtitle">Professional environmental monitoring sensors for every need</p>
+            <h1 class="page-title" th:text="#{store.hero.title}">Device Store</h1>
+            <p class="page-subtitle" th:text="#{store.hero.subtitle}">Professional environmental monitoring sensors for every need</p>
         </div>
 
         <div class="row g-4">
@@ -53,13 +53,13 @@
                             <!-- Show original price (strikethrough) if discount exists -->
                             <div th:if="${product.discount != null && product.discount > 0}">
                                 <span class="text-muted text-decoration-line-through">
-                                    €<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
+                                    ï¿½<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                                 </span>
                             </div>
 
                             <!-- Show final price (with or without discount) -->
                             <div>
-                                €<span th:text="${product.discount != null && product.discount > 0 ?
+                                ï¿½<span th:text="${product.discount != null && product.discount > 0 ?
                                     #numbers.formatDecimal(product.basePrice * (1 - product.discount), 1, 2) :
                                     #numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                             </div>

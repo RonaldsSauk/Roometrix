@@ -2,7 +2,7 @@ package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.EmailService;
-import be.kdg.programming3.int3t15.service.LoginAttemptService;
+import be.kdg.programming3.int3t15.service.LoginAttemptServiceImpl;
 import be.kdg.programming3.int3t15.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -18,12 +18,12 @@ public class UserController {
 
     private final UserService userService;
     private final  EmailService emailService;
-    private final LoginAttemptService loginAttemptService;
+    private final LoginAttemptServiceImpl loginAttemptServiceImpl;
 
-    public UserController(UserService userService, EmailService emailService, LoginAttemptService loginAttemptService) {
+    public UserController(UserService userService, EmailService emailService, LoginAttemptServiceImpl loginAttemptServiceImpl) {
         this.userService = userService;
         this.emailService = emailService;
-        this.loginAttemptService = loginAttemptService;
+        this.loginAttemptServiceImpl = loginAttemptServiceImpl;
     }
 
     @GetMapping("/register")
@@ -82,8 +82,8 @@ public class UserController {
 
         String ip = request.getRemoteAddr();
 
-        if (loginAttemptService.isBlocked(ip)) {
-            long minutes = loginAttemptService.getMinutesLeft(ip);
+        if (loginAttemptServiceImpl.isBlocked(ip)) {
+            long minutes = loginAttemptServiceImpl.getMinutesLeft(ip);
             model.addAttribute("loginError", "Too many attempts. Try again in " + minutes + " minutes.");
             return "auth/login";
         }
@@ -91,13 +91,13 @@ public class UserController {
         User user = userService.findByEmail(email);
 
         if (user == null || !password.equals(user.getPassword())) {
-            loginAttemptService.recordFailedAttempt(ip);
+            loginAttemptServiceImpl.recordFailedAttempt(ip);
             model.addAttribute("loginError", "Invalid email or password");
             return "auth/login";
         }
 
         // SUCCESS
-        loginAttemptService.recordSuccess(ip);
+        loginAttemptServiceImpl.recordSuccess(ip);
         session.setAttribute("loggedInUser", user);
         if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
             log.info("Admin user {} redirected to admin panel", user.getUsername());

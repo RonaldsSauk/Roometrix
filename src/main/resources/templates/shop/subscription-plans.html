@@ -12,8 +12,13 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/utility.css}">
     <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+    <link rel="stylesheet" th:href="@{/css/subscription.css}">
 </head>
 <body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="dashboard-layout">
     <div th:replace="fragments/sidebar :: sidebar"></div>
@@ -25,58 +30,115 @@
             <!-- User Preview Banner for Admins -->
             <div th:replace="fragments/user-preview-banner :: userPreviewBanner"></div>
 
-            <div class="text-center mb-5">
+            <div class="mb-5">
                 <h2 class="mb-3" th:text="#{shop.plans.title}">Choose Your Plan</h2>
                 <p class="text-secondary" th:text="#{shop.plans.subtitle}">Select the perfect plan for your monitoring needs</p>
             </div>
 
             <!-- Subscription Plans - Dynamic from Database -->
-            <div class="row g-4 justify-content-center">
-
+            <div class="row g-4 mb-4">
                 <div class="col-lg-4" th:each="plan, iterStat : ${plans}"
                      th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
-                    <div class="plan-card" th:classappend="${iterStat.index == 1 ? 'featured' : ''}">
-                        <div class="plan-card-header">
-                            <div class="plan-card-icon" th:text="${planService.getPlanIcon(plan.name)}">??</div>
-                            <div class="plan-card-name" th:text="${plan.name}">Plan Name</div>
+                    <div class="device-card"
+                         th:classappend="${currentPlan != null && plan.id == currentPlan.id ? 'current-plan' : ''}">
 
-                            <!-- Show discount badge if discount exists -->
-                            <span th:if="${plan.discount != null && plan.discount > 0}"
-                                  class="badge bg-danger mb-2"
-                                  th:text="'-' + ${#numbers.formatDecimal(plan.discount * 100, 1, 0) + '%'}">-10%</span>
+                        <!-- Icon/Image Section -->
+                        <div class="device-card-image" th:text="${planService.getPlanIcon(plan.name)}">📦</div>
 
-                            <div class="plan-card-price">
+                        <div class="device-card-body">
+                            <!-- Status Badge -->
+                            <div th:if="${currentPlan != null}" class="mb-2">
+                                <span th:if="${plan.id == currentPlan.id}" class="badge bg-success">
+                                    ✓ Current Plan
+                                </span>
+                                <span th:if="${pendingPlan != null && plan.id == pendingPlan.id}" class="badge bg-info">
+                                    📅 Pending
+                                </span>
+                                <span th:if="${plan.id != currentPlan.id && (pendingPlan == null || plan.id != pendingPlan.id) && plan.price.compareTo(currentPlan.price) > 0}"
+                                      class="badge bg-primary">
+                                    ⬆️ Upgrade
+                                </span>
+                                <span th:if="${plan.id != currentPlan.id && (pendingPlan == null || plan.id != pendingPlan.id) && plan.price.compareTo(currentPlan.price) < 0}"
+                                      class="badge bg-secondary">
+                                    ⬇️ Downgrade
+                                </span>
+                            </div>
+
+                            <div class="device-card-title" th:text="${plan.name}">Plan Name</div>
+                            <div class="device-card-description" th:text="${plan.description}">
+                                Plan description
+                            </div>
+
+                            <!-- Bullet Points -->
+                            <ul class="product-features" th:if="${!#lists.isEmpty(plan.bulletPoints)}">
+                                <li th:each="bullet : ${plan.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                            </ul>
+
+                            <div class="device-card-price">
+                                <!-- Show discount badge if discount exists -->
+                                <span th:if="${plan.discount != null && plan.discount > 0}"
+                                      class="badge bg-danger mb-2"
+                                      th:text="'-' + ${#numbers.formatDecimal(plan.discount * 100, 1, 0) + '%'}">-10%</span>
+
                                 <!-- Show original price (strikethrough) if discount exists -->
                                 <div th:if="${plan.discount != null && plan.discount > 0}">
-                                    <span class="text-muted text-decoration-line-through" style="font-size: 0.6em;">
-                                        �<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
+                                    <span class="text-muted text-decoration-line-through">
+                                        €<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
                                     </span>
                                 </div>
 
-                                <!-- Show final price (with or without discount) -->
-                                �<span th:text="${plan.discount != null && plan.discount > 0 ?
-                                    #numbers.formatDecimal(plan.price * (1 - plan.discount), 1, 2) :
-                                    #numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
-                                <span class="plan-card-price-period">/month</span>
+                                <!-- Show final price -->
+                                <div>
+                                    €<span th:text="${plan.discount != null && plan.discount > 0 ?
+                                        #numbers.formatDecimal(plan.price * (1 - plan.discount), 1, 2) :
+                                        #numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
+                                    <span class="text-muted" style="font-size: 0.6em;">/month</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="plan-card-body">
-                            <p class="plan-card-description" th:text="${plan.description}">
-                                Plan description
-                            </p>
+                            <div class="device-card-footer">
+                                <!-- Current plan WITHOUT pending downgrade - show manage button -->
+                                <a th:if="${currentPlan != null && plan.id == currentPlan.id && pendingPlan == null}"
+                                   th:href="@{/pages/subscription-management}"
+                                   class="btn btn-outline-success w-100">
+                                    ✓ Manage Subscription
+                                </a>
 
-                            <!-- Bullet Points -->
-                            <ul class="plan-features-list" th:if="${!#lists.isEmpty(plan.bulletPoints)}">
-                                <li class="plan-feature-item" th:each="bullet : ${plan.bulletPoints}" th:text="${bullet.text}">Feature</li>
-                            </ul>
-                        </div>
+                                <!-- Current plan WITH pending downgrade - show Keep Plan button -->
+                                <form th:if="${currentPlan != null && plan.id == currentPlan.id && pendingPlan != null}"
+                                      th:action="@{/pages/subscription/cancel-downgrade}" method="post" class="w-100">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        ↩️ Keep This Plan
+                                    </button>
+                                </form>
 
-                        <div class="plan-card-footer">
-                            <button class="btn btn-primary-custom w-100"
-                                    th:onclick="'subscribeToPlan(' + ${plan.id} + ')'">
-                                Subscribe Now
-                            </button>
+                                <!-- No subscription - Add to Cart -->
+                                <button th:if="${currentPlan == null}"
+                                        class="btn btn-primary-custom w-100"
+                                        th:onclick="'addSubscriptionToCart(' + ${plan.id} + ')'">
+                                    Add to Cart
+                                </button>
+
+                                <!-- Upgrade - green button (not for pending plan) -->
+                                <button th:if="${currentPlan != null && plan.id != currentPlan.id && plan.price.compareTo(currentPlan.price) > 0 && (pendingPlan == null || plan.id != pendingPlan.id)}"
+                                        class="btn btn-success w-100"
+                                        th:onclick="'addSubscriptionToCart(' + ${plan.id} + ')'">
+                                    Upgrade Now
+                                </button>
+
+                                <!-- Downgrade - gray button (not for pending plan) -->
+                                <button th:if="${currentPlan != null && plan.id != currentPlan.id && plan.price.compareTo(currentPlan.price) < 0 && (pendingPlan == null || plan.id != pendingPlan.id)}"
+                                        class="btn btn-secondary w-100"
+                                        th:onclick="'addSubscriptionToCart(' + ${plan.id} + ')'">
+                                    Downgrade
+                                </button>
+
+                                <!-- Pending plan - show scheduled info -->
+                                <span th:if="${pendingPlan != null && plan.id == pendingPlan.id}"
+                                      class="btn btn-outline-info w-100 disabled">
+                                    📅 Scheduled
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -88,16 +150,54 @@
                         <p class="mb-0">Please check back later or contact support.</p>
                     </div>
                 </div>
-
             </div>
 
-            <!-- Additional Info -->
-            <div class="row g-4 mt-4 fade-in-delay-4">
+            <!-- Info Section -->
+            <div class="row g-4 fade-in-delay-4">
                 <div class="col-12">
-                    <div class="card-custom text-center">
-                        <h5 class="mb-3">All Plans Include</h5>
-                        <div class="row">
-                            <div class="col-md-3">
+                    <div class="card-custom">
+                        <h5 class="mb-4 text-center">All Plans Include</h5>
+                        <div class="row g-4">
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🔒</div>
+                                <h6>Secure Data</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">Bank-level encryption for all your data</p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">📱</div>
+                                <h6>Mobile App</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">iOS & Android apps included</p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🔄</div>
+                                <h6>Auto Updates</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">Always the latest features</p>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">❌</div>
+                                <h6>Cancel Anytime</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">No long-term contracts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Load sidebar JavaScript -->
+<script src="/js/sidebar.js"></script>
+
+<!-- Floating Cart Button -->
+<div th:replace="fragments/cart-button :: cartButton"></div>
+
+</body>
+</html>
                                 <div class="icon-wrapper mb-2">??</div>
                                 <p class="mb-0"><strong>Secure Data</strong></p>
                                 <p class="text-secondary" style="font-size: 0.875rem;">Bank-level encryption</p>
@@ -130,11 +230,11 @@
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Subscription Plans JavaScript -->
-<script src="/js/subscription-plans.js"></script>
-
 <!-- Load sidebar JavaScript -->
 <script src="/js/sidebar.js"></script>
+
+<!-- Floating Cart Button -->
+<div th:replace="fragments/cart-button :: cartButton"></div>
 
 </body>
 </html>

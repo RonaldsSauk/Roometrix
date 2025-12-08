@@ -1,0 +1,360 @@
+/**
+ * Admin Support Tickets Page Styles
+ * Styles for ticket cards, filters, pagination and modals
+ */
+
+/* ========================================
+   TICKET CARDS
+   ======================================== */
+.ticket-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+}
+
+.ticket-card:hover {
+    border-color: var(--dark-blue);
+    box-shadow: var(--shadow-md);
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.ticket-id {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.ticket-subject {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0.25rem 0;
+}
+
+.ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.ticket-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.ticket-description {
+    background: var(--bg-gray);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    max-height: 100px;
+    overflow: hidden;
+}
+
+.ticket-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* ========================================
+   STATUS BADGES
+   ======================================== */
+.status-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.open {
+    background: #FFF3E0;
+    color: #FF9800;
+}
+
+.status-badge.in-progress {
+    background: #E3F2FD;
+    color: #2196F3;
+}
+
+.status-badge.resolved {
+    background: #E8F5E9;
+    color: #4CAF50;
+}
+
+.status-badge.closed {
+    background: #F5F5F5;
+    color: #9e9e9e;
+}
+
+/* ========================================
+   ACTION BUTTONS
+   ======================================== */
+.btn-action {
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-respond {
+    background: var(--dark-blue);
+    color: white;
+}
+
+.btn-respond:hover {
+    background: #1976D2;
+    transform: translateY(-1px);
+}
+
+.btn-status {
+    background: var(--bg-gray);
+    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+}
+
+.btn-status:hover {
+    background: var(--border-light);
+}
+
+/* ========================================
+   FILTER TABS
+   ======================================== */
+.filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: var(--bg-white);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid var(--border-light);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.filter-tab:hover {
+    background: var(--primary-blue);
+    color: var(--text-primary);
+}
+
+.filter-tab.active {
+    background: var(--dark-blue);
+    color: white;
+    border-color: var(--dark-blue);
+}
+
+.filter-tab .count {
+    background: rgba(0, 0, 0, 0.1);
+    padding: 0.1rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    margin-left: 0.35rem;
+}
+
+.filter-tab.active .count {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ========================================
+   MODAL STYLES
+   ======================================== */
+.modal-content-custom {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header-custom {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-primary);
+}
+
+.modal-body-custom {
+    padding: 1.5rem;
+}
+
+.modal-footer-custom {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-light);
+}
+
+.form-label-custom {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.form-control-custom {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    width: 100%;
+}
+
+.form-control-custom:focus {
+    border-color: var(--dark-blue);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.15);
+    outline: none;
+}
+
+/* ========================================
+   ALERTS
+   ======================================== */
+.alert-custom {
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.alert-success-custom {
+    background: #E8F5E9;
+    border: 1px solid #A5D6A7;
+    color: #2E7D32;
+}
+
+.alert-error-custom {
+    background: #FFEBEE;
+    border: 1px solid #EF9A9A;
+    color: #C62828;
+}
+
+/* ========================================
+   PAGINATION
+   ======================================== */
+.pagination-wrapper {
+    margin-top: 2rem;
+    padding: 1rem 0;
+}
+
+.pagination {
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.page-item .page-link {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.page-item .page-link:hover {
+    background: var(--primary-blue);
+    border-color: var(--dark-blue);
+    color: var(--dark-blue);
+}
+
+.page-item.active .page-link {
+    background: var(--dark-blue);
+    border-color: var(--dark-blue);
+    color: white;
+}
+
+.page-item.disabled .page-link {
+    background: var(--bg-gray);
+    color: var(--text-light);
+    cursor: not-allowed;
+    border-color: var(--border-light);
+}
+
+.page-info {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-top: 1rem;
+}
+
+/* ========================================
+   TICKET DETAIL IN MODAL
+   ======================================== */
+.ticket-detail-card {
+    background: var(--bg-gray);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--dark-blue);
+}
+
+.ticket-detail-row {
+    display: flex;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.ticket-detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.ticket-detail-label {
+    min-width: 100px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-right: 0.5rem;
+}
+
+.ticket-detail-value {
+    color: var(--text-primary);
+    flex: 1;
+}
+
+/* ========================================
+   DROPDOWN FIX
+   ======================================== */
+.ticket-card .dropdown-menu {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-md);
+}
+
+.ticket-card .dropdown-item {
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+}
+
+.ticket-card .dropdown-item:hover {
+    background: var(--primary-blue);
+    color: var(--dark-blue);
+}
+
+.ticket-card .dropdown-item:disabled {
+    color: var(--text-light);
+}
+

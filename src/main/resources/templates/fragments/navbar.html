@@ -8,7 +8,7 @@
 
             <!-- Logo -->
             <a href="/" class="roometrix-navbar-logo">
-                <div class="roometrix-navbar-logo-icon">R</div>
+                <img th:src="@{/img/roometrix.png}" alt="Roometrix" class="roometrix-navbar-logo-img"/>
                 <span class="roometrix-navbar-logo-text">Roometrix</span>
             </a>
 
@@ -23,14 +23,31 @@
                 <a href="/faq" class="roometrix-navbar-link" th:text="#{nav.faq}">FAQ</a>
             </div>
 
-            <!-- Language Selector (Desktop) -->
-            <div class="roometrix-navbar-language">
-                <select class="roometrix-language-select" id="languageSelect" th:aria-label="#{app.language}">
-                    <option value="en">🇬🇧 EN</option>
-                    <option value="nl">🇳🇱 NL</option>
-                    <option value="fr">🇫🇷 FR</option>
-                    <option value="de">🇩🇪 DE</option>
-                </select>
+            <!-- Language Selector (Desktop) - Improved Dropdown -->
+            <div class="roometrix-language-dropdown" id="navbarLanguageDropdown">
+                <button type="button" class="roometrix-language-dropdown-btn" id="navbarLanguageDropdownBtn" aria-haspopup="true" aria-expanded="false">
+                    <span class="language-flag" id="navbarCurrentFlag">🇬🇧</span>
+                    <span class="language-code" id="navbarCurrentCode">EN</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="roometrix-language-dropdown-menu" id="navbarLanguageDropdownMenu">
+                    <a href="?lang=en" class="roometrix-language-option" data-lang="en">
+                        <span class="language-flag">🇬🇧</span>
+                        <span class="language-name">English</span>
+                    </a>
+                    <a href="?lang=nl" class="roometrix-language-option" data-lang="nl">
+                        <span class="language-flag">🇳🇱</span>
+                        <span class="language-name">Nederlands</span>
+                    </a>
+                    <a href="?lang=fr" class="roometrix-language-option" data-lang="fr">
+                        <span class="language-flag">🇫🇷</span>
+                        <span class="language-name">Français</span>
+                    </a>
+                    <a href="?lang=de" class="roometrix-language-option" data-lang="de">
+                        <span class="language-flag">🇩🇪</span>
+                        <span class="language-name">Deutsch</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Auth Buttons -->
@@ -58,21 +75,38 @@
         <a href="/faq" class="roometrix-mobile-link">FAQ</a>
         <hr style="border-color: #E0E0E0; margin: 1rem 0; border-width: 1px;">
 
-        <!-- Language Selector (Mobile) -->
+        <!-- Language Selector (Mobile) - Improved Options -->
         <div class="roometrix-mobile-language">
-            <label class="roometrix-mobile-language-label">Language</label>
-            <select class="roometrix-language-select-mobile">
-                <option value="en">🇬🇧 English</option>
-                <option value="nl">🇳🇱 Nederlands</option>
-                <option value="fr">🇫🇷 Français</option>
-                <option value="de">🇩🇪 Deutsch</option>
-            </select>
+            <label class="roometrix-mobile-language-label" th:text="#{sidebar.language}">Language</label>
+            <div class="roometrix-mobile-language-options">
+                <a href="?lang=en" class="roometrix-mobile-language-option" data-lang="en">
+                    <span class="language-flag">🇬🇧</span>
+                    <span class="language-name">English</span>
+                </a>
+                <a href="?lang=nl" class="roometrix-mobile-language-option" data-lang="nl">
+                    <span class="language-flag">🇳🇱</span>
+                    <span class="language-name">Nederlands</span>
+                </a>
+                <a href="?lang=fr" class="roometrix-mobile-language-option" data-lang="fr">
+                    <span class="language-flag">🇫🇷</span>
+                    <span class="language-name">Français</span>
+                </a>
+                <a href="?lang=de" class="roometrix-mobile-language-option" data-lang="de">
+                    <span class="language-flag">🇩🇪</span>
+                    <span class="language-name">Deutsch</span>
+                </a>
+            </div>
         </div>
 
         <hr style="border-color: #E0E0E0; margin: 1rem 0; border-width: 1px;">
         <a href="/login" class="roometrix-mobile-link">Login</a>
         <a href="/register" class="roometrix-mobile-link">Sign Up</a>
     </div>
+
+    <!-- Current locale from server session -->
+    <script th:inline="javascript">
+        window.currentLocale = /*[[${#locale.language}]]*/ 'en';
+    </script>
 </nav>
 </html>
 

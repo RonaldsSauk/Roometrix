@@ -2,6 +2,7 @@ package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import java.text.DecimalFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,9 +30,27 @@ import java.util.Map;
 public class DashboardController {
 
     private final SensorDataService sensorDataService;
+    private final DeviceService deviceService;
 
-    public DashboardController(SensorDataService sensorDataService) {
+    public DashboardController(SensorDataService sensorDataService, DeviceService deviceService) {
         this.sensorDataService = sensorDataService;
+        this.deviceService = deviceService;
+    }
+
+    /**
+     * Get device IDs for the current user
+     */
+    private List<Long> getUserDeviceIds(User user) {
+        if (user == null) {
+            return List.of();
+        }
+        // For admin, show all devices; for regular users, show only their devices
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            return sensorDataService.getAllDeviceIds();
+        }
+
+        // Get devices through subscription - user sees only their own devices
+        return deviceService.getDeviceIdsByUserId(user.getId());
     }
 
     /**
@@ -45,7 +65,11 @@ public class DashboardController {
             model.addAttribute("user", user);
         }
 
-        SensorData latest = sensorDataService.getLatestSensorData();
+        // Get sensor data only for user's devices
+        List<Long> userDeviceIds = getUserDeviceIds(user);
+        SensorData latest = userDeviceIds.isEmpty()
+            ? null
+            : sensorDataService.getLatestSensorDataForDevices(userDeviceIds);
 
         DecimalFormat df = new DecimalFormat("#0.0");
 
@@ -74,8 +98,14 @@ public class DashboardController {
      */
     @GetMapping("/api/latest-sensor-data")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getLatestSensorData() {
-        SensorData latest = sensorDataService.getLatestSensorData();
+    public ResponseEntity<Map<String, Object>> getLatestSensorData(HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        List<Long> userDeviceIds = getUserDeviceIds(user);
+        
+        SensorData latest = userDeviceIds.isEmpty() 
+            ? null 
+            : sensorDataService.getLatestSensorDataForDevices(userDeviceIds);
+        
         Map<String, Object> response = new HashMap<>();
 
         if (latest != null) {
@@ -92,7 +122,7 @@ public class DashboardController {
             response.put("success", true);
         } else {
             response.put("success", false);
-            response.put("message", "No sensor data available");
+            response.put("message", "No sensor data available for your devices");
         }
 
         return ResponseEntity.ok(response);

@@ -66,3 +66,82 @@
     font-weight: bold;
 }
 
+/* ===========================================
+   RESPONSIVE STYLES FOR STORE PAGES
+   =========================================== */
+@media (max-width: 992px) {
+    .cart-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Cart items */
+    .cart-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .cart-item-details {
+        width: 100%;
+    }
+
+    .cart-item-price {
+        width: 100%;
+        text-align: left;
+    }
+
+    .cart-item-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    /* Product grid */
+    .product-card {
+        padding: 1rem;
+    }
+
+    .product-image {
+        max-height: 150px;
+    }
+
+    /* Order summary */
+    .order-summary-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* Checkout form */
+    .checkout-form .row {
+        flex-direction: column;
+    }
+
+    /* Store header */
+    .store-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .store-filters {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 576px) {
+    /* Very small screens */
+    .device-card-price h4 {
+        font-size: 1.25rem;
+    }
+
+    .btn-add-to-cart {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .quantity-control {
+        transform: scale(0.9);
+    }
+}
+

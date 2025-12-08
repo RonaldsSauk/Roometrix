@@ -8,17 +8,18 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
     <!-- Custom CSS Files -->
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/layout.css}">
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/charts.css}">
+    <link rel="stylesheet" th:href="@{/css/room-selector.css}">
 </head>
 <body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Dashboard Layout -->
 <div class="dashboard-layout">
@@ -41,6 +42,9 @@
                     <span id="lastUpdateTimestamp">Loading...</span>
                 </div>
             </div>
+
+            <!-- Room Selector -->
+            <div th:replace="~{fragments/room-selector :: room-selector}"></div>
 
             <!-- Metric Cards Row -->
             <div class="row g-4 mb-4">
@@ -167,10 +171,8 @@
 
 <!-- Load sidebar JavaScript -->
 <script th:src="@{/js/sidebar.js}"></script>
-
-<!-- Realtime panel data updates -->
+<script th:src="@{/js/room-selector.js}"></script>
 <script th:src="@{/js/realtime-panel.js}"></script>
 
 </body>
 </html>
-

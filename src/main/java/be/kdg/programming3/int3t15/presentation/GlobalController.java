@@ -1,15 +1,18 @@
 package be.kdg.programming3.int3t15.presentation;
 
+import be.kdg.programming3.int3t15.domain.ContactMessage;
 import be.kdg.programming3.int3t15.domain.Product;
 import be.kdg.programming3.int3t15.domain.Plan;
-import be.kdg.programming3.int3t15.service.ProductService;
-import be.kdg.programming3.int3t15.service.PlanService;
+import be.kdg.programming3.int3t15.service.ContactService;
+import be.kdg.programming3.int3t15.service.PlanServiceImpl;
+import be.kdg.programming3.int3t15.service.ProductServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -21,12 +24,14 @@ import java.util.List;
 @Slf4j
 public class GlobalController {
 
-    private final ProductService productService;
-    private final PlanService planService;
+    private final ProductServiceImpl productServiceImpl;
+    private final PlanServiceImpl planServiceImpl;
+    private final ContactService contactService;
 
-    public GlobalController(ProductService productService, PlanService planService) {
-        this.productService = productService;
-        this.planService = planService;
+    public GlobalController(ProductServiceImpl productServiceImpl, PlanServiceImpl planServiceImpl, ContactService contactService) {
+        this.productServiceImpl = productServiceImpl;
+        this.planServiceImpl = planServiceImpl;
+        this.contactService = contactService;
     }
 
     /**
@@ -49,16 +54,29 @@ public class GlobalController {
 
     /**
      * Handle contact form submission (global)
+     * Sends email to admin and confirmation to customer
      */
     @PostMapping("/contact")
     public String handleContactForm(@RequestParam String fullName,
                                    @RequestParam String email,
                                    @RequestParam String subject,
                                    @RequestParam String message,
-                                   Model model) {
-        log.info("Global contact form submitted by: {}", email);
-        model.addAttribute("success", true);
-        return "public/contact";
+                                   RedirectAttributes redirectAttributes) {
+        log.info("Global contact form submitted by: {} ({})", fullName, email);
+
+        try {
+            ContactMessage contactMessage = new ContactMessage(fullName, email, subject, message);
+            contactService.processContactForm(contactMessage);
+
+            redirectAttributes.addFlashAttribute("success", true);
+            log.info("Contact form processed successfully for: {}", email);
+        } catch (Exception e) {
+            log.error("Failed to process contact form for: {}", email, e);
+            redirectAttributes.addFlashAttribute("error", true);
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to send your message. Please try again later.");
+        }
+
+        return "redirect:/contact";
     }
 
     /**
@@ -68,6 +86,14 @@ public class GlobalController {
     public String showFaqPage() {
         log.info("Showing global FAQ page");
         return "public/faq";
+    }
+
+    /**
+     * Redirect /support/tickets to /pages/support/tickets
+     */
+    @GetMapping("/support/tickets")
+    public String redirectSupportTickets() {
+        return "redirect:/pages/support/tickets";
     }
 
     /**
@@ -103,9 +129,9 @@ public class GlobalController {
     @GetMapping("/store")
     public String showStorePage(Model model) {
         // Load active products from database
-        List<Product> products = productService.getAllActiveProducts();
+        List<Product> products = productServiceImpl.getAllActiveProducts();
         model.addAttribute("products", products);
-        model.addAttribute("productService", productService); // For icon helper method
+        model.addAttribute("productService", productServiceImpl); // For icon helper method
 
         log.info("Showing global store page with {} products", products.size());
         return "public/store";
@@ -117,9 +143,9 @@ public class GlobalController {
     @GetMapping("/pricing")
     public String showPricingPage(Model model) {
         // Load active subscription plans from database
-        List<Plan> plans = planService.getAllActivePlans();
+        List<Plan> plans = planServiceImpl.getAllActivePlans();
         model.addAttribute("plans", plans);
-        model.addAttribute("planService", planService); // For icon helper method
+        model.addAttribute("planService", planServiceImpl); // For icon helper method
 
         log.info("Showing pricing page with {} plans", plans.size());
         return "public/pricing";
