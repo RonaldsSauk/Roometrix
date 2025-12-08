@@ -149,5 +149,25 @@ public class Device {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    // Status constants
+    public static final String STATUS_ONLINE = "online";
+    public static final String STATUS_OFFLINE = "offline";
+    public static final String STATUS_MAINTENANCE = "maintenance";
+    public static final String STATUS_DELETED = "deleted";
+
+    /**
+     * Check if the device has been soft-deleted
+     */
+    public boolean isDeleted() {
+        return STATUS_DELETED.equals(this.status);
+    }
+
+    /**
+     * Soft delete the device - marks as deleted but preserves data
+     */
+    public void softDelete() {
+        this.status = STATUS_DELETED;
+    }
 }
 

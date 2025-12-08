@@ -72,6 +72,7 @@ public class SensorDataController {
         datasets.put("humidity", new ArrayList<>());
         datasets.put("co2", new ArrayList<>());
         datasets.put("noise", new ArrayList<>());
+        datasets.put("tvoc", new ArrayList<>());
         datasets.put("occupancy", new ArrayList<>());
 
         for (Map<String, Object> dataPoint : aggregatedData) {
@@ -80,6 +81,7 @@ public class SensorDataController {
             datasets.get("humidity").add(dataPoint.get("humidity"));
             datasets.get("co2").add(dataPoint.get("co2"));
             datasets.get("noise").add(dataPoint.get("noise"));
+            datasets.get("tvoc").add(dataPoint.get("tvoc"));
             datasets.get("occupancy").add(dataPoint.get("occupancy"));
         }
 
@@ -144,6 +146,7 @@ public class SensorDataController {
                 point.put("humidity", null);
                 point.put("co2", null);
                 point.put("noise", null);
+                point.put("tvoc", null);
                 point.put("occupancy", null);
             } else {
                 // Calculate averages for this bucket
@@ -151,6 +154,7 @@ public class SensorDataController {
                 point.put("humidity", calculateAverage(bucketData, SensorData::getHumidityLast));
                 point.put("co2", calculateAverage(bucketData, SensorData::getCo2Last));
                 point.put("noise", calculateAverage(bucketData, SensorData::getNoiseLast));
+                point.put("tvoc", calculateAverage(bucketData, SensorData::getTvocLast));
                 point.put("occupancy", calculateAverageInt(bucketData, SensorData::getOccupancyLast));
             }
 
@@ -184,6 +188,7 @@ public class SensorDataController {
             point.put("humidity", null);
             point.put("co2", null);
             point.put("noise", null);
+            point.put("tvoc", null);
             point.put("occupancy", null);
             buckets.add(point);
         }
@@ -299,6 +304,7 @@ public class SensorDataController {
             room.put("humidity", reading.getHumidityLast());
             room.put("co2", reading.getCo2Last());
             room.put("noise", reading.getNoiseLast());
+            room.put("tvoc", reading.getTvocLast());
 
             // Add both formatted and ISO timestamp for frontend processing
             room.put("timestamp", reading.getTimestamp() != null ?
@@ -373,6 +379,7 @@ public class SensorDataController {
         List<Double> humidityData = new ArrayList<>();
         List<Double> co2Data = new ArrayList<>();
         List<Double> noiseData = new ArrayList<>();
+        List<Double> tvocData = new ArrayList<>();
         List<Double> occupancyData = new ArrayList<>();
 
         for (SensorData reading : data) {
@@ -381,6 +388,7 @@ public class SensorDataController {
             humidityData.add(reading.getHumidityLast());
             co2Data.add(reading.getCo2Last());
             noiseData.add(reading.getNoiseLast());
+            tvocData.add(reading.getTvocLast());
             occupancyData.add(reading.getOccupancyLast() != null ? reading.getOccupancyLast().doubleValue() : null);
         }
 
@@ -388,11 +396,12 @@ public class SensorDataController {
         datasets.add(createDataset("Humidity", humidityData, "#2E7D32", "%"));
         datasets.add(createDataset("CO₂", co2Data, "#F57C00", "ppm"));
         datasets.add(createDataset("Noise", noiseData, "#C62828", "dB"));
-        datasets.add(createDataset("Occupancy", occupancyData, "#7B1FA2", "people"));
+        datasets.add(createDataset("TVOC", tvocData, "#7B1FA2", "ppb"));
+        datasets.add(createDataset("Occupancy", occupancyData, "#6A1B9A", "people"));
 
         response.put("labels", labels);
         response.put("datasets", datasets);
-        response.put("statistics", calculateStatistics(temperatureData, humidityData, co2Data, noiseData, occupancyData));
+        response.put("statistics", calculateStatistics(temperatureData, humidityData, co2Data, noiseData, tvocData, occupancyData));
 
         return ResponseEntity.ok(response);
     }
@@ -582,6 +591,17 @@ public class SensorDataController {
                 occupancyData.put("direction", change >= 0 ? "up" : "down");
             }
             response.put("occupancy", occupancyData);
+
+            // TVOC
+            Map<String, Object> tvocData = new LinkedHashMap<>();
+            tvocData.put("value", latest.getTvocLast());
+            tvocData.put("unit", "ppb");
+            if (hourAgoReading != null && latest.getTvocLast() != null && hourAgoReading.getTvocLast() != null) {
+                double change = latest.getTvocLast() - hourAgoReading.getTvocLast();
+                tvocData.put("change", Math.round(change));
+                tvocData.put("direction", change >= 0 ? "up" : "down");
+            }
+            response.put("tvoc", tvocData);
         }
 
         return ResponseEntity.ok(response);
@@ -615,11 +635,11 @@ public class SensorDataController {
 
         for (SensorData reading : data) {
             if (reading.getTemperatureLast() != null &&
-                (reading.getTemperatureLast() > TEMP_HIGH || reading.getTemperatureLast() < TEMP_LOW)) {
+                    (reading.getTemperatureLast() > TEMP_HIGH || reading.getTemperatureLast() < TEMP_LOW)) {
                 tempExceedances++;
             }
             if (reading.getHumidityLast() != null &&
-                (reading.getHumidityLast() > HUMIDITY_HIGH || reading.getHumidityLast() < HUMIDITY_LOW)) {
+                    (reading.getHumidityLast() > HUMIDITY_HIGH || reading.getHumidityLast() < HUMIDITY_LOW)) {
                 humidityExceedances++;
             }
             if (reading.getCo2Last() != null && reading.getCo2Last() > CO2_HIGH) {
@@ -640,11 +660,11 @@ public class SensorDataController {
 
         // Thresholds info for tooltip
         response.put("thresholds", Map.of(
-            "temperature", String.format("%.0f-%.0f°C", TEMP_LOW, TEMP_HIGH),
-            "humidity", String.format("%.0f-%.0f%%", HUMIDITY_LOW, HUMIDITY_HIGH),
-            "co2", String.format("<%.0f ppm", CO2_HIGH),
-            "noise", String.format("<%.0f dB", NOISE_HIGH),
-            "occupancy", String.format("<%d people", OCCUPANCY_HIGH)
+                "temperature", String.format("%.0f-%.0f°C", TEMP_LOW, TEMP_HIGH),
+                "humidity", String.format("%.0f-%.0f%%", HUMIDITY_LOW, HUMIDITY_HIGH),
+                "co2", String.format("<%.0f ppm", CO2_HIGH),
+                "noise", String.format("<%.0f dB", NOISE_HIGH),
+                "occupancy", String.format("<%d people", OCCUPANCY_HIGH)
         ));
 
         return ResponseEntity.ok(response);
@@ -665,12 +685,13 @@ public class SensorDataController {
     }
 
     private Map<String, Object> calculateStatistics(List<Double> temperature, List<Double> humidity,
-                                                     List<Double> co2, List<Double> noise, List<Double> occupancy) {
+                                                    List<Double> co2, List<Double> noise, List<Double> tvoc, List<Double> occupancy) {
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("temperature", calculateMetricStats(temperature, "°C"));
         stats.put("humidity", calculateMetricStats(humidity, "%"));
         stats.put("co2", calculateMetricStats(co2, "ppm"));
         stats.put("noise", calculateMetricStats(noise, "dB"));
+        stats.put("tvoc", calculateMetricStats(tvoc, "ppb"));
         stats.put("occupancy", calculateMetricStats(occupancy, ""));
         return stats;
     }

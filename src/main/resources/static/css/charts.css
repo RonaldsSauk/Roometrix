@@ -171,7 +171,11 @@
 }
 
 .legend-color.purple {
-    background-color: #9C27B0;
+    background-color: #7B1FA2;
+}
+
+.legend-color.indigo {
+    background-color: #6A1B9A;
 }
 
 .legend-color.teal {
@@ -272,9 +276,9 @@
     height: 100%;
     border-radius: 50%;
     background: conic-gradient(
-        var(--status-green) 0deg 120deg,
-        var(--status-yellow) 120deg 240deg,
-        var(--status-red) 240deg 360deg
+            var(--status-green) 0deg 120deg,
+            var(--status-yellow) 120deg 240deg,
+            var(--status-red) 240deg 360deg
     );
     position: relative;
 }
@@ -448,10 +452,10 @@
 /* Loading shimmer effect */
 .chart-loading-shimmer {
     background: linear-gradient(
-        90deg,
-        var(--bg-gray) 0%,
-        #f0f0f0 50%,
-        var(--bg-gray) 100%
+            90deg,
+            var(--bg-gray) 0%,
+            #f0f0f0 50%,
+            var(--bg-gray) 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;

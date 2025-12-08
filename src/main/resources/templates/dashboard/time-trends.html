@@ -16,7 +16,7 @@
 
 <div class="dashboard-layout">
     <!-- Sidebar navigation -->
-<div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="fragments/sidebar :: sidebar"></div>
 
     <div class="main-content-wrapper">
         <div th:replace="fragments/header :: header"></div>
@@ -83,8 +83,8 @@
                 </div>
             </div>
 
-            <!-- Noise & Occupancy Trends -->
-            <div class="row g-4 fade-in-delay-4">
+            <!-- Noise & TVOC Trends -->
+            <div class="row g-4 mb-4 fade-in-delay-4">
                 <div class="col-lg-6">
                     <div class="chart-container">
                         <div class="chart-header">
@@ -101,6 +101,25 @@
                     </div>
                 </div>
 
+                <div class="col-lg-6">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">TVOC Trend</h5>
+                                <p class="chart-subtitle">Last 7 days</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="tvocChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Occupancy Trend -->
+            <div class="row g-4 fade-in-delay-5">
                 <div class="col-lg-6">
                     <div class="chart-container">
                         <div class="chart-header">

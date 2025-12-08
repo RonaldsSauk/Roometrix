@@ -10,7 +10,7 @@ const REALTIME_DEVICE_ID = 101;
  */
 function updateMetricCard(metricName, data) {
     const valueEl = document.getElementById(`${metricName}Value`);
-    const changeEl = document.querySelector(`#${metricName}Value`)?.closest('.metric-card')?.querySelector('.metric-change');
+    const changeEl = document.getElementById(`${metricName}Change`);
 
     if (valueEl && data.value !== null && data.value !== undefined) {
         valueEl.textContent = typeof data.value === 'number' ?
@@ -18,22 +18,32 @@ function updateMetricCard(metricName, data) {
             data.value;
     }
 
-    if (changeEl && data.change !== undefined) {
+    if (changeEl && data.change !== undefined && data.change !== null) {
         const changeValue = Math.abs(data.change);
         const arrow = data.direction === 'up' ? '↑' : '↓';
         const unit = data.unit || '';
 
-        changeEl.textContent = `${arrow} ${changeValue}${unit}`;
+        // Format the change value
+        let formattedChange;
+        if (Number.isInteger(changeValue)) {
+            formattedChange = changeValue;
+        } else {
+            formattedChange = changeValue.toFixed(1);
+        }
+
+        changeEl.textContent = `${arrow} ${formattedChange}${unit}`;
         changeEl.classList.remove('positive', 'negative');
 
         // For temperature and CO2, up is generally bad; for humidity in range is good
-        // Simplified: up = positive class (green arrow), down = negative class (red arrow)
-        // You can customize this logic based on what "good" means for each metric
         if (data.direction === 'up') {
             changeEl.classList.add('positive');
         } else {
             changeEl.classList.add('negative');
         }
+    } else if (changeEl) {
+        // No change data available
+        changeEl.textContent = '-- --';
+        changeEl.classList.remove('positive', 'negative');
     }
 }
 
@@ -61,6 +71,7 @@ async function loadRealtimeData() {
         if (data.humidity) updateMetricCard('humidity', data.humidity);
         if (data.co2) updateMetricCard('co2', data.co2);
         if (data.noise) updateMetricCard('noise', data.noise);
+        if (data.tvoc) updateMetricCard('tvoc', data.tvoc);
         if (data.occupancy) updateMetricCard('occupancy', data.occupancy);
 
     } catch (error) {
@@ -74,6 +85,9 @@ async function loadRealtimeData() {
 function initRealtimePanel() {
     // Load data immediately
     loadRealtimeData();
+
+    // Refresh data every 30 seconds
+    setInterval(loadRealtimeData, 30000);
 
     // Listen for global refresh events
     window.addEventListener('liveDataRefresh', loadRealtimeData);

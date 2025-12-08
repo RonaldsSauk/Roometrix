@@ -55,12 +55,14 @@ public class DashboardController {
             model.addAttribute("humidity", df.format(latest.getHumidityLast()));
             model.addAttribute("co2", df.format(latest.getCo2Last()));
             model.addAttribute("noise", df.format(latest.getNoiseLast()));
+            model.addAttribute("tvoc", latest.getTvocLast() != null ? df.format(latest.getTvocLast()) : "--");
         } else {
 
             model.addAttribute("temperature", "--");
             model.addAttribute("humidity", "--");
             model.addAttribute("co2", "--");
             model.addAttribute("noise", "--");
+            model.addAttribute("tvoc", "--");
         }
         log.info("Showing real-time panel dashboard");
         return "dashboard/realtime-panel";
@@ -83,6 +85,7 @@ public class DashboardController {
             response.put("humidity", latest.getHumidityLast() != null ? df.format(latest.getHumidityLast()) : "--");
             response.put("co2", latest.getCo2Last() != null ? df.format(latest.getCo2Last()) : "--");
             response.put("noise", latest.getNoiseLast() != null ? df.format(latest.getNoiseLast()) : "--");
+            response.put("tvoc", latest.getTvocLast() != null ? df.format(latest.getTvocLast()) : "--");
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             response.put("timestamp", latest.getTimestamp().format(formatter));

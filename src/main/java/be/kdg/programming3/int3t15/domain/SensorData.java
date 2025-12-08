@@ -12,9 +12,9 @@ public class SensorData {
     @Column(name = "reading_id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "device_id", nullable = false, insertable = false, updatable = false)
-    private Devices device;
+    // Removed @ManyToOne relationship to prevent cascade delete
+    // SensorData readings should persist even after device is deleted
+    // Device information can be retrieved via deviceId field
 
     @Column(name = "device_id")
     private Long deviceId;
@@ -51,9 +51,6 @@ public class SensorData {
         return id;
     }
 
-    public Devices getDevice() {
-        return device;
-    }
 
     public Long getDeviceId() {
         return deviceId;

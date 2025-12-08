@@ -16,7 +16,7 @@
 
 <div class="dashboard-layout">
     <!-- Sidebar navigation -->
-<div th:replace="fragments/sidebar :: sidebar"></div>
+    <div th:replace="fragments/sidebar :: sidebar"></div>
 
     <div class="main-content-wrapper">
         <div th:replace="fragments/header :: header"></div>
@@ -63,6 +63,10 @@
                             </div>
                             <div class="legend-item">
                                 <div class="legend-color purple"></div>
+                                <span>TVOC</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color indigo"></div>
                                 <span>Occupancy</span>
                             </div>
                         </div>
