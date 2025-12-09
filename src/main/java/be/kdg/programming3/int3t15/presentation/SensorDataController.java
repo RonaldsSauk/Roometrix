@@ -1,10 +1,15 @@
 package be.kdg.programming3.int3t15.presentation;
 
 
+import be.kdg.programming3.int3t15.domain.Alert;
+import be.kdg.programming3.int3t15.domain.Device;
+import be.kdg.programming3.int3t15.domain.ExternalData;
 import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.service.AlertService;
 import be.kdg.programming3.int3t15.service.DeviceService;
+import be.kdg.programming3.int3t15.service.ExternalDataService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import be.kdg.programming3.int3t15.service.RoomService;
 import jakarta.servlet.http.HttpSession;
@@ -25,12 +30,18 @@ public class SensorDataController {
     private final SensorDataService sensorDataService;
     private final DeviceService deviceService;
     private final RoomService roomService;
+    private final ExternalDataService externalDataService;
+    private final AlertService alertService;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    public SensorDataController(SensorDataService sensorDataService, DeviceService deviceService, RoomService roomService) {
+    public SensorDataController(SensorDataService sensorDataService, DeviceService deviceService,
+                               RoomService roomService, ExternalDataService externalDataService,
+                               AlertService alertService) {
         this.sensorDataService = sensorDataService;
         this.deviceService = deviceService;
         this.roomService = roomService;
+        this.externalDataService = externalDataService;
+        this.alertService = alertService;
     }
 
     /**
@@ -1182,5 +1193,391 @@ public class SensorDataController {
         }
 
         return data;
+    }
+
+    /**
+     * Get external weather data for a specific room's location
+     */
+    @GetMapping("/api/sensor-data/room/{roomId}/external")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getExternalDataForRoom(@PathVariable Long roomId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Fetching external data for room {}", roomId);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        // Get room and its location
+        Optional<Room> roomOpt = roomService.getRoomById(roomId);
+        if (roomOpt.isEmpty()) {
+            response.put("success", false);
+            response.put("message", "Room not found");
+            return ResponseEntity.ok(response);
+        }
+
+        Room room = roomOpt.get();
+
+        if (room.getLocation() == null) {
+            response.put("success", false);
+            response.put("message", "Room has no location assigned");
+            return ResponseEntity.ok(response);
+        }
+
+        Long locationId = room.getLocation().getId();
+
+        // Get external data for this location
+        Optional<ExternalData> externalDataOpt = externalDataService.findLatestByLocationId(locationId);
+
+        if (externalDataOpt.isEmpty()) {
+            response.put("success", false);
+            response.put("message", "No external data available for this location");
+            return ResponseEntity.ok(response);
+        }
+
+        ExternalData externalData = externalDataOpt.get();
+
+        response.put("success", true);
+        response.put("locationId", locationId);
+        response.put("locationName", room.getLocation().getName());
+
+        // External temperature
+        Map<String, Object> extTempData = new LinkedHashMap<>();
+        extTempData.put("value", externalData.getExternalTemperature());
+        extTempData.put("unit", "°C");
+        response.put("externalTemperature", extTempData);
+
+        // External humidity
+        Map<String, Object> extHumidityData = new LinkedHashMap<>();
+        extHumidityData.put("value", externalData.getExternalHumidity());
+        extHumidityData.put("unit", "%");
+        response.put("externalHumidity", extHumidityData);
+
+        // Source and timestamp
+        response.put("source", externalData.getExternalSource());
+        response.put("timestamp", externalData.getTimestamp() != null ?
+                externalData.getTimestamp().format(DATE_FORMATTER) : null);
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get external weather data for all locations (aggregated view)
+     */
+    @GetMapping("/api/sensor-data/external/latest")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getLatestExternalData(HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Fetching latest external data");
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        Optional<ExternalData> externalDataOpt = externalDataService.findLatest();
+
+        if (externalDataOpt.isEmpty()) {
+            response.put("success", false);
+            response.put("message", "No external data available");
+            return ResponseEntity.ok(response);
+        }
+
+        ExternalData externalData = externalDataOpt.get();
+
+        response.put("success", true);
+
+        // External temperature
+        Map<String, Object> extTempData = new LinkedHashMap<>();
+        extTempData.put("value", externalData.getExternalTemperature());
+        extTempData.put("unit", "°C");
+        response.put("externalTemperature", extTempData);
+
+        // External humidity
+        Map<String, Object> extHumidityData = new LinkedHashMap<>();
+        extHumidityData.put("value", externalData.getExternalHumidity());
+        extHumidityData.put("unit", "%");
+        response.put("externalHumidity", extHumidityData);
+
+        // Source and timestamp
+        response.put("source", externalData.getExternalSource());
+        response.put("timestamp", externalData.getTimestamp() != null ?
+                externalData.getTimestamp().format(DATE_FORMATTER) : null);
+
+        if (externalData.getLocation() != null) {
+            response.put("locationId", externalData.getLocation().getId());
+            response.put("locationName", externalData.getLocation().getName());
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==================== ALERTS API ====================
+
+    /**
+     * Get active alerts for user's rooms
+     */
+    @GetMapping("/api/alerts/active")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getActiveAlerts(HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Fetching active alerts for user {}", user.getId());
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+
+        // Get user's rooms
+        List<Room> userRooms = roomService.getRoomsByUserId(user.getId());
+        List<Long> roomIds = userRooms.stream().map(Room::getId).toList();
+
+        // Get alerts for user's rooms
+        List<Alert> alerts = alertService.getUnresolvedAlertsByRooms(roomIds);
+
+        List<Map<String, Object>> alertList = new ArrayList<>();
+        for (Alert alert : alerts) {
+            Map<String, Object> alertData = new LinkedHashMap<>();
+            alertData.put("id", alert.getId());
+            alertData.put("roomId", alert.getRoom().getId());
+            alertData.put("roomNumber", alert.getRoom().getRoomNumber());
+            alertData.put("type", alert.getAlertType());
+            alertData.put("message", getAlertMessage(alert.getAlertType()));
+            alertData.put("severity", getAlertSeverity(alert.getAlertType()));
+            alertData.put("icon", getAlertIcon(alert.getAlertType()));
+            alertData.put("timestamp", alert.getTimestamp() != null ?
+                    alert.getTimestamp().format(DATE_FORMATTER) : null);
+            alertList.add(alertData);
+        }
+
+        response.put("alerts", alertList);
+        response.put("count", alertList.size());
+        response.put("hasAlerts", !alertList.isEmpty());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get active alerts for a specific room
+     */
+    @GetMapping("/api/alerts/room/{roomId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getAlertsForRoom(@PathVariable Long roomId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Fetching alerts for room {}", roomId);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("success", true);
+
+        List<Alert> alerts = alertService.getUnresolvedAlertsByRoom(roomId);
+
+        List<Map<String, Object>> alertList = new ArrayList<>();
+        for (Alert alert : alerts) {
+            Map<String, Object> alertData = new LinkedHashMap<>();
+            alertData.put("id", alert.getId());
+            alertData.put("type", alert.getAlertType());
+            alertData.put("message", getAlertMessage(alert.getAlertType()));
+            alertData.put("severity", getAlertSeverity(alert.getAlertType()));
+            alertData.put("icon", getAlertIcon(alert.getAlertType()));
+            alertData.put("timestamp", alert.getTimestamp() != null ?
+                    alert.getTimestamp().format(DATE_FORMATTER) : null);
+            alertList.add(alertData);
+        }
+
+        response.put("alerts", alertList);
+        response.put("count", alertList.size());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Resolve an alert
+     */
+    @PostMapping("/api/alerts/{alertId}/resolve")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> resolveAlert(@PathVariable Long alertId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Resolving alert {}", alertId);
+
+        Alert resolved = alertService.resolveAlert(alertId);
+        if (resolved != null) {
+            return ResponseEntity.ok(Map.of("success", true, "message", "Alert resolved"));
+        } else {
+            return ResponseEntity.ok(Map.of("success", false, "message", "Alert not found"));
+        }
+    }
+
+    /**
+     * Get health score for a room based on latest sensor data
+     */
+    @GetMapping("/api/health-score/room/{roomId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getHealthScore(@PathVariable Long roomId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
+        }
+
+        log.info("Calculating health score for room {}", roomId);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        // Get devices in room
+        List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+        if (deviceIds.isEmpty()) {
+            response.put("success", false);
+            response.put("message", "No devices in room");
+            response.put("score", 0);
+            return ResponseEntity.ok(response);
+        }
+
+        // Get latest sensor data from first device
+        SensorData latest = sensorDataService.findLatestByDeviceId(deviceIds.get(0));
+        if (latest == null) {
+            response.put("success", false);
+            response.put("message", "No sensor data available");
+            response.put("score", 0);
+            return ResponseEntity.ok(response);
+        }
+
+        // Calculate health score
+        int score = alertService.calculateHealthScore(
+            latest.getTemperatureLast(),
+            latest.getHumidityLast(),
+            latest.getCo2Last(),
+            latest.getNoiseLast(),
+            latest.getTvocLast(),
+            latest.getOccupancyLast()
+        );
+
+        response.put("success", true);
+        response.put("score", score);
+        response.put("label", getHealthLabel(score));
+        response.put("color", getHealthColor(score));
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Get health score for current device/room selection
+     */
+    @GetMapping("/api/health-score/device/{deviceId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getHealthScoreForDevice(@PathVariable Long deviceId, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
+
+        log.info("Calculating health score for device {}", deviceId);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        SensorData latest = sensorDataService.findLatestByDeviceId(deviceId);
+        if (latest == null) {
+            response.put("success", false);
+            response.put("message", "No sensor data available");
+            response.put("score", 0);
+            return ResponseEntity.ok(response);
+        }
+
+        int score = alertService.calculateHealthScore(
+            latest.getTemperatureLast(),
+            latest.getHumidityLast(),
+            latest.getCo2Last(),
+            latest.getNoiseLast(),
+            latest.getTvocLast(),
+            latest.getOccupancyLast()
+        );
+
+        response.put("success", true);
+        response.put("score", score);
+        response.put("label", getHealthLabel(score));
+        response.put("color", getHealthColor(score));
+
+        // Also check/create alerts based on current data
+        // Get device to find its room
+        Optional<Device> deviceOpt = deviceService.getDeviceById(deviceId);
+        if (deviceOpt.isPresent() && deviceOpt.get().getRoom() != null) {
+            alertService.checkAndCreateAlerts(
+                deviceOpt.get().getRoom().getId(),
+                latest.getTemperatureLast(),
+                latest.getHumidityLast(),
+                latest.getCo2Last(),
+                latest.getNoiseLast(),
+                latest.getTvocLast(),
+                latest.getOccupancyLast()
+            );
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==================== ALERT HELPER METHODS ====================
+
+    private String getAlertMessage(String alertType) {
+        return switch (alertType) {
+            case "TEMPERATURE_HIGH" -> "Temperature is too high (>26°C)";
+            case "TEMPERATURE_LOW" -> "Temperature is too low (<18°C)";
+            case "HUMIDITY_HIGH" -> "Humidity is too high (>70%)";
+            case "HUMIDITY_LOW" -> "Humidity is too low (<30%)";
+            case "CO2_CRITICAL" -> "CO₂ level is critical (>1000 ppm)";
+            case "CO2_WARNING" -> "CO₂ level is elevated (>800 ppm)";
+            case "NOISE_HIGH" -> "Noise level is high (>70 dB)";
+            case "TVOC_CRITICAL" -> "Air quality is poor - high TVOC (>500 ppb)";
+            case "TVOC_WARNING" -> "Air quality warning - elevated TVOC (>300 ppb)";
+            case "OCCUPANCY_HIGH" -> "Room occupancy is high";
+            default -> "Alert: " + alertType;
+        };
+    }
+
+    private String getAlertSeverity(String alertType) {
+        if (alertType.contains("CRITICAL") || alertType.equals("TEMPERATURE_HIGH") ||
+            alertType.equals("TEMPERATURE_LOW")) {
+            return "danger";
+        } else if (alertType.contains("WARNING") || alertType.contains("HIGH") ||
+                   alertType.contains("LOW")) {
+            return "warning";
+        }
+        return "info";
+    }
+
+    private String getAlertIcon(String alertType) {
+        if (alertType.contains("TEMPERATURE")) return "🌡️";
+        if (alertType.contains("HUMIDITY")) return "💧";
+        if (alertType.contains("CO2")) return "🌫️";
+        if (alertType.contains("NOISE")) return "🔊";
+        if (alertType.contains("TVOC")) return "🧪";
+        if (alertType.contains("OCCUPANCY")) return "👥";
+        return "⚠️";
+    }
+
+    private String getHealthLabel(int score) {
+        if (score >= 90) return "Excellent";
+        if (score >= 75) return "Good";
+        if (score >= 60) return "Fair";
+        if (score >= 40) return "Poor";
+        return "Critical";
+    }
+
+    private String getHealthColor(int score) {
+        if (score >= 90) return "#22c55e"; // Green
+        if (score >= 75) return "#84cc16"; // Lime
+        if (score >= 60) return "#eab308"; // Yellow
+        if (score >= 40) return "#f97316"; // Orange
+        return "#ef4444"; // Red
     }
 }
