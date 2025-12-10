@@ -14,6 +14,7 @@
     // Configuration - automatically detected from page
     let config = null;
     let currentEntityId = null;
+    let draggedItem = null;
 
     /**
      * Initialize configuration based on page context
@@ -44,6 +45,7 @@
                 deleteIdField: 'deleteProductId',
                 apiAddUrl: '/admin/products/bullet-points/add',
                 apiDeleteUrl: '/admin/products/bullet-points/delete',
+                apiReorderUrl: '/admin/products/bullet-points/reorder',
                 entityParam: 'productId'
             };
         } else if (document.querySelector('.edit-plan-btn')) {
@@ -70,6 +72,7 @@
                 deleteIdField: 'deletePlanId',
                 apiAddUrl: '/admin/subscription-plans/bullet-points/add',
                 apiDeleteUrl: '/admin/subscription-plans/bullet-points/delete',
+                apiReorderUrl: '/admin/subscription-plans/bullet-points/reorder',
                 entityParam: 'planId'
             };
         }
@@ -146,22 +149,127 @@
 
         const bulletPointsList = document.getElementById(config.bulletPointsListId);
         const div = document.createElement('div');
-        div.className = 'd-flex justify-content-between align-items-center mb-2 p-2 border rounded';
+        div.className = 'd-flex justify-content-between align-items-center mb-2 p-2 border rounded bullet-point-item';
+        div.setAttribute('draggable', 'true');
+        div.setAttribute('data-bullet-id', bulletPointId);
         div.innerHTML = `
-            <span>✓ ${text}</span>
-            <button type="button" class="btn btn-sm btn-danger" onclick="AdminManagement.deleteBulletPoint(${bulletPointId})">
+            <div class="d-flex align-items-center flex-grow-1">
+                <span class="drag-handle me-2" style="cursor: grab; color: #6c757d;">☰</span>
+                <span>✓ ${text}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger ms-2" onclick="AdminManagement.deleteBulletPoint(${bulletPointId})">
                 <i class="bi bi-trash"></i>
             </button>
         `;
+
+        // Add drag event listeners
+        div.addEventListener('dragstart', handleDragStart);
+        div.addEventListener('dragend', handleDragEnd);
+        div.addEventListener('dragover', handleDragOver);
+        div.addEventListener('drop', handleDrop);
+        div.addEventListener('dragenter', handleDragEnter);
+        div.addEventListener('dragleave', handleDragLeave);
+
         bulletPointsList.appendChild(div);
     }
 
     /**
+     * Drag and Drop handlers
+     */
+    function handleDragStart(e) {
+        draggedItem = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', this.getAttribute('data-bullet-id'));
+    }
+
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+        document.querySelectorAll('.bullet-point-item').forEach(item => {
+            item.classList.remove('drag-over');
+        });
+        draggedItem = null;
+
+        // Save new order
+        saveNewOrder();
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleDragEnter(e) {
+        e.preventDefault();
+        if (this !== draggedItem) {
+            this.classList.add('drag-over');
+        }
+    }
+
+    function handleDragLeave(e) {
+        this.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        if (this !== draggedItem) {
+            const bulletPointsList = document.getElementById(config.bulletPointsListId);
+            const items = [...bulletPointsList.querySelectorAll('.bullet-point-item')];
+            const draggedIndex = items.indexOf(draggedItem);
+            const dropIndex = items.indexOf(this);
+
+            if (draggedIndex < dropIndex) {
+                this.parentNode.insertBefore(draggedItem, this.nextSibling);
+            } else {
+                this.parentNode.insertBefore(draggedItem, this);
+            }
+        }
+        this.classList.remove('drag-over');
+    }
+
+    /**
+     * Save new bullet point order to server
+     */
+    function saveNewOrder() {
+        const bulletPointsList = document.getElementById(config.bulletPointsListId);
+        const items = bulletPointsList.querySelectorAll('.bullet-point-item');
+
+        const orderedItems = [];
+        items.forEach((item, index) => {
+            orderedItems.push({
+                id: item.getAttribute('data-bullet-id'),
+                order: index
+            });
+        });
+
+        fetch(config.apiReorderUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ items: orderedItems })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('Order saved successfully');
+            } else {
+                console.error('Failed to save order:', data.message);
+                alert('Failed to save order. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving order:', error);
+        });
+    }
+
+    /**
      * Add new bullet point
-     * Sends AJAX request to backend and reloads page on success
+     * Sends AJAX request to backend and updates UI without page reload
      */
     function addBulletPoint() {
-        const text = document.getElementById(config.newBulletPointTextId).value.trim();
+        const textInput = document.getElementById(config.newBulletPointTextId);
+        const text = textInput.value.trim();
         if (!text) {
             alert('Please enter bullet point text');
             return;
@@ -171,23 +279,34 @@
             return;
         }
 
-        // Send to server
-        const form = new FormData();
-        form.append(config.entityParam, currentEntityId);
-        form.append('text', text);
-        form.append('displayOrder', 0);
+        // Get current bullet points count to set display order
+        const bulletPointsList = document.getElementById(config.bulletPointsListId);
+        const currentCount = bulletPointsList.querySelectorAll('.bullet-point-item').length;
 
+        // Send to server as JSON
         fetch(config.apiAddUrl, {
             method: 'POST',
-            body: form
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                entityId: currentEntityId,
+                text: text,
+                displayOrder: currentCount
+            })
         })
-        .then(response => {
-            if (response.redirected) {
-                // Success - reload page to see changes
-                window.location.href = response.url;
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Add bullet point to list without page reload
+                addBulletPointToList(data.bulletPointId, text);
+                // Clear input
+                textInput.value = '';
+                // Update data attribute on edit button for future opens
+                updateEditButtonDataAttribute(currentEntityId, data.bulletPointId, text);
+                console.log('Bullet point added successfully');
             } else {
-                // Handle error
-                alert('Failed to add bullet point');
+                alert('Failed to add bullet point: ' + (data.message || 'Unknown error'));
             }
         })
         .catch(error => {
@@ -198,7 +317,7 @@
 
     /**
      * Delete bullet point
-     * Sends AJAX request to backend and reloads page on success
+     * Sends AJAX request to backend and updates UI without page reload
      * @param {number} bulletPointId - ID of the bullet point to delete
      */
     function deleteBulletPoint(bulletPointId) {
@@ -206,23 +325,62 @@
             return;
         }
 
-        const form = new FormData();
-        form.append('bulletPointId', bulletPointId);
-
         fetch(config.apiDeleteUrl, {
             method: 'POST',
-            body: form
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ bulletPointId: bulletPointId })
         })
-        .then(response => {
-            if (response.redirected) {
-                // Success - reload page to see changes
-                window.location.href = response.url;
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove bullet point from list without page reload
+                const bulletPointElement = document.querySelector(`[data-bullet-id="${bulletPointId}"]`);
+                if (bulletPointElement) {
+                    bulletPointElement.remove();
+                }
+                // Update data attribute on edit button
+                removeFromEditButtonDataAttribute(currentEntityId, bulletPointId);
+                console.log('Bullet point deleted successfully');
+            } else {
+                alert('Failed to delete bullet point: ' + (data.message || 'Unknown error'));
             }
         })
         .catch(error => {
             console.error('Error deleting bullet point:', error);
             alert('Failed to delete bullet point');
         });
+    }
+
+    /**
+     * Update edit button data attribute after adding bullet point
+     */
+    function updateEditButtonDataAttribute(entityId, bulletPointId, text) {
+        const editBtn = document.querySelector(`[${config.entityIdAttr}="${entityId}"]`);
+        if (editBtn) {
+            let currentData = editBtn.getAttribute(config.entityBulletPointsAttr) || '';
+            if (currentData) {
+                currentData += '|||';
+            }
+            currentData += bulletPointId + '###' + text;
+            editBtn.setAttribute(config.entityBulletPointsAttr, currentData);
+        }
+    }
+
+    /**
+     * Remove from edit button data attribute after deleting bullet point
+     */
+    function removeFromEditButtonDataAttribute(entityId, bulletPointId) {
+        const editBtn = document.querySelector(`[${config.entityIdAttr}="${entityId}"]`);
+        if (editBtn) {
+            let currentData = editBtn.getAttribute(config.entityBulletPointsAttr) || '';
+            if (currentData) {
+                const parts = currentData.split('|||');
+                const filtered = parts.filter(part => !part.startsWith(bulletPointId + '###'));
+                editBtn.setAttribute(config.entityBulletPointsAttr, filtered.join('|||'));
+            }
+        }
     }
 
     /**

@@ -110,6 +110,24 @@
     background: #ffcdd2;
 }
 
+.action-btn-reset {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.action-btn-reset:hover {
+    background: #ffe0b2;
+}
+
+.action-btn-occupancy {
+    background: #e8f5e9;
+    color: #388e3c;
+}
+
+.action-btn-occupancy:hover {
+    background: #c8e6c9;
+}
+
 /* ===========================================
    STATUS INDICATORS
    =========================================== */
@@ -136,6 +154,90 @@
 .status-maintenance {
     background: #fff3e0;
     color: #ef6c00;
+}
+
+/* Last Seen Time - with tooltip on hover */
+.last-seen-time {
+    cursor: help;
+    border-bottom: 1px dotted var(--text-muted, #6c757d);
+}
+
+/* ===========================================
+   DEVICE LIMIT BANNER
+   =========================================== */
+.device-limit-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.08) 100%);
+    border-radius: 12px;
+    border: 2px solid rgba(99, 102, 241, 0.3);
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1);
+}
+
+.device-limit-banner.limit-reached {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+    border-color: rgba(239, 68, 68, 0.5);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+}
+
+.limit-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.limit-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.limit-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.limit-text strong {
+    color: var(--text-primary, #fff);
+    font-size: 1rem;
+}
+
+.plan-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary, #a0a0a0);
+    font-weight: 500;
+}
+
+.upgrade-link {
+    padding: 0.625rem 1.25rem;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+}
+
+.upgrade-link:hover {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.limit-reached-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 /* ===========================================
@@ -268,6 +370,18 @@
 
 .modal-custom-body {
     padding: 1.5rem;
+}
+
+.modal-description {
+    margin-bottom: 1rem;
+    color: var(--text-secondary, #6c757d);
+}
+
+.form-help-text {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    color: var(--text-muted, #6c757d);
 }
 
 .modal-custom-footer {
@@ -452,6 +566,32 @@
     .action-btn {
         padding: 0.3rem 0.6rem;
         font-size: 0.75rem;
+    }
+
+    /* Device Limit Banner - Mobile */
+    .device-limit-banner {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .limit-info {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .limit-text {
+        align-items: center;
+    }
+
+    .upgrade-link {
+        width: 100%;
+        text-align: center;
+    }
+
+    .limit-reached-badge {
+        margin-top: 0.5rem;
     }
 }
 

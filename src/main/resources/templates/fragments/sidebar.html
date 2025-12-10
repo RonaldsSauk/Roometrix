@@ -201,9 +201,9 @@
                     <span th:text="#{header.admin}">Admin</span>
                 </div>
                 <div th:unless="${user.role != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
-                     th:class="${currentPlan != null and !#strings.equalsIgnoreCase(currentPlan, 'FREE') and !#strings.equalsIgnoreCase(currentPlan, 'Freemium')} ? 'plan-badge plan-badge-premium' : 'plan-badge plan-badge-free'">
-                    <span class="plan-icon" th:text="${currentPlan != null and !#strings.equalsIgnoreCase(currentPlan, 'FREE') and !#strings.equalsIgnoreCase(currentPlan, 'Freemium')} ? '⭐' : '🆓'">🆓</span>
-                    <span th:text="${currentPlan != null} ? ${currentPlan} : 'Freemium'">Freemium</span>
+                     th:class="${currentPlanName != null and !#strings.equalsIgnoreCase(currentPlanName, 'FREE') and !#strings.equalsIgnoreCase(currentPlanName, 'Freemium')} ? 'plan-badge plan-badge-premium' : 'plan-badge plan-badge-free'">
+                    <span class="plan-icon" th:text="${currentPlanName != null and !#strings.equalsIgnoreCase(currentPlanName, 'FREE') and !#strings.equalsIgnoreCase(currentPlanName, 'Freemium')} ? '⭐' : '🆓'">🆓</span>
+                    <span th:text="${currentPlanName != null} ? ${currentPlanName} : 'Freemium'">Freemium</span>
                 </div>
             </th:block>
         </div>

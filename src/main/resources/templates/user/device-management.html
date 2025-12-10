@@ -36,6 +36,20 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
 
+            <!-- Device Limit Info Banner -->
+            <div class="device-limit-banner mb-4" th:classappend="${!canAddDevice} ? 'limit-reached' : ''">
+                <div class="limit-info">
+                    <span class="limit-icon" th:text="${canAddDevice} ? '📱' : '⚠️'"></span>
+                    <div class="limit-text">
+                        <strong>Devices: <span th:text="${currentDeviceCount}">0</span> / <span th:text="${maxDevices}">2</span></strong>
+                        <span class="plan-label" th:text="'(' + ${planName} + ' Plan)'">Freemium Plan</span>
+                    </div>
+                </div>
+                <a th:if="${!canAddDevice}" th:href="@{/pages/subscription-management}" class="upgrade-link">
+                    Upgrade Plan →
+                </a>
+            </div>
+
             <!-- Tabs Navigation -->
             <div class="management-tabs">
                 <button class="management-tab active" onclick="switchTab('devices')">📱 Devices</button>
@@ -49,9 +63,12 @@
                     <div class="card-header-custom">
                         <div class="section-header" style="width: 100%;">
                             <h5 class="card-title-custom">📱 My Devices</h5>
-                            <button class="add-btn" onclick="openAddDeviceModal()">
+                            <button th:if="${canAddDevice}" class="add-btn" onclick="openAddDeviceModal()">
                                 <span>+</span> Add Device
                             </button>
+                            <span th:if="${!canAddDevice}" class="limit-reached-badge" title="Upgrade your plan to add more devices">
+                                Device limit reached
+                            </span>
                         </div>
                     </div>
                     <div class="card-body-custom p-0">
@@ -86,13 +103,16 @@
                                             <span class="status-indicator"
                                                   th:classappend="${device.status == 'online'} ? 'status-online' : (${device.status == 'maintenance'} ? 'status-maintenance' : 'status-offline')">
                                                 <span th:if="${device.status == 'online'}">●</span>
-                                                <span th:if="${device.status == 'offline'}">○</span>
+                                                <span th:if="${device.status != 'online' and device.status != 'maintenance'}">○</span>
                                                 <span th:if="${device.status == 'maintenance'}">◐</span>
                                                 <span th:text="${device.status ?: 'offline'}">offline</span>
                                             </span>
                                         </td>
                                         <td>
-                                            <span th:if="${device.lastSeen != null}" th:text="${#temporals.format(device.lastSeen, 'dd/MM/yyyy HH:mm')}">Never</span>
+                                            <span th:if="${device.lastSeen != null}"
+                                                  class="last-seen-time"
+                                                  th:data-timestamp="${#temporals.format(device.lastSeen, 'yyyy-MM-dd''T''HH:mm:ss')}"
+                                                  th:text="${#temporals.format(device.lastSeen, 'dd/MM/yyyy HH:mm')}">Never</span>
                                             <span th:if="${device.lastSeen == null}" class="info-badge">Never</span>
                                         </td>
                                         <td>
@@ -141,7 +161,10 @@
                                     </div>
                                     <div class="mobile-card-row">
                                         <span class="mobile-card-label">Last Seen:</span>
-                                        <span th:if="${device.lastSeen != null}" th:text="${#temporals.format(device.lastSeen, 'dd/MM/yyyy HH:mm')}">Never</span>
+                                        <span th:if="${device.lastSeen != null}"
+                                              class="last-seen-time"
+                                              th:data-timestamp="${#temporals.format(device.lastSeen, 'yyyy-MM-dd''T''HH:mm:ss')}"
+                                              th:text="${#temporals.format(device.lastSeen, 'dd/MM/yyyy HH:mm')}">Never</span>
                                         <span th:if="${device.lastSeen == null}">Never</span>
                                     </div>
                                     <div class="mobile-card-actions">
@@ -216,6 +239,21 @@
                                                     onclick="openEditRoomModal(this)">
                                                 ✏️ Edit
                                             </button>
+                                            <form th:action="@{/pages/device-management/reset-occupancy}" method="post" style="display: inline;">
+                                                <input type="hidden" name="roomId" th:value="${room.id}">
+                                                <button type="submit" class="action-btn action-btn-reset"
+                                                        onclick="return confirm('Reset occupancy to 0 for this room?')"
+                                                        title="Reset occupancy to 0">
+                                                    🔄 Reset
+                                                </button>
+                                            </form>
+                                            <button class="action-btn action-btn-occupancy"
+                                                    th:data-room-id="${room.id}"
+                                                    th:data-room-number="${room.roomNumber}"
+                                                    onclick="openSetOccupancyModal(this)"
+                                                    title="Set occupancy manually">
+                                                👥 Set
+                                            </button>
                                             <form th:action="@{/pages/device-management/delete-room}" method="post" style="display: inline;">
                                                 <input type="hidden" name="roomId" th:value="${room.id}">
                                                 <button type="submit" class="action-btn action-btn-delete"
@@ -261,6 +299,19 @@
                                                 th:data-location-id="${room.location != null ? room.location.id : ''}"
                                                 onclick="openEditRoomModal(this)">
                                             ✏️ Edit
+                                        </button>
+                                        <form th:action="@{/pages/device-management/reset-occupancy}" method="post" style="display: inline;">
+                                            <input type="hidden" name="roomId" th:value="${room.id}">
+                                            <button type="submit" class="action-btn action-btn-reset"
+                                                    onclick="return confirm('Reset occupancy to 0 for this room?')">
+                                                🔄 Reset
+                                            </button>
+                                        </form>
+                                        <button class="action-btn action-btn-occupancy"
+                                                th:data-room-id="${room.id}"
+                                                th:data-room-number="${room.roomNumber}"
+                                                onclick="openSetOccupancyModal(this)">
+                                            👥 Set
                                         </button>
                                         <form th:action="@{/pages/device-management/delete-room}" method="post" style="display: inline;">
                                             <input type="hidden" name="roomId" th:value="${room.id}">
@@ -640,6 +691,34 @@
             <div class="modal-custom-footer">
                 <button type="button" class="btn-cancel" onclick="closeModal('editLocationModal')">Cancel</button>
                 <button type="submit" class="btn-submit">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Set Occupancy Modal -->
+<div id="setOccupancyModal" class="modal-custom-overlay">
+    <div class="modal-custom">
+        <div class="modal-custom-header">
+            <h5 class="modal-custom-title">👥 Set Room Occupancy</h5>
+            <button class="modal-close-btn" onclick="closeModal('setOccupancyModal')">&times;</button>
+        </div>
+        <form th:action="@{/pages/device-management/set-occupancy}" method="post">
+            <input type="hidden" name="roomId" id="setOccupancyRoomId">
+            <div class="modal-custom-body">
+                <p class="modal-description">
+                    Set the current occupancy for room: <strong id="setOccupancyRoomName"></strong>
+                </p>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Number of Occupants *</label>
+                    <input type="number" name="occupancy" id="setOccupancyValue" class="form-control-custom"
+                           min="0" max="1000" value="0" required>
+                    <small class="form-help-text">Enter the current number of people in the room</small>
+                </div>
+            </div>
+            <div class="modal-custom-footer">
+                <button type="button" class="btn-cancel" onclick="closeModal('setOccupancyModal')">Cancel</button>
+                <button type="submit" class="btn-submit">Set Occupancy</button>
             </div>
         </form>
     </div>

@@ -16,7 +16,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controller for admin panel pages
@@ -433,61 +435,78 @@ public class AdminController {
     }
 
     /**
-     * Add bullet point to product
+     * Add bullet point to product (AJAX)
      */
     @PostMapping("/products/bullet-points/add")
-    public String addProductBulletPoint(@RequestParam Long productId,
-                                        @RequestParam String text,
-                                        @RequestParam(required = false, defaultValue = "0") Integer displayOrder,
-                                        RedirectAttributes redirectAttributes,
-                                        HttpSession session) {
+    @ResponseBody
+    public Map<String, Object> addProductBulletPoint(@RequestBody Map<String, Object> payload,
+                                                      HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
         if (!checkAdmin(session, new ExtendedModelMap())) {
-            return "redirect:/login";
+            response.put("success", false);
+            response.put("message", "Unauthorized");
+            return response;
         }
 
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
+            Long productId = Long.valueOf(payload.get("entityId").toString());
+            String text = payload.get("text").toString();
+            Integer displayOrder = payload.get("displayOrder") != null
+                ? Integer.valueOf(payload.get("displayOrder").toString()) : 0;
+
             Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
             ProductBulletPoint bulletPoint = new ProductBulletPoint(product, text, displayOrder);
-            productBulletPointRepository.save(bulletPoint);
+            ProductBulletPoint saved = productBulletPointRepository.save(bulletPoint);
 
-            redirectAttributes.addFlashAttribute("success", "Bullet point added to '" + product.getName() + "'!");
+            response.put("success", true);
+            response.put("bulletPointId", saved.getId());
+            response.put("message", "Bullet point added successfully");
             log.info("Admin {} added bullet point to product: {}", user.getEmail(), product.getName());
         } catch (Exception e) {
             log.error("Error adding bullet point", e);
-            redirectAttributes.addFlashAttribute("error", "Failed to add bullet point: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", "Failed to add bullet point: " + e.getMessage());
         }
 
-        return "redirect:/admin/products";
+        return response;
     }
 
     /**
-     * Delete bullet point from product
+     * Delete bullet point from product (AJAX)
      */
     @PostMapping("/products/bullet-points/delete")
-    public String deleteProductBulletPoint(@RequestParam Long bulletPointId,
-                                          RedirectAttributes redirectAttributes,
-                                          HttpSession session) {
+    @ResponseBody
+    public Map<String, Object> deleteProductBulletPoint(@RequestBody Map<String, Object> payload,
+                                                         HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
         if (!checkAdmin(session, new ExtendedModelMap())) {
-            return "redirect:/login";
+            response.put("success", false);
+            response.put("message", "Unauthorized");
+            return response;
         }
 
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
+            Long bulletPointId = Long.valueOf(payload.get("bulletPointId").toString());
             productBulletPointRepository.deleteById(bulletPointId);
 
-            redirectAttributes.addFlashAttribute("success", "Bullet point deleted!");
+            response.put("success", true);
+            response.put("message", "Bullet point deleted successfully");
             log.info("Admin {} deleted product bullet point: {}", user.getEmail(), bulletPointId);
         } catch (Exception e) {
             log.error("Error deleting bullet point", e);
-            redirectAttributes.addFlashAttribute("error", "Failed to delete bullet point: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", "Failed to delete bullet point: " + e.getMessage());
         }
 
-        return "redirect:/admin/products";
+        return response;
     }
 
     /**
@@ -501,6 +520,46 @@ public class AdminController {
             return product.getBulletPoints();
         }
         return new java.util.ArrayList<>();
+    }
+
+    /**
+     * Update bullet point order for a product (for drag-and-drop)
+     */
+    @PostMapping("/products/bullet-points/reorder")
+    @ResponseBody
+    public Map<String, Object> reorderProductBulletPoints(@RequestBody Map<String, Object> payload,
+                                                           HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            response.put("success", false);
+            response.put("message", "Unauthorized");
+            return response;
+        }
+
+        try {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> orderedItems = (List<Map<String, Object>>) payload.get("items");
+
+            for (Map<String, Object> item : orderedItems) {
+                Long bulletPointId = Long.valueOf(item.get("id").toString());
+                Integer newOrder = Integer.valueOf(item.get("order").toString());
+
+                productBulletPointRepository.findById(bulletPointId).ifPresent(bp -> {
+                    bp.setDisplayOrder(newOrder);
+                    productBulletPointRepository.save(bp);
+                });
+            }
+
+            response.put("success", true);
+            response.put("message", "Order updated successfully");
+        } catch (Exception e) {
+            log.error("Error reordering bullet points", e);
+            response.put("success", false);
+            response.put("message", "Failed to update order: " + e.getMessage());
+        }
+
+        return response;
     }
 
     /**
@@ -676,7 +735,20 @@ public class AdminController {
                 original.getDescription()
             );
             duplicate.setActive(original.isActive());
-            duplicate.setDiscount(original.getDiscount()); planServiceImpl.savePlan(duplicate);
+            duplicate.setDiscount(original.getDiscount());
+            duplicate.setMaxDevices(original.getMaxDevices());
+            duplicate.setDurationMonths(original.getDurationMonths());
+
+            // Save duplicate first to get an ID
+            Plan savedDuplicate = planServiceImpl.savePlan(duplicate);
+
+            // Copy bullet points
+            if (original.getBulletPoints() != null && !original.getBulletPoints().isEmpty()) {
+                for (PlanBulletPoint bp : original.getBulletPoints()) {
+                    PlanBulletPoint newBp = new PlanBulletPoint(savedDuplicate, bp.getText(), bp.getDisplayOrder());
+                    planBulletPointRepository.save(newBp);
+                }
+            }
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + original.getName() + "' duplicated successfully!");
             log.info("Admin {} duplicated subscription plan: {}", user.getEmail(), original.getName());
@@ -689,59 +761,78 @@ public class AdminController {
     }
 
     /**
-     * Add bullet point to subscription plan
+     * Add bullet point to subscription plan (AJAX)
      */
     @PostMapping("/subscription-plans/bullet-points/add")
-    public String addPlanBulletPoint(@RequestParam Long planId,
-                                                 @RequestParam String text,
-                                                 @RequestParam(required = false, defaultValue = "0") Integer displayOrder,
-                                                 RedirectAttributes redirectAttributes,
-                                                 HttpSession session) {
+    @ResponseBody
+    public Map<String, Object> addPlanBulletPoint(@RequestBody Map<String, Object> payload,
+                                                   HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
         if (!checkAdmin(session, new ExtendedModelMap())) {
-            return "redirect:/login";
+            response.put("success", false);
+            response.put("message", "Unauthorized");
+            return response;
         }
 
         User user = (User) session.getAttribute("loggedInUser");
 
         try {
+            Long planId = Long.valueOf(payload.get("entityId").toString());
+            String text = payload.get("text").toString();
+            Integer displayOrder = payload.get("displayOrder") != null
+                ? Integer.valueOf(payload.get("displayOrder").toString()) : 0;
+
             Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            PlanBulletPoint bulletPoint = new PlanBulletPoint(plan, text, displayOrder); planBulletPointRepository.save(bulletPoint);
+            PlanBulletPoint bulletPoint = new PlanBulletPoint(plan, text, displayOrder);
+            PlanBulletPoint saved = planBulletPointRepository.save(bulletPoint);
 
-            redirectAttributes.addFlashAttribute("success", "Bullet point added to '" + plan.getName() + "'!");
+            response.put("success", true);
+            response.put("bulletPointId", saved.getId());
+            response.put("message", "Bullet point added successfully");
             log.info("Admin {} added bullet point to subscription plan: {}", user.getEmail(), plan.getName());
         } catch (Exception e) {
             log.error("Error adding bullet point to subscription plan", e);
-            redirectAttributes.addFlashAttribute("error", "Failed to add bullet point: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", "Failed to add bullet point: " + e.getMessage());
         }
 
-        return "redirect:/admin/subscription-plans";
+        return response;
     }
 
     /**
-     * Delete bullet point from subscription plan
+     * Delete bullet point from subscription plan (AJAX)
      */
     @PostMapping("/subscription-plans/bullet-points/delete")
-    public String deletePlanBulletPoint(@RequestParam Long bulletPointId,
-                                                    RedirectAttributes redirectAttributes,
-                                                    HttpSession session) {
+    @ResponseBody
+    public Map<String, Object> deletePlanBulletPoint(@RequestBody Map<String, Object> payload,
+                                                      HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
         if (!checkAdmin(session, new ExtendedModelMap())) {
-            return "redirect:/login";
+            response.put("success", false);
+            response.put("message", "Unauthorized");
+            return response;
         }
 
         User user = (User) session.getAttribute("loggedInUser");
 
-        try { planBulletPointRepository.deleteById(bulletPointId);
+        try {
+            Long bulletPointId = Long.valueOf(payload.get("bulletPointId").toString());
+            planBulletPointRepository.deleteById(bulletPointId);
 
-            redirectAttributes.addFlashAttribute("success", "Bullet point deleted!");
+            response.put("success", true);
+            response.put("message", "Bullet point deleted successfully");
             log.info("Admin {} deleted subscription plan bullet point: {}", user.getEmail(), bulletPointId);
         } catch (Exception e) {
             log.error("Error deleting bullet point from subscription plan", e);
-            redirectAttributes.addFlashAttribute("error", "Failed to delete bullet point: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", "Failed to delete bullet point: " + e.getMessage());
         }
 
-        return "redirect:/admin/subscription-plans";
+        return response;
     }
 
     /**
@@ -755,6 +846,46 @@ public class AdminController {
             return plan.getBulletPoints();
         }
         return new java.util.ArrayList<>();
+    }
+
+    /**
+     * Update bullet point order for a subscription plan (for drag-and-drop)
+     */
+    @PostMapping("/subscription-plans/bullet-points/reorder")
+    @ResponseBody
+    public Map<String, Object> reorderPlanBulletPoints(@RequestBody Map<String, Object> payload,
+                                                        HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
+        if (!checkAdmin(session, new org.springframework.ui.ExtendedModelMap())) {
+            response.put("success", false);
+            response.put("message", "Unauthorized");
+            return response;
+        }
+
+        try {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> orderedItems = (List<Map<String, Object>>) payload.get("items");
+
+            for (Map<String, Object> item : orderedItems) {
+                Long bulletPointId = Long.valueOf(item.get("id").toString());
+                Integer newOrder = Integer.valueOf(item.get("order").toString());
+
+                planBulletPointRepository.findById(bulletPointId).ifPresent(bp -> {
+                    bp.setDisplayOrder(newOrder);
+                    planBulletPointRepository.save(bp);
+                });
+            }
+
+            response.put("success", true);
+            response.put("message", "Order updated successfully");
+        } catch (Exception e) {
+            log.error("Error reordering plan bullet points", e);
+            response.put("success", false);
+            response.put("message", "Failed to update order: " + e.getMessage());
+        }
+
+        return response;
     }
 
     /**
@@ -1177,8 +1308,18 @@ public class AdminController {
             );
             duplicate.setActive(original.isActive());
             duplicate.setDiscount(original.getDiscount()); // Copy discount!
+            duplicate.setDeviceCount(original.getDeviceCount());
 
-            productServiceImpl.saveProduct(duplicate);
+            // Save duplicate first to get an ID
+            Product savedDuplicate = productServiceImpl.saveProduct(duplicate);
+
+            // Copy bullet points
+            if (original.getBulletPoints() != null && !original.getBulletPoints().isEmpty()) {
+                for (ProductBulletPoint bp : original.getBulletPoints()) {
+                    ProductBulletPoint newBp = new ProductBulletPoint(savedDuplicate, bp.getText(), bp.getDisplayOrder());
+                    productBulletPointRepository.save(newBp);
+                }
+            }
 
             log.info("Admin {} duplicated product: {}", user.getEmail(), original.getName());
             redirectAttributes.addFlashAttribute("success", "Product '" + original.getName() + "' duplicated successfully!");

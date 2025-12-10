@@ -100,19 +100,21 @@ function openEditLocationModal(btn) {
 }
 
 // ===========================================
+// OCCUPANCY MODALS
+// ===========================================
+function openSetOccupancyModal(btn) {
+    const data = btn.dataset;
+    document.getElementById('setOccupancyRoomId').value = data.roomId;
+    document.getElementById('setOccupancyRoomName').textContent = data.roomNumber;
+    document.getElementById('setOccupancyValue').value = 0;
+    openModal('setOccupancyModal');
+}
+
+// ===========================================
 // MODAL EVENT HANDLERS
 // ===========================================
 
-// Close modal when clicking outside
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.modal-custom-overlay').forEach(modal => {
-        modal.addEventListener('click', function(e) {
-            if (e.target === this) {
-                this.classList.remove('show');
-            }
-        });
-    });
-});
+// Note: Clicking outside modal does NOT close it (removed for better UX)
 
 // Close modal with Escape key
 document.addEventListener('keydown', function(e) {
@@ -194,6 +196,43 @@ function toggleMobileCardDetails(headerElement) {
         card.classList.toggle('expanded');
     }
 }
+
+// ===========================================
+// RELATIVE TIME FOR LAST SEEN
+// ===========================================
+function formatRelativeTime(timestamp) {
+    const now = new Date();
+    const then = new Date(timestamp);
+    const diffMs = now - then;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+    // For older dates, show the original format
+    return then.toLocaleDateString() + ' ' + then.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+}
+
+function updateLastSeenTimes() {
+    document.querySelectorAll('.last-seen-time').forEach(el => {
+        const timestamp = el.dataset.timestamp;
+        if (timestamp) {
+            el.textContent = formatRelativeTime(timestamp);
+            el.title = new Date(timestamp).toLocaleString(); // Tooltip shows full date
+        }
+    });
+}
+
+// Update last seen times on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateLastSeenTimes();
+    // Update every minute
+    setInterval(updateLastSeenTimes, 60000);
+});
 
 // Export for external use
 window.DeviceManagement = {

@@ -117,4 +117,19 @@ public interface DeviceService {
      * Get or create a subscription for a user (creates FREE subscription if none exists)
      */
     Subscription getOrCreateSubscriptionForUser(User user);
+
+    /**
+     * Update device status and lastSeen based on sensor data
+     * Sets device to "online" if last reading was within threshold, otherwise "offline"
+     * @param device the device to update
+     * @param thresholdMinutes minutes threshold to consider device online (e.g., 15 minutes)
+     */
+    void updateDeviceStatusFromSensorData(Device device, int thresholdMinutes);
+
+    /**
+     * Update status for all devices in a list based on sensor data
+     * @param devices list of devices to update
+     * @param thresholdMinutes minutes threshold
+     */
+    void updateDevicesStatusFromSensorData(List<Device> devices, int thresholdMinutes);
 }

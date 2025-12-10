@@ -43,6 +43,12 @@ public class SubscriptionController {
             return "redirect:/login";
         }
 
+        // Admin should not access subscription management - redirect to admin dashboard
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            log.info("Admin user tried to access subscription management, redirecting to admin dashboard");
+            return "redirect:/admin/dashboard";
+        }
+
         // Get current ACTIVE subscription (not pending)
         Optional<Subscription> activeSubscriptionOpt = subscriptionService.getCurrentActiveSubscription(user);
         Subscription subscription = activeSubscriptionOpt.orElse(null);
@@ -179,6 +185,15 @@ public class SubscriptionController {
             redirectAttributes.addFlashAttribute("info", message);
 
             log.info("User {} scheduled downgrade to plan: {}", user.getEmail(), newPlan.getName());
+        } catch (be.kdg.programming3.int3t15.service.DeviceLimitExceededException e) {
+            // Device limit exceeded - show special error with instructions
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("deviceLimitError", true);
+            redirectAttributes.addFlashAttribute("currentDeviceCount", e.getCurrentDeviceCount());
+            redirectAttributes.addFlashAttribute("maxAllowedDevices", e.getMaxAllowedDevices());
+            redirectAttributes.addFlashAttribute("devicesToRemove", e.getDevicesToRemove());
+            log.warn("Downgrade blocked for user {} - device limit exceeded: {} > {}",
+                    user.getEmail(), e.getCurrentDeviceCount(), e.getMaxAllowedDevices());
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             log.warn("Downgrade failed for user {}: {}", user.getEmail(), e.getMessage());

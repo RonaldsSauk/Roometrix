@@ -25,12 +25,12 @@ public class PlanServiceImpl implements PlanService {
 
     /**
      * Get all active subscription plans for display in pricing pages
-     * @return List of active subscription plans
+     * @return List of active subscription plans sorted by price (ascending)
      */
     @Transactional(readOnly = true)
     public List<Plan> getAllActivePlans() {
-        log.info("Fetching all active subscription plans");
-        return planRepository.findByActiveTrue();
+        log.info("Fetching all active subscription plans sorted by price");
+        return planRepository.findByActiveTrueOrderByPriceAsc();
     }
 
     /**
@@ -39,8 +39,8 @@ public class PlanServiceImpl implements PlanService {
      */
     @Transactional(readOnly = true)
     public List<Plan> getAllPlans() {
-        log.info("Fetching all subscription plans");
-        return planRepository.findAll();
+        log.info("Fetching all subscription plans with bullet points");
+        return planRepository.findAllWithBulletPoints();
     }
 
     /**
@@ -50,7 +50,7 @@ public class PlanServiceImpl implements PlanService {
      */
     @Transactional(readOnly = true)
     public Optional<Plan> getPlanById(Long id) {
-        return planRepository.findById(id);
+        return planRepository.findByIdWithBulletPoints(id);
     }
 
     /**

@@ -3,12 +3,14 @@ package be.kdg.programming3.int3t15.service;
 import be.kdg.programming3.int3t15.domain.Device;
 import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.RoomRepository;
+import be.kdg.programming3.int3t15.repository.SensorDataRepository;
 import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
 import be.kdg.programming3.int3t15.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,19 +36,22 @@ public class DeviceServiceImpl implements DeviceService {
     private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
     private final PlanRepository planRepository;
+    private final SensorDataRepository sensorDataRepository;
 
     public DeviceServiceImpl(DeviceRepository deviceRepository,
                              RoomRepository roomRepository,
                              SerialNumberService serialNumberService,
                              SubscriptionRepository subscriptionRepository,
                              UserRepository userRepository,
-                             PlanRepository planRepository) {
+                             PlanRepository planRepository,
+                             SensorDataRepository sensorDataRepository) {
         this.deviceRepository = deviceRepository;
         this.roomRepository = roomRepository;
         this.serialNumberService = serialNumberService;
         this.subscriptionRepository = subscriptionRepository;
         this.userRepository = userRepository;
         this.planRepository = planRepository;
+        this.sensorDataRepository = sensorDataRepository;
     }
 
     /**
@@ -317,5 +323,54 @@ public class DeviceServiceImpl implements DeviceService {
                 device.getId(), subscription.getId(), userId);
 
         return deviceRepository.save(device);
+    }
+
+    @Override
+    public void updateDeviceStatusFromSensorData(Device device, int thresholdMinutes) {
+        if (device == null || device.getId() == null) {
+            return;
+        }
+
+        // Skip deleted devices
+        if (Device.STATUS_DELETED.equals(device.getStatus())) {
+            return;
+        }
+
+        try {
+            SensorData latestReading = sensorDataRepository.findTopByDeviceIdOrderByTimestampDescNative(device.getId());
+
+            if (latestReading != null && latestReading.getTimestamp() != null) {
+                LocalDateTime lastReadingTime = latestReading.getTimestamp();
+                LocalDateTime threshold = LocalDateTime.now().minusMinutes(thresholdMinutes);
+
+                // Update lastSeen
+                device.setLastSeen(lastReadingTime);
+
+                // Update status based on threshold
+                if (lastReadingTime.isAfter(threshold)) {
+                    device.setStatus(Device.STATUS_ONLINE);
+                } else {
+                    device.setStatus(Device.STATUS_OFFLINE);
+                }
+            } else {
+                // No sensor data found - device is offline
+                device.setStatus(Device.STATUS_OFFLINE);
+                // Keep lastSeen as null or previous value
+            }
+        } catch (Exception e) {
+            log.warn("Could not update status for device {}: {}", device.getId(), e.getMessage());
+            device.setStatus(Device.STATUS_OFFLINE);
+        }
+    }
+
+    @Override
+    public void updateDevicesStatusFromSensorData(List<Device> devices, int thresholdMinutes) {
+        if (devices == null || devices.isEmpty()) {
+            return;
+        }
+
+        for (Device device : devices) {
+            updateDeviceStatusFromSensorData(device, thresholdMinutes);
+        }
     }
 }

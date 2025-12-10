@@ -25,19 +25,19 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     public List<Product> getAllActiveProducts() {
-        log.info("Fetching all active products");
-        return productRepository.findByActiveTrue();
+        log.info("Fetching all active products sorted by price");
+        return productRepository.findByActiveTrueOrderByBasePriceAsc();
     }
 
     @Transactional(readOnly = true)
     public List<Product> getAllProducts() {
-        log.info("Fetching all products");
-        return productRepository.findAll();
+        log.info("Fetching all products with bullet points");
+        return productRepository.findAllWithBulletPoints();
     }
 
     @Transactional(readOnly = true)
     public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
+        return productRepository.findByIdWithBulletPoints(id);
     }
 
     public Product saveProduct(Product product) {

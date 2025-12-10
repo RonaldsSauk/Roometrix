@@ -3,7 +3,9 @@ package be.kdg.programming3.int3t15.service;
 import be.kdg.programming3.int3t15.domain.Alert;
 import be.kdg.programming3.int3t15.domain.Room;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Service interface for Alert management
@@ -31,9 +33,29 @@ public interface AlertService {
     List<Alert> getUnresolvedAlertsByRooms(List<Long> roomIds);
 
     /**
+     * Get all alerts (including resolved) for multiple rooms
+     */
+    List<Alert> getAllAlertsByRooms(List<Long> roomIds);
+
+    /**
+     * Get recent alerts (last N hours) for multiple rooms
+     */
+    List<Alert> getRecentAlertsByRooms(List<Long> roomIds, int hours);
+
+    /**
+     * Get alert history for multiple rooms
+     */
+    List<Alert> getAlertHistory(List<Long> roomIds, LocalDateTime from, LocalDateTime to);
+
+    /**
      * Create a new alert
      */
     Alert createAlert(Room room, String alertType);
+
+    /**
+     * Create alert with custom message
+     */
+    Alert createAlert(Room room, String alertType, String message);
 
     /**
      * Resolve an alert
@@ -67,5 +89,24 @@ public interface AlertService {
      * Get count of active alerts for rooms
      */
     long countUnresolvedAlertsByRooms(List<Long> roomIds);
-}
 
+    /**
+     * Count alerts by severity (critical, warning, info) for rooms
+     */
+    Map<String, Long> countAlertsBySeverityForRooms(List<Long> roomIds);
+
+    /**
+     * Get alert type display name
+     */
+    String getAlertTypeDisplayName(String alertType);
+
+    /**
+     * Get alert severity (critical, warning, info)
+     */
+    String getAlertSeverity(String alertType);
+
+    /**
+     * Get alert message based on type
+     */
+    String getAlertMessage(String alertType, Room room);
+}

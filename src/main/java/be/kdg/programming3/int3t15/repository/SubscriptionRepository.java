@@ -26,8 +26,8 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
     // Find all subscriptions for a user ordered by end date (most recent first)
     List<Subscription> findByUserIdOrderByEndDateDesc(Long userId);
 
-    // Find active subscription (not expired AND status is ACTIVE)
-    @Query("SELECT s FROM Subscription s WHERE s.user.id = :userId AND s.endDate >= :today AND s.status = 'ACTIVE' ORDER BY s.endDate DESC")
+    // Find active subscription (not expired, started, AND status is ACTIVE)
+    @Query("SELECT s FROM Subscription s WHERE s.user.id = :userId AND s.startDate <= :today AND s.endDate >= :today AND s.status = 'ACTIVE' ORDER BY s.endDate DESC")
     List<Subscription> findActiveSubscriptions(Long userId, LocalDate today);
 
     // Find expired subscriptions for cleanup

@@ -74,11 +74,7 @@
                         <div class="chart-header">
                             <div>
                                 <h5 class="chart-title">Room Occupancy Overview</h5>
-                                <p class="chart-subtitle">Real-time occupancy by room - Click on a room for details</p>
                             </div>
-                            <button class="chart-control-btn" onclick="loadHeatmapData()">
-                                🔄 Refresh
-                            </button>
                         </div>
                         <div class="chart-body">
                             <div class="heatmap-grid" id="occupancyHeatmap">
@@ -126,12 +122,11 @@
                                             <th>Temperature</th>
                                             <th>CO₂</th>
                                             <th>Last Update</th>
-                                            <th>Status</th>
                                         </tr>
                                     </thead>
                                     <tbody id="roomTableBody">
                                         <tr>
-                                            <td colspan="8" class="text-center">Loading...</td>
+                                            <td colspan="7" class="text-center">Loading...</td>
                                         </tr>
                                     </tbody>
                                 </table>

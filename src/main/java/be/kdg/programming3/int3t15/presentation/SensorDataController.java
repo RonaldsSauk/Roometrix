@@ -12,6 +12,7 @@ import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.ExternalDataService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import be.kdg.programming3.int3t15.service.RoomService;
+import be.kdg.programming3.int3t15.service.IndexEntryService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -32,16 +33,18 @@ public class SensorDataController {
     private final RoomService roomService;
     private final ExternalDataService externalDataService;
     private final AlertService alertService;
+    private final IndexEntryService indexEntryService;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public SensorDataController(SensorDataService sensorDataService, DeviceService deviceService,
                                RoomService roomService, ExternalDataService externalDataService,
-                               AlertService alertService) {
+                               AlertService alertService, IndexEntryService indexEntryService) {
         this.sensorDataService = sensorDataService;
         this.deviceService = deviceService;
         this.roomService = roomService;
         this.externalDataService = externalDataService;
         this.alertService = alertService;
+        this.indexEntryService = indexEntryService;
     }
 
     /**
@@ -144,12 +147,29 @@ public class SensorDataController {
 
         if (averaged != null) {
             java.text.DecimalFormat df = new java.text.DecimalFormat("#0.0");
-            response.put("temperature", averaged.getTemperatureLast() != null ? df.format(averaged.getTemperatureLast()) : "--");
-            response.put("humidity", averaged.getHumidityLast() != null ? df.format(averaged.getHumidityLast()) : "--");
-            response.put("co2", averaged.getCo2Last() != null ? df.format(averaged.getCo2Last()) : "--");
-            response.put("noise", averaged.getNoiseLast() != null ? df.format(averaged.getNoiseLast()) : "--");
-            response.put("occupancy", averaged.getOccupancyLast() != null ? averaged.getOccupancyLast() : "--");
+            Double temp = averaged.getTemperatureLast();
+            Double hum = averaged.getHumidityLast();
+            Double co2 = averaged.getCo2Last();
+            Double noise = averaged.getNoiseLast();
+            Double tvoc = averaged.getTvocLast();
+            Integer occ = averaged.getOccupancyLast();
+
+            response.put("temperature", temp != null ? df.format(temp) : "--");
+            response.put("humidity", hum != null ? df.format(hum) : "--");
+            response.put("co2", co2 != null ? df.format(co2) : "--");
+            response.put("noise", noise != null ? df.format(noise) : "--");
+            response.put("tvoc", tvoc != null ? df.format(tvoc) : "--");
+            response.put("occupancy", occ != null ? occ : "--");
             response.put("timestamp", averaged.getTimestamp() != null ? averaged.getTimestamp().format(DATE_FORMATTER) : null);
+
+            // Calculate comfort and safety indices
+            double comfortIndex = indexEntryService.calculateComfortIndex(temp, hum, co2, noise, tvoc, occ);
+            double safetyIndex = indexEntryService.calculateSafetyIndex(temp, co2, tvoc);
+
+            response.put("comfortIndex", comfortIndex);
+            response.put("comfortLabel", indexEntryService.getComfortLabel(comfortIndex));
+            response.put("safetyIndex", safetyIndex);
+            response.put("safetyLabel", indexEntryService.getSafetyLabel(safetyIndex));
         }
 
         return ResponseEntity.ok(response);
@@ -1315,111 +1335,6 @@ public class SensorDataController {
         return ResponseEntity.ok(response);
     }
 
-    // ==================== ALERTS API ====================
-
-    /**
-     * Get active alerts for user's rooms
-     */
-    @GetMapping("/api/alerts/active")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> getActiveAlerts(HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null) {
-            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
-        }
-
-        log.info("Fetching active alerts for user {}", user.getId());
-
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("success", true);
-
-        // Get user's rooms
-        List<Room> userRooms = roomService.getRoomsByUserId(user.getId());
-        List<Long> roomIds = userRooms.stream().map(Room::getId).toList();
-
-        // Get alerts for user's rooms
-        List<Alert> alerts = alertService.getUnresolvedAlertsByRooms(roomIds);
-
-        List<Map<String, Object>> alertList = new ArrayList<>();
-        for (Alert alert : alerts) {
-            Map<String, Object> alertData = new LinkedHashMap<>();
-            alertData.put("id", alert.getId());
-            alertData.put("roomId", alert.getRoom().getId());
-            alertData.put("roomNumber", alert.getRoom().getRoomNumber());
-            alertData.put("type", alert.getAlertType());
-            alertData.put("message", getAlertMessage(alert.getAlertType()));
-            alertData.put("severity", getAlertSeverity(alert.getAlertType()));
-            alertData.put("icon", getAlertIcon(alert.getAlertType()));
-            alertData.put("timestamp", alert.getTimestamp() != null ?
-                    alert.getTimestamp().format(DATE_FORMATTER) : null);
-            alertList.add(alertData);
-        }
-
-        response.put("alerts", alertList);
-        response.put("count", alertList.size());
-        response.put("hasAlerts", !alertList.isEmpty());
-
-        return ResponseEntity.ok(response);
-    }
-
-    /**
-     * Get active alerts for a specific room
-     */
-    @GetMapping("/api/alerts/room/{roomId}")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> getAlertsForRoom(@PathVariable Long roomId, HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null) {
-            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
-        }
-
-        log.info("Fetching alerts for room {}", roomId);
-
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("success", true);
-
-        List<Alert> alerts = alertService.getUnresolvedAlertsByRoom(roomId);
-
-        List<Map<String, Object>> alertList = new ArrayList<>();
-        for (Alert alert : alerts) {
-            Map<String, Object> alertData = new LinkedHashMap<>();
-            alertData.put("id", alert.getId());
-            alertData.put("type", alert.getAlertType());
-            alertData.put("message", getAlertMessage(alert.getAlertType()));
-            alertData.put("severity", getAlertSeverity(alert.getAlertType()));
-            alertData.put("icon", getAlertIcon(alert.getAlertType()));
-            alertData.put("timestamp", alert.getTimestamp() != null ?
-                    alert.getTimestamp().format(DATE_FORMATTER) : null);
-            alertList.add(alertData);
-        }
-
-        response.put("alerts", alertList);
-        response.put("count", alertList.size());
-
-        return ResponseEntity.ok(response);
-    }
-
-    /**
-     * Resolve an alert
-     */
-    @PostMapping("/api/alerts/{alertId}/resolve")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> resolveAlert(@PathVariable Long alertId, HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null) {
-            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
-        }
-
-        log.info("Resolving alert {}", alertId);
-
-        Alert resolved = alertService.resolveAlert(alertId);
-        if (resolved != null) {
-            return ResponseEntity.ok(Map.of("success", true, "message", "Alert resolved"));
-        } else {
-            return ResponseEntity.ok(Map.of("success", false, "message", "Alert not found"));
-        }
-    }
-
     /**
      * Get health score for a room based on latest sensor data
      */
@@ -1444,8 +1359,8 @@ public class SensorDataController {
             return ResponseEntity.ok(response);
         }
 
-        // Get latest sensor data from first device
-        SensorData latest = sensorDataService.findLatestByDeviceId(deviceIds.get(0));
+        // Get averaged latest sensor data from all devices in room
+        SensorData latest = sensorDataService.getAveragedLatestSensorData(deviceIds);
         if (latest == null) {
             response.put("success", false);
             response.put("message", "No sensor data available");
@@ -1453,20 +1368,30 @@ public class SensorDataController {
             return ResponseEntity.ok(response);
         }
 
-        // Calculate health score
-        int score = alertService.calculateHealthScore(
-            latest.getTemperatureLast(),
-            latest.getHumidityLast(),
-            latest.getCo2Last(),
-            latest.getNoiseLast(),
-            latest.getTvocLast(),
-            latest.getOccupancyLast()
-        );
+        Double temp = latest.getTemperatureLast();
+        Double hum = latest.getHumidityLast();
+        Double co2 = latest.getCo2Last();
+        Double noise = latest.getNoiseLast();
+        Double tvoc = latest.getTvocLast();
+        Integer occ = latest.getOccupancyLast();
+
+        // Calculate health score (legacy)
+        int score = alertService.calculateHealthScore(temp, hum, co2, noise, tvoc, occ);
+
+        // Calculate comfort and safety indices using new service
+        double comfortIndex = indexEntryService.calculateComfortIndex(temp, hum, co2, noise, tvoc, occ);
+        double safetyIndex = indexEntryService.calculateSafetyIndex(temp, co2, tvoc);
 
         response.put("success", true);
         response.put("score", score);
         response.put("label", getHealthLabel(score));
         response.put("color", getHealthColor(score));
+
+        // Add comfort and safety indices
+        response.put("comfortIndex", comfortIndex);
+        response.put("comfortLabel", indexEntryService.getComfortLabel(comfortIndex));
+        response.put("safetyIndex", safetyIndex);
+        response.put("safetyLabel", indexEntryService.getSafetyLabel(safetyIndex));
 
         return ResponseEntity.ok(response);
     }
@@ -1494,19 +1419,29 @@ public class SensorDataController {
             return ResponseEntity.ok(response);
         }
 
-        int score = alertService.calculateHealthScore(
-            latest.getTemperatureLast(),
-            latest.getHumidityLast(),
-            latest.getCo2Last(),
-            latest.getNoiseLast(),
-            latest.getTvocLast(),
-            latest.getOccupancyLast()
-        );
+        Double temp = latest.getTemperatureLast();
+        Double hum = latest.getHumidityLast();
+        Double co2 = latest.getCo2Last();
+        Double noise = latest.getNoiseLast();
+        Double tvoc = latest.getTvocLast();
+        Integer occ = latest.getOccupancyLast();
+
+        int score = alertService.calculateHealthScore(temp, hum, co2, noise, tvoc, occ);
+
+        // Calculate comfort and safety indices
+        double comfortIndex = indexEntryService.calculateComfortIndex(temp, hum, co2, noise, tvoc, occ);
+        double safetyIndex = indexEntryService.calculateSafetyIndex(temp, co2, tvoc);
 
         response.put("success", true);
         response.put("score", score);
         response.put("label", getHealthLabel(score));
         response.put("color", getHealthColor(score));
+
+        // Add comfort and safety indices
+        response.put("comfortIndex", comfortIndex);
+        response.put("comfortLabel", indexEntryService.getComfortLabel(comfortIndex));
+        response.put("safetyIndex", safetyIndex);
+        response.put("safetyLabel", indexEntryService.getSafetyLabel(safetyIndex));
 
         // Also check/create alerts based on current data
         // Get device to find its room
@@ -1514,12 +1449,7 @@ public class SensorDataController {
         if (deviceOpt.isPresent() && deviceOpt.get().getRoom() != null) {
             alertService.checkAndCreateAlerts(
                 deviceOpt.get().getRoom().getId(),
-                latest.getTemperatureLast(),
-                latest.getHumidityLast(),
-                latest.getCo2Last(),
-                latest.getNoiseLast(),
-                latest.getTvocLast(),
-                latest.getOccupancyLast()
+                temp, hum, co2, noise, tvoc, occ
             );
         }
 

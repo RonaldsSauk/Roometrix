@@ -2,6 +2,7 @@ package be.kdg.programming3.int3t15.repository;
 
 import be.kdg.programming3.int3t15.domain.SensorData;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -64,4 +65,17 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
      */
     @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id IN :deviceIds AND timestamp > :startTime ORDER BY timestamp ASC", nativeQuery = true)
     List<SensorData> findByDeviceIdsAndTimestampAfter(@Param("deviceIds") List<Long> deviceIds, @Param("startTime") LocalDateTime startTime);
+
+    /**
+     * Update occupancy_last for a specific reading by ID
+     */
+    @Modifying
+    @Query(value = "UPDATE rm.sensorreadings SET occupancy_last = :occupancy WHERE reading_id = :readingId", nativeQuery = true)
+    int updateOccupancyLastById(@Param("readingId") Long readingId, @Param("occupancy") Integer occupancy);
+
+    /**
+     * Find reading ID and timestamp for latest record by device
+     */
+    @Query(value = "SELECT reading_id FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp DESC LIMIT 1", nativeQuery = true)
+    Long findLatestReadingIdByDeviceId(@Param("deviceId") Long deviceId);
 }

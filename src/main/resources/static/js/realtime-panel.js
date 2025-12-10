@@ -494,11 +494,21 @@ function updateHealthScoreDisplay(data) {
     const scoreLabel = document.getElementById('healthScoreLabel');
     const scoreText = document.getElementById('healthScoreText');
 
+    // Comfort and safety elements
+    const comfortValue = document.getElementById('comfortIndexValue');
+    const comfortLabel = document.getElementById('comfortIndexLabel');
+    const safetyValue = document.getElementById('safetyIndexValue');
+    const safetyLabel = document.getElementById('safetyIndexLabel');
+
     if (!data || data.score === undefined) {
         if (scoreValue) scoreValue.textContent = '--';
         if (scorePath) scorePath.style.strokeDasharray = '0, 100';
         if (scoreLabel) scoreLabel.textContent = 'No data available';
         if (scoreText) scoreText.textContent = 'Select a room';
+        if (comfortValue) comfortValue.textContent = '--';
+        if (comfortLabel) { comfortLabel.textContent = '--'; comfortLabel.className = 'index-badge'; }
+        if (safetyValue) safetyValue.textContent = '--';
+        if (safetyLabel) { safetyLabel.textContent = '--'; safetyLabel.className = 'index-badge'; }
         return;
     }
 
@@ -520,6 +530,24 @@ function updateHealthScoreDisplay(data) {
     if (scoreText) {
         scoreText.textContent = getHealthDescription(score);
         scoreText.style.color = color;
+    }
+
+    // Update comfort index
+    if (data.comfortIndex !== undefined) {
+        if (comfortValue) comfortValue.textContent = Math.round(data.comfortIndex);
+        if (comfortLabel && data.comfortLabel) {
+            comfortLabel.textContent = data.comfortLabel;
+            comfortLabel.className = 'index-badge ' + data.comfortLabel.toLowerCase();
+        }
+    }
+
+    // Update safety index
+    if (data.safetyIndex !== undefined) {
+        if (safetyValue) safetyValue.textContent = Math.round(data.safetyIndex);
+        if (safetyLabel && data.safetyLabel) {
+            safetyLabel.textContent = data.safetyLabel;
+            safetyLabel.className = 'index-badge ' + data.safetyLabel.toLowerCase();
+        }
     }
 }
 
