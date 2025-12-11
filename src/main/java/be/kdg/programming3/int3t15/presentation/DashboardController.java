@@ -319,6 +319,8 @@ public class DashboardController {
 
     private String safeFormat(Double value, DecimalFormat df) {
         if (value == null) return "--";
+        log.info("There has been a formatting issue " +
+                "Formatting value: {}", value);
         try {
             return df.format(value);
         } catch (Exception e) {
