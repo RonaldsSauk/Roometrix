@@ -75,10 +75,10 @@ public class DashboardController {
 
         // Add mock sensor data - replace with actual service calls
         if (latest != null) {
-            model.addAttribute("temperature", df.format(latest.getTemperatureLast()));
-            model.addAttribute("humidity", df.format(latest.getHumidityLast()));
-            model.addAttribute("co2", df.format(latest.getCo2Last()));
-            model.addAttribute("noise", df.format(latest.getNoiseLast()));
+            model.addAttribute("temperature", safeFormat(latest.getTemperatureLast(), df));
+            model.addAttribute("humidity", safeFormat(latest.getHumidityLast(), df));
+            model.addAttribute("co2", safeFormat(latest.getCo2Last(), df));
+            model.addAttribute("noise", safeFormat(latest.getNoiseLast(), df));
         } else {
 
             model.addAttribute("temperature", "--");
@@ -109,10 +109,11 @@ public class DashboardController {
         if (latest != null) {
             DecimalFormat df = new DecimalFormat("#0.0");
 
-            response.put("temperature", latest.getTemperatureLast() != null ? df.format(latest.getTemperatureLast()) : "--");
-            response.put("humidity", latest.getHumidityLast() != null ? df.format(latest.getHumidityLast()) : "--");
-            response.put("co2", latest.getCo2Last() != null ? df.format(latest.getCo2Last()) : "--");
-            response.put("noise", latest.getNoiseLast() != null ? df.format(latest.getNoiseLast()) : "--");
+            response.put("temperature", safeFormat(latest.getTemperatureLast(), df));
+            response.put("humidity", safeFormat(latest.getHumidityLast(), df));
+            response.put("co2", safeFormat(latest.getCo2Last(), df));
+            response.put("noise", safeFormat(latest.getNoiseLast(), df));
+
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             response.put("timestamp", latest.getTimestamp().format(formatter));
@@ -315,5 +316,15 @@ public class DashboardController {
         log.info("Showing test page - redirecting to realtime panel");
         return "redirect:/pages/realtime-panel";
     }
+
+    private String safeFormat(Double value, DecimalFormat df) {
+        if (value == null) return "--";
+        try {
+            return df.format(value);
+        } catch (Exception e) {
+            return "--";
+        }
+    }
+
 }
 
