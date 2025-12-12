@@ -3,6 +3,7 @@ package be.kdg.programming3.int3t15.presentation;
 import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.exception.DeviceLimitExceededException;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.service.SubscriptionService;
 import jakarta.servlet.http.HttpSession;
@@ -186,7 +187,7 @@ public class SubscriptionController {
             redirectAttributes.addFlashAttribute("info", message);
 
             log.info("User {} scheduled downgrade to plan: {}", user.getEmail(), newPlan.getName());
-        } catch (be.kdg.programming3.int3t15.service.DeviceLimitExceededException e) {
+        } catch (DeviceLimitExceededException e) {
             // Device limit exceeded - show special error with instructions
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             redirectAttributes.addFlashAttribute("deviceLimitError", true);

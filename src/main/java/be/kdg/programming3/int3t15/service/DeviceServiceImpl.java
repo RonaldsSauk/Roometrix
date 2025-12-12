@@ -7,6 +7,9 @@ import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
+import be.kdg.programming3.int3t15.exception.DeviceRegistrationException;
+import be.kdg.programming3.int3t15.exception.ResourceNotFoundException;
+import be.kdg.programming3.int3t15.exception.ValidationException;
 import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.RoomRepository;
@@ -134,11 +137,13 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Validate serial number format
         if (!serialNumberService.isValidSerialNumberFormat(serialNumber)) {
-            throw new IllegalArgumentException("Invalid serial number format. Expected format: RM-XXXXXX-YYYY");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.INVALID_SERIAL_NUMBER);
         }
 
         if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new IllegalArgumentException("Device with serial number " + serialNumber + " already exists");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         // Extract device ID from serial number
@@ -146,7 +151,8 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceId).isPresent()) {
-            throw new IllegalArgumentException("Device with ID " + deviceId + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceId,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         Device device = new Device(serialNumber, deviceType, room);
@@ -160,19 +166,23 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Validate serial number format
         if (!serialNumberService.isValidSerialNumberFormat(serialNumber)) {
-            throw new IllegalArgumentException("Invalid serial number format. Expected format: RM-XXXXXX-YYYY");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.INVALID_SERIAL_NUMBER);
         }
 
         if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new IllegalArgumentException("Device with serial number " + serialNumber + " already exists");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
+
 
         // Extract device ID from serial number
         int deviceId = serialNumberService.extractDeviceId(serialNumber);
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceId).isPresent()) {
-            throw new IllegalArgumentException("Device with ID " + deviceId + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceId,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         Device device = new Device(serialNumber, deviceType, room);
@@ -180,7 +190,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Find or create user's subscription and assign device to it
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
         Subscription subscription = getOrCreateSubscriptionForUser(user);
         device.setSubscription(subscription);
@@ -198,28 +208,31 @@ public class DeviceServiceImpl implements DeviceService {
         try {
             deviceIdNum = Integer.parseInt(deviceId);
             if (deviceIdNum < 1 || deviceIdNum > 999999) {
-                throw new IllegalArgumentException("Device ID must be between 1 and 999999");
+                throw new ValidationException("deviceId", "Device ID must be between 1 and 999999", deviceId);
             }
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Device ID must be a number between 1 and 999999");
+            throw new ValidationException("deviceId", "Device ID must be a number between 1 and 999999", deviceId);
         }
 
         // Validate that serial number matches device ID
         if (!serialNumberService.validateSerialNumber(deviceIdNum, serialNumber)) {
-            throw new IllegalArgumentException("Serial number does not match the device ID. Please check your device documentation.");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
+                    DeviceRegistrationException.RegistrationFailureReason.SERIAL_DEVICE_MISMATCH);
         }
 
         if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new IllegalArgumentException("Device with serial number " + serialNumber + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceIdNum).isPresent()) {
-            throw new IllegalArgumentException("Device with ID " + deviceIdNum + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         Room room = roomRepository.findById(roomId)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + roomId));
+                .orElseThrow(() -> new ResourceNotFoundException("Room", roomId));
 
         Device device = new Device();
         device.setId((long) deviceIdNum);  // Set the device ID from the label

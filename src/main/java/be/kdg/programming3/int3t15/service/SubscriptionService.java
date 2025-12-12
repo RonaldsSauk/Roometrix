@@ -4,6 +4,7 @@ import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
+import be.kdg.programming3.int3t15.exception.DeviceLimitExceededException;
 import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
