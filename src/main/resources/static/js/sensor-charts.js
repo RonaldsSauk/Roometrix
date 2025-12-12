@@ -205,7 +205,8 @@ const chartColors = {
     humidity: { border: '#2E7D32', background: 'rgba(46, 125, 50, 0.1)' },
     co2: { border: '#F57C00', background: 'rgba(245, 124, 0, 0.1)' },
     noise: { border: '#C62828', background: 'rgba(198, 40, 40, 0.1)' },
-    occupancy: { border: '#7B1FA2', background: 'rgba(123, 31, 162, 0.1)' }
+    tvoc: { border: '#7B1FA2', background: 'rgba(123, 31, 162, 0.1)' },
+    occupancy: { border: '#6A1B9A', background: 'rgba(106, 27, 154, 0.1)' }
 };
 
 /**
@@ -317,6 +318,17 @@ async function initTimeTrendsCharts(deviceId = DEFAULT_DEVICE_ID, period = '7d')
             }]);
         }
 
+        // TVOC Chart
+        if (document.getElementById('tvocChart')) {
+            createLineChart('tvocChart', labels, [{
+                label: 'TVOC (ppb)',
+                data: datasets.tvoc,
+                borderColor: chartColors.tvoc.border,
+                backgroundColor: chartColors.tvoc.background,
+                fill: true
+            }]);
+        }
+
         // Occupancy Chart
         if (document.getElementById('occupancyChart')) {
             createLineChart('occupancyChart', labels, [{
@@ -382,6 +394,14 @@ async function initCombinedMetricsChart(deviceId = DEFAULT_DEVICE_ID, period = '
                     backgroundColor: 'transparent',
                     fill: false,
                     yAxisID: 'y'
+                },
+                {
+                    label: 'TVOC (ppb)',
+                    data: data.datasets.tvoc,
+                    borderColor: chartColors.tvoc.border,
+                    backgroundColor: 'transparent',
+                    fill: false,
+                    yAxisID: 'y1'
                 },
                 {
                     label: 'Occupancy',

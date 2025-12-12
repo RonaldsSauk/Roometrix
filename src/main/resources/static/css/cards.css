@@ -95,6 +95,226 @@
     color: var(--status-red);
 }
 
+.metric-card-icon.purple {
+    background-color: #F3E5F5;
+    color: #7B1FA2;
+}
+
+/* External Data Cards */
+.external-data-card {
+    border-left: 4px solid #ff9800;
+    background: linear-gradient(135deg, rgba(255, 152, 0, 0.05) 0%, rgba(255, 255, 255, 1) 100%);
+}
+
+.external-data-card .metric-card-header {
+    border-bottom: 1px dashed rgba(255, 152, 0, 0.3);
+}
+
+/* Comparison Cards */
+.comparison-card {
+    border-left: 4px solid #9c27b0;
+    background: linear-gradient(135deg, rgba(156, 39, 176, 0.05) 0%, rgba(255, 255, 255, 1) 100%);
+}
+
+.comparison-card .metric-card-header {
+    border-bottom: 1px dashed rgba(156, 39, 176, 0.3);
+}
+
+.comparison-card .metric-card-value {
+    font-size: 1.75rem;
+}
+
+/* ===========================================
+   HEALTH SCORE GAUGE
+   =========================================== */
+.health-score-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.health-score-gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.health-score-circle {
+    position: relative;
+    width: 150px;
+    height: 150px;
+}
+
+.circular-chart {
+    width: 100%;
+    height: 100%;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: #eee;
+    stroke-width: 3;
+}
+
+.circle {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke: #22c55e;
+    transition: stroke-dasharray 0.6s ease, stroke 0.3s ease;
+}
+
+.health-score-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.health-score-value span {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.health-score-info {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.health-score-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* ===========================================
+   ALERTS LIST
+   =========================================== */
+.alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--bg-light);
+    border-left: 4px solid;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alert-item:hover {
+    transform: translateX(4px);
+    box-shadow: var(--shadow-sm);
+}
+
+.alert-item.danger {
+    border-left-color: #ef4444;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, var(--bg-light) 100%);
+}
+
+.alert-item.warning {
+    border-left-color: #f97316;
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, var(--bg-light) 100%);
+}
+
+.alert-item.info {
+    border-left-color: #3b82f6;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, var(--bg-light) 100%);
+}
+
+.alert-item-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.alert-item-content {
+    flex: 1;
+}
+
+.alert-item-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.alert-item-message {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.alert-item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.alert-item-room {
+    background: var(--primary-blue);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    color: var(--dark-blue);
+    font-weight: 500;
+}
+
+.alert-item-actions {
+    margin-left: auto;
+}
+
+.alert-resolve-btn {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    border: 1px solid var(--border-light);
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.alert-resolve-btn:hover {
+    background: var(--status-green);
+    color: white;
+    border-color: var(--status-green);
+}
+
+/* Status badge variants */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.success {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+}
+
+.status-badge.warning {
+    background: rgba(249, 115, 22, 0.1);
+    color: #f97316;
+}
+
+.status-badge.danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
 .metric-card-value {
     font-size: 2.25rem;
     font-weight: 700;
@@ -635,6 +855,140 @@
     /* Solid Roometrix blue */
     background: rgba(25, 85, 170, 1);
     opacity: 0.25; /* slightly softer, clean SaaS look */
+}
+
+/* ===========================================
+   TABLE RESPONSIVE WRAPPER
+   =========================================== */
+.table-responsive,
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    display: block;
+    width: 100%;
+}
+
+.table-responsive table,
+.table-responsive-wrapper table {
+    width: max-content;
+    min-width: 100%;
+}
+
+/* Make card-body scrollable for tables on mobile */
+@media (max-width: 768px) {
+    .card-body-custom {
+        max-width: 100%;
+    }
+
+    .card-body-custom.table-responsive,
+    .card-body-custom .table-responsive-wrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        display: block;
+    }
+
+    .card-body-custom table,
+    .table-responsive-wrapper table {
+        min-width: 500px;
+        width: max-content;
+    }
+}
+
+/* ===========================================
+   RESPONSIVE STYLES FOR ALL CARDS
+   =========================================== */
+@media (max-width: 992px) {
+    .card-header-custom {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .metric-card {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .card-custom {
+        border-radius: 12px;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .card-body-custom {
+        padding: 1rem;
+        max-width: 100%;
+    }
+
+    .metric-card-value {
+        font-size: 1.75rem;
+    }
+
+    .metric-card-title {
+        font-size: 0.8rem;
+    }
+
+    .metric-card-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.25rem;
+    }
+
+    /* Device cards */
+    .device-card {
+        margin-bottom: 1rem;
+    }
+
+    .device-card-image {
+        font-size: 3rem;
+        padding: 1.5rem;
+    }
+
+    .device-card-body {
+        padding: 1rem;
+    }
+
+    .device-card-title {
+        font-size: 1rem;
+    }
+
+    .device-card-description {
+        font-size: 0.8rem;
+    }
+
+    /* Summary cards */
+    .summary-card {
+        padding: 1rem;
+    }
+
+    .summary-card-label {
+        font-size: 0.75rem;
+    }
+
+    .summary-card-value {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .metric-card {
+        padding: 0.875rem;
+    }
+
+    .metric-card-value {
+        font-size: 1.5rem;
+    }
+
+    .metric-card-label {
+        font-size: 0.7rem;
+    }
+
+    .device-card-image {
+        font-size: 2.5rem;
+        padding: 1rem;
+    }
 }
 
 

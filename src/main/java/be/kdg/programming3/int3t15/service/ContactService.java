@@ -9,7 +9,7 @@ import be.kdg.programming3.int3t15.domain.ContactMessage;
  * @author Roometrix Team
  */
 public interface ContactService {
-
+    
     /**
      * Processes a contact form submission by sending appropriate emails.
      * This method will:

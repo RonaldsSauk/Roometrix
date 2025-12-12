@@ -15,8 +15,12 @@
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/charts.css}">
     <link rel="stylesheet" th:href="@{/css/room-selector.css}">
+    <link rel="stylesheet" th:href="@{/css/realtime-panel.css}">
 </head>
 <body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Dashboard Layout -->
 <div class="dashboard-layout">
@@ -45,7 +49,7 @@
 
             <!-- Metric Cards Row -->
             <div class="row g-4 mb-4">
-                <div class="col-md-6 col-lg-3 fade-in-delay-1">
+                <div class="col-md-6 col-lg-4 col-xl fade-in-delay-1">
                     <div class="metric-card">
                         <div class="metric-card-header">
                             <span class="metric-card-title">Temperature</span>
@@ -54,13 +58,13 @@
                         <div class="metric-card-value" id="temperatureValue" th:text="${temperature} ?: '22.5'">22.5</div>
                         <div class="metric-card-label">°C</div>
                         <div class="metric-card-footer">
-                            <span class="metric-change positive">↑ 0.3°C</span>
+                            <span class="metric-change positive" id="temperatureChange">↑ 0.3°C</span>
                             <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                <div class="col-md-6 col-lg-4 col-xl fade-in-delay-2">
                     <div class="metric-card">
                         <div class="metric-card-header">
                             <span class="metric-card-title">Humidity</span>
@@ -69,13 +73,13 @@
                         <div class="metric-card-value" id="humidityValue" th:text="${humidity} ?: '45'">45</div>
                         <div class="metric-card-label">%</div>
                         <div class="metric-card-footer">
-                            <span class="metric-change negative">↓ 2%</span>
+                            <span class="metric-change negative" id="humidityChange">↓ 2%</span>
                             <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                <div class="col-md-6 col-lg-4 col-xl fade-in-delay-3">
                     <div class="metric-card">
                         <div class="metric-card-header">
                             <span class="metric-card-title">CO₂ Level</span>
@@ -84,13 +88,13 @@
                         <div class="metric-card-value" id="co2Value" th:text="${co2} ?: '420'">420</div>
                         <div class="metric-card-label">ppm</div>
                         <div class="metric-card-footer">
-                            <span class="metric-change positive">↑ 15 ppm</span>
+                            <span class="metric-change positive" id="co2Change">↑ 15 ppm</span>
                             <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-3 fade-in-delay-4">
+                <div class="col-md-6 col-lg-4 col-xl fade-in-delay-4">
                     <div class="metric-card">
                         <div class="metric-card-header">
                             <span class="metric-card-title">Noise Level</span>
@@ -99,8 +103,88 @@
                         <div class="metric-card-value" id="noiseValue" th:text="${noise} ?: '55'">55</div>
                         <div class="metric-card-label">dB</div>
                         <div class="metric-card-footer">
-                            <span class="metric-change negative">↓ 3 dB</span>
+                            <span class="metric-change negative" id="noiseChange">↓ 3 dB</span>
                             <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4 col-xl fade-in-delay-5">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">TVOC</span>
+                            <div class="metric-card-icon purple">🧪</div>
+                        </div>
+                        <div class="metric-card-value" id="tvocValue" th:text="${tvoc} ?: '120'">120</div>
+                        <div class="metric-card-label">ppb</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-change positive" id="tvocChange">↑ 10 ppb</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- External Weather Data Section -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <h5 class="text-secondary mb-3">
+                        <span>🌤️ External Weather Data</span>
+                        <span id="externalLocationName" class="badge bg-info ms-2" style="font-size: 0.75rem;"></span>
+                    </h5>
+                </div>
+                <div class="col-md-6 col-lg-3 fade-in-delay-1">
+                    <div class="metric-card external-data-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">External Temp</span>
+                            <div class="metric-card-icon" style="background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);">🌡️</div>
+                        </div>
+                        <div class="metric-card-value" id="externalTemperatureValue">--</div>
+                        <div class="metric-card-label">°C</div>
+                        <div class="metric-card-footer">
+                            <span class="text-secondary" style="font-size: 0.75rem;">Outside temperature</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                    <div class="metric-card external-data-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">External Humidity</span>
+                            <div class="metric-card-icon" style="background: linear-gradient(135deg, #03a9f4 0%, #00bcd4 100%);">💧</div>
+                        </div>
+                        <div class="metric-card-value" id="externalHumidityValue">--</div>
+                        <div class="metric-card-label">%</div>
+                        <div class="metric-card-footer">
+                            <span class="text-secondary" style="font-size: 0.75rem;">Outside humidity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                    <div class="metric-card comparison-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Temp Difference</span>
+                            <div class="metric-card-icon" style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);">📊</div>
+                        </div>
+                        <div class="metric-card-value" id="tempDifferenceValue">--</div>
+                        <div class="metric-card-label">°C</div>
+                        <div class="metric-card-footer">
+                            <span class="text-secondary" style="font-size: 0.75rem;" id="tempDifferenceLabel">Indoor vs Outdoor</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3 fade-in-delay-4">
+                    <div class="metric-card comparison-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Humidity Diff</span>
+                            <div class="metric-card-icon" style="background: linear-gradient(135deg, #00bcd4 0%, #009688 100%);">📈</div>
+                        </div>
+                        <div class="metric-card-value" id="humidityDifferenceValue">--</div>
+                        <div class="metric-card-label">%</div>
+                        <div class="metric-card-footer">
+                            <span class="text-secondary" style="font-size: 0.75rem;" id="humidityDifferenceLabel">Indoor vs Outdoor</span>
                         </div>
                     </div>
                 </div>
@@ -111,30 +195,67 @@
                 <div class="col-lg-8 fade-in-delay-2">
                     <div class="card-custom">
                         <div class="card-header-custom">
-                            <h5 class="card-title-custom">Active Alerts</h5>
-                            <span class="status-badge success">All Clear</span>
+                            <h5 class="card-title-custom">🚨 Active Alerts</h5>
+                            <span class="status-badge" id="alertStatusBadge">
+                                <span id="alertStatusIcon">✓</span>
+                                <span id="alertStatusText">All Clear</span>
+                            </span>
                         </div>
-                        <div class="card-body-custom">
-                            <p class="text-secondary">No active alerts at the moment. All sensors are operating within normal parameters.</p>
+                        <div class="card-body-custom" id="alertsContainer">
+                            <div id="noAlertsMessage" class="text-center py-4">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+                                <p class="text-secondary mb-0">No active alerts at the moment.</p>
+                                <small class="text-muted">All sensors are operating within normal parameters.</small>
+                            </div>
+                            <div id="alertsList" class="alerts-list" style="display: none;"></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-lg-4 fade-in-delay-3">
-                    <div class="chart-container">
+                    <div class="chart-container health-score-container">
                         <div class="chart-header">
                             <div>
-                                <h5 class="chart-title">Current Status</h5>
-                                <p class="chart-subtitle">All metrics normal</p>
+                                <h5 class="chart-title">Room Health Score</h5>
+                                <p class="chart-subtitle" id="healthScoreLabel">Calculating...</p>
                             </div>
                         </div>
                         <div class="chart-body">
-                            <div class="gauge-chart-placeholder">
-                                <div class="gauge-background">
-                                    <div class="gauge-inner">
-                                        <div class="gauge-value">98</div>
-                                        <div class="gauge-label">Health Score</div>
+                            <div class="health-score-gauge">
+                                <div class="health-score-circle" id="healthScoreCircle">
+                                    <svg viewBox="0 0 36 36" class="circular-chart">
+                                        <path class="circle-bg"
+                                            d="M18 2.0845
+                                               a 15.9155 15.9155 0 0 1 0 31.831
+                                               a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        />
+                                        <path class="circle" id="healthScorePath"
+                                            stroke-dasharray="0, 100"
+                                            d="M18 2.0845
+                                               a 15.9155 15.9155 0 0 1 0 31.831
+                                               a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        />
+                                    </svg>
+                                    <div class="health-score-value">
+                                        <span id="healthScoreValue">--</span>
                                     </div>
+                                </div>
+                                <div class="health-score-info">
+                                    <span class="health-score-text" id="healthScoreText">Loading...</span>
+                                </div>
+                            </div>
+
+                            <!-- Comfort & Safety Indices -->
+                            <div class="indices-row mt-3">
+                                <div class="index-item">
+                                    <div class="index-label">Comfort</div>
+                                    <div class="index-value" id="comfortIndexValue">--</div>
+                                    <div class="index-badge" id="comfortIndexLabel">--</div>
+                                </div>
+                                <div class="index-item">
+                                    <div class="index-label">Safety</div>
+                                    <div class="index-value" id="safetyIndexValue">--</div>
+                                    <div class="index-badge" id="safetyIndexLabel">--</div>
                                 </div>
                             </div>
                         </div>

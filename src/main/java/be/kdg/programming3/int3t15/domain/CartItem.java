@@ -13,9 +13,6 @@ public class CartItem implements Serializable {
     private Integer quantity;
     private String productIcon;
 
-    public CartItem() {
-    }
-
     public CartItem(Product product, Integer quantity) {
         this.productId = product.getId();
         this.productName = product.getName();

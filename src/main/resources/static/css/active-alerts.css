@@ -1,0 +1,214 @@
+/**
+ * Active Alerts CSS - Roometrix
+ * Styles for the active alerts dashboard page
+ */
+
+/* ===========================================
+   ALERT CARDS
+   =========================================== */
+.alert-card {
+    background: var(--card-bg, #1e1e2e);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid #dc3545;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.alert-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.alert-card.warning {
+    border-left-color: #ffc107;
+}
+
+.alert-card.info {
+    border-left-color: #0dcaf0;
+}
+
+.alert-card.resolved {
+    border-left-color: #198754;
+    opacity: 0.7;
+}
+
+.alert-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.alert-card-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-primary, #fff);
+}
+
+.alert-card-time {
+    font-size: 0.85rem;
+    color: var(--text-secondary, #a0a0a0);
+}
+
+.alert-card-body {
+    color: var(--text-secondary, #ccc);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.alert-card-room {
+    display: inline-block;
+    background: var(--bg-tertiary, #2a2a3e);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary, #fff);
+}
+
+.alert-card-footer {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* ===========================================
+   ALERT ACTION BUTTONS
+   =========================================== */
+.alert-action-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.alert-action-btn.primary {
+    background: var(--primary-color, #6366f1);
+    color: white;
+}
+
+.alert-action-btn.primary:hover {
+    background: var(--primary-hover, #5558e3);
+}
+
+.alert-action-btn.secondary {
+    background: var(--bg-tertiary, #2a2a3e);
+    color: var(--text-primary, #fff);
+}
+
+.alert-action-btn.secondary:hover {
+    background: var(--bg-secondary, #353550);
+}
+
+/* ===========================================
+   NO ALERTS MESSAGE
+   =========================================== */
+.no-alerts-message {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary, #a0a0a0);
+}
+
+.no-alerts-message i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+/* ===========================================
+   ALERTS LOADING
+   =========================================== */
+.alerts-loading {
+    text-align: center;
+    padding: 2rem;
+}
+
+.alerts-loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* ===========================================
+   FILTER TABS
+   =========================================== */
+.filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 1px solid var(--border-color, #3a3a4e);
+    background: transparent;
+    color: var(--text-secondary, #a0a0a0);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-tab.active {
+    background: var(--primary-color, #6366f1);
+    border-color: var(--primary-color, #6366f1);
+    color: white;
+}
+
+.filter-tab:hover:not(.active) {
+    border-color: var(--primary-color, #6366f1);
+    color: var(--text-primary, #fff);
+}
+
+/* ===========================================
+   SEVERITY BADGES
+   =========================================== */
+.severity-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.severity-badge.critical {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+}
+
+.severity-badge.warning {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.severity-badge.info {
+    background: rgba(13, 202, 240, 0.2);
+    color: #0dcaf0;
+}
+
+/* ===========================================
+   RESPONSIVE
+   =========================================== */
+@media (max-width: 768px) {
+    .filter-tabs {
+        justify-content: center;
+    }
+
+    .filter-tab {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .alert-card {
+        padding: 1rem;
+    }
+
+    .alert-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+

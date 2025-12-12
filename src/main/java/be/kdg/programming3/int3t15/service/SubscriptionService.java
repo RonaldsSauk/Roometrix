@@ -4,6 +4,8 @@ import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
+import be.kdg.programming3.int3t15.exception.DeviceLimitExceededException;
+import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -25,10 +27,21 @@ public class SubscriptionService {
 
     private final SubscriptionRepository subscriptionRepository;
     private final PlanRepository planRepository;
+    private final DeviceRepository deviceRepository;
 
-    public SubscriptionService(SubscriptionRepository subscriptionRepository, PlanRepository planRepository) {
+    public SubscriptionService(SubscriptionRepository subscriptionRepository,
+                               PlanRepository planRepository,
+                               DeviceRepository deviceRepository) {
         this.subscriptionRepository = subscriptionRepository;
         this.planRepository = planRepository;
+        this.deviceRepository = deviceRepository;
+    }
+
+    /**
+     * Count user's registered devices (excluding deleted ones)
+     */
+    private int countUserDevices(Long userId) {
+        return deviceRepository.countRegisteredDevicesByUserId(userId);
     }
 
     /**
@@ -43,7 +56,7 @@ public class SubscriptionService {
 
         // Return the first (current) active subscription
         if (!activeSubscriptions.isEmpty()) {
-            return Optional.of(activeSubscriptions.get(0));
+            return Optional.of(activeSubscriptions.getFirst());
         }
 
         // Fallback to any subscription (get most recent)
@@ -77,10 +90,10 @@ public class SubscriptionService {
     }
 
     /**
-     * Get all available plans for upgrade/downgrade
+     * Get all available plans for upgrade/downgrade sorted by price (ascending)
      */
     public List<Plan> getAvailablePlans() {
-        return planRepository.findByActiveTrue();
+        return planRepository.findByActiveTrueOrderByPriceAsc();
     }
 
     /**
@@ -174,6 +187,7 @@ public class SubscriptionService {
     /**
      * Schedule downgrade to a new plan (effective at end of current period)
      * Creates a new subscription record that starts when current one ends
+     * Throws exception if user has more devices than new plan allows
      */
     @Transactional
     public Subscription scheduledDowngrade(User user, Long newPlanId) {
@@ -186,12 +200,26 @@ public class SubscriptionService {
             throw new IllegalArgumentException("No active subscription found");
         }
 
-        Subscription currentSubscription = activeSubscriptions.get(0);
+        Subscription currentSubscription = activeSubscriptions.getFirst();
         Plan currentPlan = currentSubscription.getPlan();
 
         // Validate it's actually a downgrade
         if (isUpgrade(currentPlan, newPlan)) {
             throw new IllegalArgumentException("This is not a downgrade. Use upgrade instead.");
+        }
+
+        // Check device limit for new plan
+        int newPlanMaxDevices = newPlan.getMaxDevices() != null ? newPlan.getMaxDevices() : 2;
+        int currentDeviceCount = countUserDevices(user.getId());
+
+        if (currentDeviceCount > newPlanMaxDevices) {
+            throw new DeviceLimitExceededException(
+                "Cannot downgrade: You have " + currentDeviceCount + " devices, but " +
+                newPlan.getName() + " plan only allows " + newPlanMaxDevices + " devices. " +
+                "Please remove " + (currentDeviceCount - newPlanMaxDevices) + " device(s) first.",
+                currentDeviceCount,
+                newPlanMaxDevices
+            );
         }
 
         // Check if there's already a pending downgrade
@@ -258,7 +286,7 @@ public class SubscriptionService {
     public Optional<Subscription> getCurrentActiveSubscription(User user) {
         processPendingDowngradesInternal(user);
         List<Subscription> active = subscriptionRepository.findActiveSubscriptions(user.getId(), LocalDate.now());
-        return active.isEmpty() ? Optional.empty() : Optional.of(active.get(0));
+        return active.isEmpty() ? Optional.empty() : Optional.of(active.getFirst());
     }
 
     /**
@@ -336,7 +364,7 @@ public class SubscriptionService {
      * Reactivate a cancelled subscription
      */
     @Transactional
-    public Subscription reactivateSubscription(User user) {
+    public void reactivateSubscription(User user) {
         Subscription subscription = subscriptionRepository.findFirstByUserIdOrderByEndDateDesc(user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("No subscription found"));
 
@@ -355,7 +383,6 @@ public class SubscriptionService {
         Subscription saved = subscriptionRepository.save(subscription);
 
         log.info("User {} reactivated subscription", user.getEmail());
-        return saved;
     }
 
     /**
@@ -365,7 +392,7 @@ public class SubscriptionService {
         List<Subscription> activeSubscriptions = subscriptionRepository.findActiveSubscriptions(user.getId(), LocalDate.now());
         if (activeSubscriptions.isEmpty()) return false;
 
-        Subscription sub = activeSubscriptions.get(0);
+        Subscription sub = activeSubscriptions.getFirst();
         return sub.getStatus() == SubscriptionStatus.ACTIVE &&
                (sub.getEndDate() == null || sub.getEndDate().isAfter(LocalDate.now()));
     }

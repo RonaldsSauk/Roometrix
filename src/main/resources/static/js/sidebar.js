@@ -3,9 +3,24 @@ document.addEventListener('DOMContentLoaded', function() {
     var sidebar = document.getElementById('sidebar');
     var closeBtn = document.getElementById('sidebarClose');
     var trigger = document.getElementById('mobileMenuTrigger');
+    var overlay = document.getElementById('sidebarOverlay');
 
     if (!sidebar || !trigger) {
         return;
+    }
+
+    // Function to open sidebar
+    function openSidebar() {
+        sidebar.classList.add('active');
+        if (overlay) overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Function to close sidebar
+    function closeSidebar() {
+        sidebar.classList.remove('active');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = '';
     }
 
     // Touch events for mobile hover effect
@@ -26,11 +41,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (window.innerWidth <= 992) {
             var isOpen = sidebar.classList.contains('active');
             if (isOpen) {
-                sidebar.classList.remove('active');
-                document.body.style.overflow = '';
+                closeSidebar();
             } else {
-                sidebar.classList.add('active');
-                document.body.style.overflow = 'hidden';
+                openSidebar();
             }
         }
         e.preventDefault();
@@ -40,10 +53,30 @@ document.addEventListener('DOMContentLoaded', function() {
     // Close button handler
     if (closeBtn) {
         closeBtn.onclick = function() {
-            sidebar.classList.remove('active');
-            document.body.style.overflow = '';
+            closeSidebar();
         };
     }
+
+    // Overlay click handler - close sidebar when clicking overlay
+    if (overlay) {
+        overlay.onclick = function() {
+            closeSidebar();
+        };
+    }
+
+    // Close sidebar when pressing Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+            closeSidebar();
+        }
+    });
+
+    // Close sidebar when window is resized to desktop size
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992 && sidebar.classList.contains('active')) {
+            closeSidebar();
+        }
+    });
 });
 
 

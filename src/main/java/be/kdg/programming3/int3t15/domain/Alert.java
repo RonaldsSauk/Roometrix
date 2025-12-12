@@ -99,12 +99,4 @@ public class Alert {
     public void setResolvedAt(LocalDateTime resolvedAt) {
         this.resolvedAt = resolvedAt;
     }
-
-    /**
-     * Mark this alert as resolved
-     */
-    public void resolve() {
-        this.resolved = true;
-        this.resolvedAt = LocalDateTime.now();
-    }
 }

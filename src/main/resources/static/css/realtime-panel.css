@@ -1,0 +1,276 @@
+/**
+ * Real-Time Panel CSS - Roometrix
+ * Styles for the real-time sensor panel dashboard
+ */
+
+/* ===========================================
+   INDICES ROW (Comfort & Safety)
+   =========================================== */
+.indices-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color, #333);
+}
+
+.index-item {
+    text-align: center;
+    flex: 1;
+}
+
+.index-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary, #888);
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}
+
+.index-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary, #fff);
+}
+
+.index-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    background: var(--bg-tertiary, #2a2a3e);
+    color: var(--text-secondary, #a0a0a0);
+}
+
+/* Index Badge Color Variants */
+.index-badge.excellent {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+.index-badge.good {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
+.index-badge.average {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.index-badge.poor {
+    background: rgba(253, 126, 20, 0.2);
+    color: #fd7e14;
+}
+
+.index-badge.critical {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+}
+
+.index-badge.safe {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+.index-badge.warning {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.index-badge.danger {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+}
+
+/* ===========================================
+   EXTERNAL DATA CARDS
+   =========================================== */
+.external-data-card {
+    border: 1px solid rgba(255, 152, 0, 0.2);
+}
+
+.comparison-card {
+    border: 1px solid rgba(156, 39, 176, 0.2);
+}
+
+/* ===========================================
+   HEADER TIMESTAMP
+   =========================================== */
+.header-timestamp {
+    font-size: 0.875rem;
+    color: var(--text-secondary, #a0a0a0);
+}
+
+.header-timestamp span:last-child {
+    font-weight: 500;
+    color: var(--text-primary, #fff);
+}
+
+/* ===========================================
+   ALERTS LIST IN PANEL
+   =========================================== */
+.alerts-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    background: var(--bg-tertiary, #2a2a3e);
+}
+
+.alert-item:last-child {
+    margin-bottom: 0;
+}
+
+.alert-item-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.alert-item-content {
+    flex: 1;
+}
+
+.alert-item-title {
+    font-weight: 600;
+    color: var(--text-primary, #fff);
+    margin-bottom: 0.25rem;
+}
+
+.alert-item-message {
+    font-size: 0.85rem;
+    color: var(--text-secondary, #a0a0a0);
+}
+
+.alert-item-time {
+    font-size: 0.75rem;
+    color: var(--text-muted, #6c757d);
+}
+
+/* ===========================================
+   HEALTH SCORE CONTAINER
+   =========================================== */
+.health-score-container {
+    min-height: 350px;
+}
+
+.health-score-gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 0;
+}
+
+.health-score-circle {
+    position: relative;
+    width: 160px;
+    height: 160px;
+}
+
+.health-score-circle .circular-chart {
+    width: 100%;
+    height: 100%;
+}
+
+.health-score-circle .circle-bg {
+    fill: none;
+    stroke: var(--bg-tertiary, #2a2a3e);
+    stroke-width: 3;
+}
+
+.health-score-circle .circle {
+    fill: none;
+    stroke: var(--primary-color, #6366f1);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.5s ease;
+}
+
+.health-score-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.health-score-value span {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary, #fff);
+}
+
+.health-score-info {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.health-score-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary, #fff);
+}
+
+/* Health Score Color States */
+.health-score-circle.excellent .circle {
+    stroke: #22c55e;
+}
+
+.health-score-circle.good .circle {
+    stroke: #4caf50;
+}
+
+.health-score-circle.average .circle {
+    stroke: #ffc107;
+}
+
+.health-score-circle.poor .circle {
+    stroke: #fd7e14;
+}
+
+.health-score-circle.critical .circle {
+    stroke: #dc3545;
+}
+
+/* ===========================================
+   RESPONSIVE
+   =========================================== */
+@media (max-width: 768px) {
+    .indices-row {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .index-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+    }
+
+    .index-label {
+        margin-bottom: 0;
+    }
+
+    .index-value {
+        font-size: 1.25rem;
+    }
+
+    .health-score-circle {
+        width: 140px;
+        height: 140px;
+    }
+
+    .health-score-value span {
+        font-size: 2rem;
+    }
+}
+

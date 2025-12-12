@@ -2,12 +2,17 @@ package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.repository.SensorDataRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
+@Slf4j
 public class SensorDataServiceImpl implements SensorDataService {
 
     private final SensorDataRepository sensorDataRepository;
@@ -29,21 +34,12 @@ public class SensorDataServiceImpl implements SensorDataService {
     @Override
     public List<SensorData> findByDeviceIdWithTimeRange(Long deviceId, String period) {
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime;
-
-        switch (period.toLowerCase()) {
-            case "24h":
-                startTime = now.minusHours(24);
-                break;
-            case "7d":
-                startTime = now.minusDays(7);
-                break;
-            case "30d":
-                startTime = now.minusDays(30);
-                break;
-            default:
-                startTime = now.minusDays(7); // Default to 7 days
-        }
+        LocalDateTime startTime = switch (period.toLowerCase()) {
+            case "24h" -> now.minusHours(24);
+            case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
+            default -> now.minusDays(7); // Default to 7 days
+        };
 
         return sensorDataRepository.findByDeviceIdAndTimestampAfterNative(deviceId, startTime);
     }
@@ -91,21 +87,12 @@ public class SensorDataServiceImpl implements SensorDataService {
         }
 
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime;
-
-        switch (period.toLowerCase()) {
-            case "24h":
-                startTime = now.minusHours(24);
-                break;
-            case "7d":
-                startTime = now.minusDays(7);
-                break;
-            case "30d":
-                startTime = now.minusDays(30);
-                break;
-            default:
-                startTime = now.minusDays(7);
-        }
+        LocalDateTime startTime = switch (period.toLowerCase()) {
+            case "24h" -> now.minusHours(24);
+            case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
+            default -> now.minusDays(7);
+        };
 
         return sensorDataRepository.findByDeviceIdsAndTimestampAfter(deviceIds, startTime);
     }
@@ -125,7 +112,7 @@ public class SensorDataServiceImpl implements SensorDataService {
 
         // If only one device, return its data directly
         if (latestReadings.size() == 1) {
-            return latestReadings.get(0);
+            return latestReadings.getFirst();
         }
 
         // Calculate averages for multiple devices
@@ -184,5 +171,70 @@ public class SensorDataServiceImpl implements SensorDataService {
                 .orElse(LocalDateTime.now()));
 
         return averaged;
+    }
+
+    @Override
+    @Transactional
+    public boolean updateOccupancyForDevices(List<Long> deviceIds, Integer occupancy) {
+        if (deviceIds == null || deviceIds.isEmpty()) {
+            log.warn("No device IDs provided for occupancy update");
+            return false;
+        }
+
+        log.info("Updating occupancy to {} for {} devices", occupancy, deviceIds.size());
+
+        // Store original reading IDs and their timestamps for verification
+        Map<Long, Long> originalReadingIds = new HashMap<>();
+        Map<Long, LocalDateTime> originalTimestamps = new HashMap<>();
+
+        // First pass: get current latest reading IDs for each device
+        for (Long deviceId : deviceIds) {
+            SensorData latest = sensorDataRepository.findTopByDeviceIdOrderByTimestampDescNative(deviceId);
+            if (latest != null) {
+                originalReadingIds.put(deviceId, latest.getId());
+                originalTimestamps.put(deviceId, latest.getTimestamp());
+            }
+        }
+
+        if (originalReadingIds.isEmpty()) {
+            log.warn("No sensor readings found for any of the devices");
+            return false;
+        }
+
+        // Update occupancy for each device's latest reading
+        for (Map.Entry<Long, Long> entry : originalReadingIds.entrySet()) {
+            Long deviceId = entry.getKey();
+            Long readingId = entry.getValue();
+            
+            int updated = sensorDataRepository.updateOccupancyLastById(readingId, occupancy);
+            if (updated == 0) {
+                log.error("Failed to update occupancy for reading {} of device {}", readingId, deviceId);
+                throw new RuntimeException("Failed to update occupancy - transaction will be rolled back");
+            }
+        }
+
+        // Verification pass: check if new records were created during our update
+        for (Long deviceId : deviceIds) {
+            Long originalReadingId = originalReadingIds.get(deviceId);
+            if (originalReadingId == null) continue;
+
+            Long currentLatestId = sensorDataRepository.findLatestReadingIdByDeviceId(deviceId);
+            
+            if (currentLatestId != null && !currentLatestId.equals(originalReadingId)) {
+                // New record was created during our update - need to update the new one too
+                log.warn("New record {} created for device {} during update, updating it as well", 
+                        currentLatestId, deviceId);
+                
+                int updated = sensorDataRepository.updateOccupancyLastById(currentLatestId, occupancy);
+                if (updated == 0) {
+                    log.error("Failed to update newly created occupancy for reading {} of device {}", 
+                            currentLatestId, deviceId);
+                    throw new RuntimeException("Failed to update new occupancy record - transaction will be rolled back");
+                }
+            }
+        }
+
+        log.info("Successfully updated occupancy for {} devices", originalReadingIds.size());
+        return true;
     }
 }

@@ -53,7 +53,7 @@ function populateRoomSelector(rooms) {
         const option = document.createElement('option');
         option.value = room.id;
         const locationText = room.locationName ? ` - ${room.locationName}` : '';
-        option.textContent = `${room.roomNumber}${locationText} (${room.deviceCount} device${room.deviceCount !== 1 ? 's' : ''})`;
+        option.textContent = `${room.roomNumber}${locationText}`;
         option.dataset.floor = room.floor;
         option.dataset.capacity = room.capacity;
         option.dataset.deviceCount = room.deviceCount;
@@ -81,7 +81,7 @@ function showNoRoomsMessage() {
 }
 
 // Handle room selection change
-function onRoomChange(roomId) {
+async function onRoomChange(roomId) {
     currentRoomId = roomId;
     window.currentRoomId = roomId;
 
@@ -92,7 +92,12 @@ function onRoomChange(roomId) {
             roomInfo.style.display = 'none';
         }
         if (typeof onAllRoomsSelected === 'function') {
-            onAllRoomsSelected();
+            showRoomLoading(true);
+            try {
+                await onAllRoomsSelected();
+            } finally {
+                showRoomLoading(false);
+            }
         }
     } else if (roomId) {
         // Update room info display
@@ -101,7 +106,11 @@ function onRoomChange(roomId) {
         // Trigger data refresh - this function should be defined in each dashboard page
         if (typeof onRoomSelected === 'function') {
             showRoomLoading(true);
-            onRoomSelected(roomId);
+            try {
+                await onRoomSelected(roomId);
+            } finally {
+                showRoomLoading(false);
+            }
         }
     }
 }

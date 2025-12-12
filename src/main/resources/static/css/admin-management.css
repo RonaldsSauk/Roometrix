@@ -108,3 +108,41 @@
     display: inline-flex;
 }
 
+/* ===========================================
+   BULLET POINTS DRAG AND DROP
+   =========================================== */
+.bullet-point-item {
+    transition: all 0.2s ease;
+    background: var(--bg-secondary, #f8f9fa);
+}
+
+.bullet-point-item:hover {
+    background: var(--bg-hover, #e9ecef);
+}
+
+.bullet-point-item.dragging {
+    opacity: 0.5;
+    background: var(--primary-light, #e3f2fd);
+}
+
+.bullet-point-item.drag-over {
+    border-color: var(--primary-color, #0d6efd) !important;
+    border-style: dashed !important;
+    background: var(--primary-light, #e3f2fd);
+}
+
+.drag-handle {
+    cursor: grab;
+    font-size: 1.2rem;
+    user-select: none;
+    transition: color 0.2s ease;
+}
+
+.drag-handle:hover {
+    color: var(--primary-color, #0d6efd) !important;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+

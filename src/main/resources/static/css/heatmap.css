@@ -86,7 +86,6 @@
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0,0,0,0.3);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    cursor: pointer;
     padding: 16px;
     position: relative;
     overflow: hidden;
@@ -101,11 +100,6 @@
     bottom: 0;
     background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
     pointer-events: none;
-}
-
-.room-box:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
 }
 
 .room-box .room-name {
@@ -186,37 +180,158 @@
 .occupancy-critical { background-color: #ef4444; }
 
 /* Responsive Adjustments */
+@media (max-width: 992px) {
+    .heatmap-legend {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* Fix Bootstrap row overflow */
+    .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .row > [class*="col-"] {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+}
+
 @media (max-width: 768px) {
     .heatmap-grid {
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+        width: 100%;
+        max-width: 100%;
     }
 
     .room-box {
-        padding: 12px;
+        padding: 10px;
+        aspect-ratio: 1;
     }
 
     .room-box .occupancy-count {
-        font-size: 2rem;
+        font-size: 1.75rem;
     }
 
     .room-box .room-name {
-        font-size: 0.75rem;
+        font-size: 0.7rem;
     }
 
     .heatmap-legend {
-        gap: 16px;
+        gap: 8px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .legend-item {
+        font-size: 0.75rem;
     }
 
     .live-data-status {
-        font-size: 0.8rem;
-        padding: 6px 12px;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+    }
+
+    /* Make table wrapper scrollable horizontally on mobile */
+    .table-responsive-wrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .chart-data-table {
+        min-width: 550px;
+        width: max-content;
+    }
+
+    .chart-data-table th,
+    .chart-data-table td {
+        padding: 0.4rem 0.5rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    /* Chart container responsive */
+    .chart-container {
+        padding: 0.75rem;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .chart-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+
+    .chart-title {
+        font-size: 1rem;
+    }
+
+    .chart-subtitle {
+        font-size: 0.75rem;
+    }
+
+    .chart-control-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    /* Card adjustments */
+    .card-custom {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-body-custom {
+        width: 100%;
+        max-width: 100%;
     }
 }
 
 @media (max-width: 480px) {
     .heatmap-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .room-box {
+        padding: 8px;
+    }
+
+    .room-box .occupancy-count {
+        font-size: 1.5rem;
+    }
+
+    .room-box .room-name {
+        font-size: 0.65rem;
+    }
+
+    .heatmap-legend {
+        padding: 8px;
+    }
+
+    .legend-item {
+        font-size: 0.7rem;
+    }
+
+    .chart-data-table {
+        min-width: 450px;
+    }
+
+    .chart-data-table th,
+    .chart-data-table td {
+        padding: 0.3rem 0.4rem;
+        font-size: 0.7rem;
+    }
+
+    .room-box .occupancy-count {
+        font-size: 1.75rem;
     }
 }
 

@@ -135,7 +135,6 @@ async function loadHeatmapData() {
                 container.innerHTML = rooms.map(room => `
                     <div class="room-box ${room.dataStatus === 'stale' ? 'stale-data' : ''} ${room.dataStatus === 'offline' ? 'offline-data' : ''}"
                          style="background: ${getOccupancyColor(room.percentage)}"
-                         onclick="showRoomDetails(${room.roomId || (room.deviceIds && room.deviceIds[0]) || 0})"
                          title="${room.roomName}: ${room.occupancy}/${room.maxCapacity} (${room.percentage}%)${room.deviceCount > 1 ? ' [' + room.deviceCount + ' sensors]' : ''}">
                         <div class="room-box-header">
                             ${getDataStatusBadge(room.dataStatus)}
@@ -156,7 +155,7 @@ async function loadHeatmapData() {
         // Render table
         if (tableBody) {
             if (rooms.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="8" class="text-center">No data available</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No data available</td></tr>';
             } else {
                 tableBody.innerHTML = rooms.map(room => `
                     <tr class="${room.dataStatus === 'stale' ? 'table-warning' : ''} ${room.dataStatus === 'offline' ? 'table-danger' : ''}">
@@ -170,7 +169,6 @@ async function loadHeatmapData() {
                         <td>${room.temperature ? room.temperature.toFixed(1) + '°C' : '--'}</td>
                         <td>${room.co2 ? Math.round(room.co2) + ' ppm' : '--'}</td>
                         <td>${room.timestamp || '--'}</td>
-                        <td>${getSensorStatusText(room.dataStatus)}</td>
                     </tr>
                 `).join('');
             }

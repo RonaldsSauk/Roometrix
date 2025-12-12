@@ -220,96 +220,94 @@
     font-weight: 500;
 }
 
-.status-active {
-    background-color: #E8F5E9;
-    color: var(--status-green);
-}
-
-.status-inactive {
-    background-color: #FFEBEE;
-    color: var(--status-red);
-}
-
 /* ========================================
-   ACTION BUTTONS
+   RESPONSIVE STYLES
    ======================================== */
-.action-btn {
-    padding: 6px 12px;
-    margin: 0 4px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.875rem;
-    transition: all 0.2s;
+@media (max-width: 992px) {
+    .offer-header {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .offer-actions {
+        flex-wrap: wrap;
+    }
 }
 
-.action-btn:hover {
-    transform: translateY(-2px);
+@media (max-width: 768px) {
+    .admin-preview-banner {
+        padding: 8px 15px;
+        font-size: 0.85rem;
+    }
+
+    .user-preview-banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 12px 15px;
+    }
+
+    .user-preview-banner-icon {
+        font-size: 1.5rem;
+    }
+
+    .user-preview-banner-title {
+        font-size: 1rem;
+    }
+
+    .user-preview-banner-subtitle {
+        font-size: 0.8rem;
+    }
+
+    .empty-state {
+        padding: 20px;
+    }
+
+    .product-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .product-table th,
+    .product-table td {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .offer-card {
+        padding: 15px;
+    }
+
+    .offer-title {
+        font-size: 1.1rem;
+    }
+
+    .offer-discount {
+        padding: 6px 12px;
+        font-size: 1rem;
+    }
+
+    .feedback-card {
+        margin-bottom: 12px;
+    }
+
+    .rating-stars {
+        font-size: 1rem;
+    }
 }
 
-.btn-edit {
-    background-color: var(--accent-blue);
-    color: white;
-}
+@media (max-width: 576px) {
+    .status-badge,
+    .ticket-status {
+        padding: 3px 8px;
+        font-size: 0.7rem;
+    }
 
-.btn-duplicate {
-    background-color: var(--status-orange);
-    color: white;
-}
+    .offer-actions {
+        flex-direction: column;
+    }
 
-.btn-delete {
-    background-color: var(--status-red);
-    color: white;
+    .offer-actions .btn {
+        width: 100%;
+    }
 }
-
-.btn-toggle {
-    background-color: var(--text-secondary);
-    color: white;
-}
-
-/* ========================================
-   NOTIFICATIONS - EMAIL PREVIEW
-   ======================================== */
-.email-preview {
-    background: var(--bg-light);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-md);
-    padding: 20px;
-    margin-top: 20px;
-    min-height: 200px;
-}
-
-.email-preview-header {
-    border-bottom: 2px solid var(--border-medium);
-    padding-bottom: 10px;
-    margin-bottom: 15px;
-}
-
-.email-preview-body {
-    white-space: pre-wrap;
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
-}
-
-.recipient-info {
-    background: var(--primary-blue);
-    padding: 15px;
-    border-radius: var(--radius-sm);
-    margin-bottom: 20px;
-}
-
-.template-btn {
-    margin: 5px;
-    padding: 10px 20px;
-    border: 1px solid var(--border-medium);
-    background: white;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.template-btn:hover {
-    background: var(--primary-blue);
-    border-color: var(--accent-blue);
-}
-

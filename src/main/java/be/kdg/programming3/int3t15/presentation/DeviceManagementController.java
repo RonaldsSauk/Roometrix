@@ -1,12 +1,12 @@
 package be.kdg.programming3.int3t15.presentation;
 
-import be.kdg.programming3.int3t15.domain.Device;
-import be.kdg.programming3.int3t15.domain.Location;
-import be.kdg.programming3.int3t15.domain.Room;
-import be.kdg.programming3.int3t15.domain.User;
+import be.kdg.programming3.int3t15.domain.*;
+import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.LocationService;
 import be.kdg.programming3.int3t15.service.RoomService;
+import be.kdg.programming3.int3t15.service.SensorDataService;
+import be.kdg.programming3.int3t15.service.SubscriptionService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
+import java.util.Optional;
 
 /**
  * Controller for Device and Room management
@@ -28,13 +29,22 @@ public class DeviceManagementController {
     private final DeviceService deviceService;
     private final RoomService roomService;
     private final LocationService locationService;
+    private final SensorDataService sensorDataService;
+    private final SubscriptionService subscriptionService;
+    private final DeviceRepository deviceRepository;
 
     public DeviceManagementController(DeviceService deviceService,
                                        RoomService roomService,
-                                       LocationService locationService) {
+                                       LocationService locationService,
+                                       SensorDataService sensorDataService,
+                                       SubscriptionService subscriptionService,
+                                       DeviceRepository deviceRepository) {
         this.deviceService = deviceService;
         this.roomService = roomService;
         this.locationService = locationService;
+        this.sensorDataService = sensorDataService;
+        this.subscriptionService = subscriptionService;
+        this.deviceRepository = deviceRepository;
     }
 
     /**
@@ -57,11 +67,28 @@ public class DeviceManagementController {
 
         // Get devices for current user through subscription (excluding ToRegister status)
         List<Device> devices = deviceService.getRegisteredDevicesByUserId(user.getId());
+
+        // Update device status and lastSeen based on sensor data (15 minutes threshold)
+        deviceService.updateDevicesStatusFromSensorData(devices, 15);
+
         log.info("User {} has {} registered devices", user.getId(), devices.size());
 
         // Get rooms and locations belonging to this user
         List<Room> userRooms = roomService.getRoomsByUserId(user.getId());
         List<Location> userLocations = locationService.getLocationsByUserId(user.getId());
+
+        // Get device limit info from subscription
+        Optional<Subscription> currentSubOpt = subscriptionService.getUserSubscription(user);
+        int maxDevices = 2; // Default for Freemium
+        String planName = "Freemium";
+        if (currentSubOpt.isPresent() && currentSubOpt.get().getPlan() != null) {
+            Subscription currentSubscription = currentSubOpt.get();
+            maxDevices = currentSubscription.getPlan().getMaxDevices() != null
+                ? currentSubscription.getPlan().getMaxDevices() : 2;
+            planName = currentSubscription.getPlan().getName();
+        }
+        int currentDeviceCount = devices.size();
+        boolean canAddDevice = currentDeviceCount < maxDevices;
 
         model.addAttribute("user", user);
         model.addAttribute("devices", devices);
@@ -69,6 +96,12 @@ public class DeviceManagementController {
         model.addAttribute("locations", userLocations);
         model.addAttribute("allRooms", userRooms);
         model.addAttribute("allLocations", userLocations);
+
+        // Device limit attributes
+        model.addAttribute("maxDevices", maxDevices);
+        model.addAttribute("currentDeviceCount", currentDeviceCount);
+        model.addAttribute("canAddDevice", canAddDevice);
+        model.addAttribute("planName", planName);
 
         log.info("Showing device management page for user: {} with {} devices, {} rooms, {} locations",
                 user.getId(), devices.size(), userRooms.size(), userLocations.size());
@@ -94,6 +127,26 @@ public class DeviceManagementController {
 
         try {
             log.info("Adding new device: deviceId={}, serialNumber={}, roomId={}", deviceId, serialNumber, roomId);
+
+            // Check device limit based on subscription plan
+            Optional<Subscription> currentSubOpt = subscriptionService.getUserSubscription(user);
+            int maxDevices = 2; // Default for Freemium
+            String planName = "Freemium";
+            if (currentSubOpt.isPresent() && currentSubOpt.get().getPlan() != null) {
+                Subscription currentSubscription = currentSubOpt.get();
+                maxDevices = currentSubscription.getPlan().getMaxDevices() != null
+                    ? currentSubscription.getPlan().getMaxDevices() : 2;
+                planName = currentSubscription.getPlan().getName();
+            }
+
+            int currentDeviceCount = deviceRepository.countRegisteredDevicesByUserId(user.getId());
+            if (currentDeviceCount >= maxDevices) {
+                redirectAttributes.addFlashAttribute("error",
+                    "Device limit reached! Your " + planName + " plan allows maximum " + maxDevices +
+                    " device(s). You currently have " + currentDeviceCount + " device(s). " +
+                    "Please upgrade your subscription or remove existing devices first.");
+                return "redirect:/pages/device-management";
+            }
 
             // Validate device ID and serial number pair
             if (!deviceService.validateDeviceCredentials(deviceId, serialNumber)) {
@@ -412,6 +465,94 @@ public class DeviceManagementController {
     public ResponseEntity<List<Location>> getAllLocations() {
         List<Location> locations = locationService.getAllLocations();
         return ResponseEntity.ok(locations);
+    }
+
+    // ==================== OCCUPANCY ENDPOINTS ====================
+
+    /**
+     * Reset occupancy for a room (set to 0)
+     */
+    @PostMapping("/device-management/reset-occupancy")
+    public String resetOccupancy(@RequestParam Long roomId,
+                                 RedirectAttributes redirectAttributes,
+                                 HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            log.info("Resetting occupancy for room: id={}", roomId);
+
+            // Get device IDs for this room
+            List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+
+            if (deviceIds.isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "No devices found in this room");
+                return "redirect:/pages/device-management";
+            }
+
+            boolean success = sensorDataService.updateOccupancyForDevices(deviceIds, 0);
+
+            if (success) {
+                redirectAttributes.addFlashAttribute("success", "Occupancy reset to 0 successfully");
+                log.info("Occupancy reset successfully for room: {}", roomId);
+            } else {
+                redirectAttributes.addFlashAttribute("error", "Failed to reset occupancy");
+            }
+        } catch (Exception e) {
+            log.error("Error resetting occupancy for room {}", roomId, e);
+            redirectAttributes.addFlashAttribute("error", "Failed to reset occupancy: " + e.getMessage());
+        }
+
+        return "redirect:/pages/device-management";
+    }
+
+    /**
+     * Set occupancy for a room to a specific value
+     */
+    @PostMapping("/device-management/set-occupancy")
+    public String setOccupancy(@RequestParam Long roomId,
+                               @RequestParam Integer occupancy,
+                               RedirectAttributes redirectAttributes,
+                               HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            log.info("Setting occupancy for room: id={} to {}", roomId, occupancy);
+
+            if (occupancy < 0) {
+                redirectAttributes.addFlashAttribute("error", "Occupancy cannot be negative");
+                return "redirect:/pages/device-management";
+            }
+
+            // Get device IDs for this room
+            List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+
+            if (deviceIds.isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "No devices found in this room");
+                return "redirect:/pages/device-management";
+            }
+
+            boolean success = sensorDataService.updateOccupancyForDevices(deviceIds, occupancy);
+
+            if (success) {
+                redirectAttributes.addFlashAttribute("success", "Occupancy set to " + occupancy + " successfully");
+                log.info("Occupancy set successfully for room: {} to {}", roomId, occupancy);
+            } else {
+                redirectAttributes.addFlashAttribute("error", "Failed to set occupancy");
+            }
+        } catch (Exception e) {
+            log.error("Error setting occupancy for room {}", roomId, e);
+            redirectAttributes.addFlashAttribute("error", "Failed to set occupancy: " + e.getMessage());
+        }
+
+        return "redirect:/pages/device-management";
     }
 
     /**

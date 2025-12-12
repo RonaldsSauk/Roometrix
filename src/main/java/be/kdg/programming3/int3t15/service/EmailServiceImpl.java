@@ -478,15 +478,7 @@ public class EmailServiceImpl implements EmailService {
     private String buildAdminOrderNotificationEmail(InvoiceData invoice, String formattedDate) {
         StringBuilder itemsHtml = buildItemsHtml(invoice);
 
-        String subscriptionAlert = "";
-        if (invoice.getSubscriptionName() != null) {
-            subscriptionAlert = """
-                <div style="background-color: #fef3c7; border-radius: 8px; padding: 15px; margin: 15px 0; border-left: 4px solid #f59e0b;">
-                    <strong style="color: #92400e;">⚡ New Subscription Activated!</strong>
-                    <p style="margin: 5px 0 0 0; color: #92400e; font-size: 14px;">Plan: %s - €%.2f/month</p>
-                </div>
-                """.formatted(invoice.getSubscriptionName(), invoice.getSubscriptionPrice());
-        }
+        String subscriptionAlert = getString(invoice);
 
         return """
             <h2 style="margin: 0 0 20px 0; color: %s; font-size: 24px; font-weight: 600;">
@@ -549,6 +541,19 @@ public class EmailServiceImpl implements EmailService {
                 itemsHtml.toString(),
                 TEXT_COLOR
             );
+    }
+
+    private static String getString(InvoiceData invoice) {
+        String subscriptionAlert = "";
+        if (invoice.getSubscriptionName() != null) {
+            subscriptionAlert = """
+                <div style="background-color: #fef3c7; border-radius: 8px; padding: 15px; margin: 15px 0; border-left: 4px solid #f59e0b;">
+                    <strong style="color: #92400e;">⚡ New Subscription Activated!</strong>
+                    <p style="margin: 5px 0 0 0; color: #92400e; font-size: 14px;">Plan: %s - €%.2f/month</p>
+                </div>
+                """.formatted(invoice.getSubscriptionName(), invoice.getSubscriptionPrice());
+        }
+        return subscriptionAlert;
     }
 
     /**
@@ -652,10 +657,10 @@ public class EmailServiceImpl implements EmailService {
                 <div style="color: %s; font-size: 15px; line-height: 1.7; white-space: pre-wrap;">%s</div>
                 <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
                 <p style="color: %s; font-size: 13px;">
-                    This email was sent by Roometrix. If you no longer wish to receive these emails, 
+                    This email was sent by Roometrix. If you no longer wish to receive these emails,\s
                     you can update your notification preferences in your account settings.
                 </p>
-                """,
+               \s""",
                 PRIMARY_COLOR, escapeHtml(subject),
                 TEXT_COLOR, escapeHtml(message),
                 TEXT_MUTED

@@ -67,4 +67,14 @@ public interface SensorDataService {
      * @return averaged sensor data or null if no data
      */
     SensorData getAveragedLatestSensorData(List<Long> deviceIds);
+
+    /**
+     * Update occupancy for all devices in a room
+     * Uses transaction to ensure consistency - if new records are created during update,
+     * rolls back and retries
+     * @param deviceIds list of device IDs in the room
+     * @param occupancy new occupancy value (0 for reset)
+     * @return true if successful, false if failed
+     */
+    boolean updateOccupancyForDevices(List<Long> deviceIds, Integer occupancy);
 }

@@ -189,6 +189,24 @@
                 </a>
             </div>
         </div>
+
+        <!-- Mobile-only items (live indicator and plan badge) -->
+        <div class="sidebar-mobile-items">
+            <div class="live-indicator" th:text="#{header.liveData}">Live Data</div>
+            <!-- Plan Badge -->
+            <th:block th:if="${user != null}">
+                <div th:if="${user.role != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+                     class="plan-badge plan-badge-admin">
+                    <span class="plan-icon">👑</span>
+                    <span th:text="#{header.admin}">Admin</span>
+                </div>
+                <div th:unless="${user.role != null and #strings.equalsIgnoreCase(user.role, 'ADMIN')}"
+                     th:class="${currentPlanName != null and !#strings.equalsIgnoreCase(currentPlanName, 'FREE') and !#strings.equalsIgnoreCase(currentPlanName, 'Freemium')} ? 'plan-badge plan-badge-premium' : 'plan-badge plan-badge-free'">
+                    <span class="plan-icon" th:text="${currentPlanName != null and !#strings.equalsIgnoreCase(currentPlanName, 'FREE') and !#strings.equalsIgnoreCase(currentPlanName, 'Freemium')} ? '⭐' : '🆓'">🆓</span>
+                    <span th:text="${currentPlanName != null} ? ${currentPlanName} : 'Freemium'">Freemium</span>
+                </div>
+            </th:block>
+        </div>
     </nav>
 </aside>
 </html>

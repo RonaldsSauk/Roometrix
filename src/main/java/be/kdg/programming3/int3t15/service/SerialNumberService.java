@@ -8,7 +8,7 @@ import java.security.NoSuchAlgorithmException;
 
 /**
  * Service for generating and validating Roometrix serial numbers.
- *
+ * <p>
  * Algorithm:
  * - Device ID: 6-digit number (100000-999999)
  * - Serial Number format: RM-XXXXXX-YYYY (12 chars total without dashes)

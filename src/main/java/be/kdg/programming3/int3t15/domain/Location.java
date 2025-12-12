@@ -2,6 +2,23 @@ package be.kdg.programming3.int3t15.domain;
 
 import jakarta.persistence.*;
 
+/**
+ * Entity representing a physical location in the Roometrix system.
+ * Locations are used to group rooms and can include geographic coordinates.
+ *
+ * <p>A location typically represents a building, campus, or office site.
+ * Each location can have multiple {@link Room}s associated with it.</p>
+ *
+ * <p>Example uses:</p>
+ * <ul>
+ *   <li>Office Building A - Main Campus</li>
+ *   <li>Warehouse - Industrial Zone</li>
+ *   <li>Data Center - Location with lat/lon for weather integration</li>
+ * </ul>
+ *
+ * @see Room
+ * @see User
+ */
 @Entity
 @Table(name = "locations", schema = "rm")
 public class Location {

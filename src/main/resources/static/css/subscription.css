@@ -119,6 +119,16 @@
 }
 
 /* Responsive */
+@media (max-width: 992px) {
+    .subscription-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .plan-comparison {
+        overflow-x: auto;
+    }
+}
+
 @media (max-width: 768px) {
     .plan-option {
         padding: 0.75rem;
@@ -126,6 +136,113 @@
 
     .plan-price {
         font-size: 1.25rem;
+    }
+
+    .plan-features li {
+        font-size: 0.8rem;
+    }
+
+    .summary-card-row {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .summary-card-label,
+    .summary-card-value {
+        font-size: 0.8rem;
+    }
+
+    .modal-body {
+        padding: 1rem;
+    }
+
+    .modal-header,
+    .modal-footer {
+        padding: 1rem;
+    }
+
+    /* Subscription details */
+    .subscription-details {
+        padding: 1rem;
+    }
+
+    .subscription-info-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* Plan cards in subscription management */
+    .plan-card {
+        padding: 1rem;
+    }
+
+    .plan-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    /* Plan item in list */
+    .plan-item {
+        flex-direction: column !important;
+        text-align: center;
+        gap: 0.75rem;
+    }
+
+    .plan-item .plan-icon {
+        margin-right: 0 !important;
+    }
+
+    .plan-item .flex-grow-1 {
+        width: 100%;
+    }
+
+    .plan-item .d-flex.align-items-center {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .plan-item .btn {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    /* Alert buttons */
+    .alert form {
+        width: 100%;
+    }
+
+    .alert .btn {
+        width: 100%;
+    }
+
+    /* Actions buttons */
+    .d-flex.gap-2.flex-wrap {
+        flex-direction: column;
+    }
+
+    .d-flex.gap-2.flex-wrap .btn,
+    .d-flex.gap-2.flex-wrap form {
+        width: 100%;
+    }
+
+    .d-flex.gap-2.flex-wrap form .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .plan-option {
+        padding: 0.5rem;
+    }
+
+    .plan-price {
+        font-size: 1.125rem;
+    }
+
+    .plan-subtitle {
+        font-size: 0.75rem;
     }
 }
 

@@ -2,6 +2,19 @@ package be.kdg.programming3.int3t15.domain;
 
 import jakarta.persistence.*;
 
+/**
+ * Entity representing a room within a {@link Location}.
+ * Rooms are the primary container for {@link Device}s and sensor readings.
+ *
+ * <p>Each room belongs to a specific user and location, and can contain
+ * multiple devices that collect sensor data (temperature, humidity, CO2, etc.).</p>
+ *
+ * <p>Room capacity is used for occupancy calculations and alerts.</p>
+ *
+ * @see Location
+ * @see Device
+ * @see User
+ */
 @Entity
 @Table(name = "rooms", schema = "rm")
 

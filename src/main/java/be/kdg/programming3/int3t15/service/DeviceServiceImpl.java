@@ -3,12 +3,17 @@ package be.kdg.programming3.int3t15.service;
 import be.kdg.programming3.int3t15.domain.Device;
 import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
+import be.kdg.programming3.int3t15.exception.DeviceRegistrationException;
+import be.kdg.programming3.int3t15.exception.ResourceNotFoundException;
+import be.kdg.programming3.int3t15.exception.ValidationException;
 import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.RoomRepository;
+import be.kdg.programming3.int3t15.repository.SensorDataRepository;
 import be.kdg.programming3.int3t15.repository.SubscriptionRepository;
 import be.kdg.programming3.int3t15.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,19 +39,22 @@ public class DeviceServiceImpl implements DeviceService {
     private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
     private final PlanRepository planRepository;
+    private final SensorDataRepository sensorDataRepository;
 
     public DeviceServiceImpl(DeviceRepository deviceRepository,
                              RoomRepository roomRepository,
                              SerialNumberService serialNumberService,
                              SubscriptionRepository subscriptionRepository,
                              UserRepository userRepository,
-                             PlanRepository planRepository) {
+                             PlanRepository planRepository,
+                             SensorDataRepository sensorDataRepository) {
         this.deviceRepository = deviceRepository;
         this.roomRepository = roomRepository;
         this.serialNumberService = serialNumberService;
         this.subscriptionRepository = subscriptionRepository;
         this.userRepository = userRepository;
         this.planRepository = planRepository;
+        this.sensorDataRepository = sensorDataRepository;
     }
 
     /**
@@ -72,7 +81,7 @@ public class DeviceServiceImpl implements DeviceService {
                     // If no free plan exists, get the first/cheapest plan
                     List<Plan> plans = planRepository.findAllByOrderByPriceAsc();
                     if (!plans.isEmpty()) {
-                        return plans.get(0);
+                        return plans.getFirst();
                     }
                     throw new IllegalStateException("No plans available in the system");
                 });
@@ -128,11 +137,13 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Validate serial number format
         if (!serialNumberService.isValidSerialNumberFormat(serialNumber)) {
-            throw new IllegalArgumentException("Invalid serial number format. Expected format: RM-XXXXXX-YYYY");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.INVALID_SERIAL_NUMBER);
         }
 
         if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new IllegalArgumentException("Device with serial number " + serialNumber + " already exists");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         // Extract device ID from serial number
@@ -140,7 +151,8 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceId).isPresent()) {
-            throw new IllegalArgumentException("Device with ID " + deviceId + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceId,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         Device device = new Device(serialNumber, deviceType, room);
@@ -154,19 +166,23 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Validate serial number format
         if (!serialNumberService.isValidSerialNumberFormat(serialNumber)) {
-            throw new IllegalArgumentException("Invalid serial number format. Expected format: RM-XXXXXX-YYYY");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.INVALID_SERIAL_NUMBER);
         }
 
         if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new IllegalArgumentException("Device with serial number " + serialNumber + " already exists");
+            throw new DeviceRegistrationException(serialNumber, null,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
+
 
         // Extract device ID from serial number
         int deviceId = serialNumberService.extractDeviceId(serialNumber);
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceId).isPresent()) {
-            throw new IllegalArgumentException("Device with ID " + deviceId + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceId,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         Device device = new Device(serialNumber, deviceType, room);
@@ -174,7 +190,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Find or create user's subscription and assign device to it
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
         Subscription subscription = getOrCreateSubscriptionForUser(user);
         device.setSubscription(subscription);
@@ -192,28 +208,31 @@ public class DeviceServiceImpl implements DeviceService {
         try {
             deviceIdNum = Integer.parseInt(deviceId);
             if (deviceIdNum < 1 || deviceIdNum > 999999) {
-                throw new IllegalArgumentException("Device ID must be between 1 and 999999");
+                throw new ValidationException("deviceId", "Device ID must be between 1 and 999999", deviceId);
             }
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Device ID must be a number between 1 and 999999");
+            throw new ValidationException("deviceId", "Device ID must be a number between 1 and 999999", deviceId);
         }
 
         // Validate that serial number matches device ID
         if (!serialNumberService.validateSerialNumber(deviceIdNum, serialNumber)) {
-            throw new IllegalArgumentException("Serial number does not match the device ID. Please check your device documentation.");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
+                    DeviceRegistrationException.RegistrationFailureReason.SERIAL_DEVICE_MISMATCH);
         }
 
         if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new IllegalArgumentException("Device with serial number " + serialNumber + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceIdNum).isPresent()) {
-            throw new IllegalArgumentException("Device with ID " + deviceIdNum + " already exists");
+            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
+                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
         }
 
         Room room = roomRepository.findById(roomId)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + roomId));
+                .orElseThrow(() -> new ResourceNotFoundException("Room", roomId));
 
         Device device = new Device();
         device.setId((long) deviceIdNum);  // Set the device ID from the label
@@ -317,5 +336,54 @@ public class DeviceServiceImpl implements DeviceService {
                 device.getId(), subscription.getId(), userId);
 
         return deviceRepository.save(device);
+    }
+
+    @Override
+    public void updateDeviceStatusFromSensorData(Device device, int thresholdMinutes) {
+        if (device == null || device.getId() == null) {
+            return;
+        }
+
+        // Skip deleted devices
+        if (Device.STATUS_DELETED.equals(device.getStatus())) {
+            return;
+        }
+
+        try {
+            SensorData latestReading = sensorDataRepository.findTopByDeviceIdOrderByTimestampDescNative(device.getId());
+
+            if (latestReading != null && latestReading.getTimestamp() != null) {
+                LocalDateTime lastReadingTime = latestReading.getTimestamp();
+                LocalDateTime threshold = LocalDateTime.now().minusMinutes(thresholdMinutes);
+
+                // Update lastSeen
+                device.setLastSeen(lastReadingTime);
+
+                // Update status based on threshold
+                if (lastReadingTime.isAfter(threshold)) {
+                    device.setStatus(Device.STATUS_ONLINE);
+                } else {
+                    device.setStatus(Device.STATUS_OFFLINE);
+                }
+            } else {
+                // No sensor data found - device is offline
+                device.setStatus(Device.STATUS_OFFLINE);
+                // Keep lastSeen as null or previous value
+            }
+        } catch (Exception e) {
+            log.warn("Could not update status for device {}: {}", device.getId(), e.getMessage());
+            device.setStatus(Device.STATUS_OFFLINE);
+        }
+    }
+
+    @Override
+    public void updateDevicesStatusFromSensorData(List<Device> devices, int thresholdMinutes) {
+        if (devices == null || devices.isEmpty()) {
+            return;
+        }
+
+        for (Device device : devices) {
+            updateDeviceStatusFromSensorData(device, thresholdMinutes);
+        }
     }
 }

@@ -280,3 +280,67 @@
     overflow: auto;
 }
 
+.overflow-x-auto {
+    overflow-x: auto;
+}
+
+/* ========================================
+   RESPONSIVE UTILITIES
+   ======================================== */
+
+/* Hide on mobile */
+@media (max-width: 768px) {
+    .hide-mobile {
+        display: none !important;
+    }
+
+    .text-center-mobile {
+        text-align: center;
+    }
+
+    .flex-col-mobile {
+        flex-direction: column;
+    }
+
+    .w-full-mobile {
+        width: 100%;
+    }
+
+    .p-sm-mobile {
+        padding: 0.5rem;
+    }
+
+    .gap-sm-mobile {
+        gap: 0.5rem;
+    }
+}
+
+/* Hide on tablet and below */
+@media (max-width: 992px) {
+    .hide-tablet {
+        display: none !important;
+    }
+
+    .flex-col-tablet {
+        flex-direction: column;
+    }
+
+    .w-full-tablet {
+        width: 100%;
+    }
+}
+
+/* Show only on mobile */
+@media (min-width: 769px) {
+    .show-mobile-only {
+        display: none !important;
+    }
+}
+
+/* Show only on tablet and below */
+@media (min-width: 993px) {
+    .show-tablet-only {
+        display: none !important;
+    }
+}
+

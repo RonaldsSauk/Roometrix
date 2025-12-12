@@ -15,6 +15,9 @@
 </head>
 <body>
 
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <div class="dashboard-layout">
     <div th:replace="fragments/sidebar :: sidebar"></div>
 
@@ -66,6 +69,10 @@
                             </div>
                             <div class="legend-item">
                                 <div class="legend-color purple"></div>
+                                <span>TVOC</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color indigo"></div>
                                 <span>Occupancy</span>
                             </div>
                         </div>
@@ -75,7 +82,7 @@
 
             <!-- Metric Comparison Cards -->
             <div class="row g-4 mb-4">
-                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                <div class="col-md-6 col-lg fade-in-delay-2">
                     <div class="summary-card">
                         <div class="summary-card-row">
                             <span class="summary-card-label">Temperature Range</span>
@@ -88,7 +95,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-3 fade-in-delay-2">
+                <div class="col-md-6 col-lg fade-in-delay-2">
                     <div class="summary-card">
                         <div class="summary-card-row">
                             <span class="summary-card-label">Humidity Range</span>
@@ -101,7 +108,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                <div class="col-md-6 col-lg fade-in-delay-3">
                     <div class="summary-card">
                         <div class="summary-card-row">
                             <span class="summary-card-label">CO₂ Range</span>
@@ -114,7 +121,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-3 fade-in-delay-3">
+                <div class="col-md-6 col-lg fade-in-delay-3">
                     <div class="summary-card">
                         <div class="summary-card-row">
                             <span class="summary-card-label">Noise Range</span>
@@ -126,10 +133,23 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-md-6 col-lg fade-in-delay-4">
+                    <div class="summary-card">
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">TVOC Range</span>
+                            <span class="summary-card-value" data-stat="tvoc-range">-- - --</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Avg TVOC</span>
+                            <span class="summary-card-value" data-stat="tvoc-avg">--</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Threshold Exceedance Events -->
-            <div class="row g-4 fade-in-delay-4">
+            <div class="row g-4 fade-in-delay-5">
                 <div class="col-12">
                     <div class="chart-container">
                         <div class="chart-header">
@@ -145,7 +165,7 @@
                         </div>
                         <div class="chart-legend">
                             <div class="legend-item">
-                                <span style="font-size: 0.875rem;">Temperature | Humidity | CO₂ | Noise | Occupancy | Combined</span>
+                                <span style="font-size: 0.875rem;">Temperature | Humidity | CO₂ | Noise | TVOC | Occupancy</span>
                             </div>
                         </div>
                     </div>

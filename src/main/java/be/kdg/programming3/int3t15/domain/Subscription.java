@@ -5,7 +5,26 @@ import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import java.time.LocalDate;
 import jakarta.persistence.*;
 
-
+/**
+ * Entity representing a user's subscription to a plan.
+ * Links a {@link User} to a {@link Plan} with billing and status information.
+ *
+ * <p>Subscription lifecycle:</p>
+ * <ul>
+ *   <li>ACTIVE - Subscription is currently valid</li>
+ *   <li>TRIAL - User is in trial period</li>
+ *   <li>PENDING_DOWNGRADE - Downgrade scheduled for end of billing period</li>
+ *   <li>CANCELLED - Subscription has been terminated</li>
+ *   <li>EXPIRED - Subscription period has ended</li>
+ * </ul>
+ *
+ * <p>The {@code planCode} field stores a string identifier for the plan,
+ * while {@code plan} references the actual {@link Plan} entity.</p>
+ *
+ * @see Plan
+ * @see User
+ * @see SubscriptionStatus
+ */
 @Entity
 @Table(name = "subscriptions", schema = "rm")
 
