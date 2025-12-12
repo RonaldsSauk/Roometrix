@@ -218,7 +218,7 @@ public class PdfInvoiceService {
         totalsTable.setSpacingAfter(30);
 
         // Subtotal
-        addTotalRow(totalsTable, "Subtotal:", formatPrice(invoice.getTotalAmount().doubleValue()), regularFont);
+        addTotalRow(totalsTable, formatPrice(invoice.getTotalAmount().doubleValue()), regularFont);
 
         // Shipping
         PdfPCell shippingLabel = new PdfPCell(new Phrase("Shipping:", regularFont));
@@ -261,8 +261,8 @@ public class PdfInvoiceService {
         document.add(contact);
     }
 
-    private void addTotalRow(PdfPTable table, String label, String value, Font font) {
-        PdfPCell labelCell = new PdfPCell(new Phrase(label, font));
+    private void addTotalRow(PdfPTable table, String value, Font font) {
+        PdfPCell labelCell = new PdfPCell(new Phrase("Subtotal:", font));
         labelCell.setBorder(Rectangle.NO_BORDER);
         labelCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
         labelCell.setPadding(5);

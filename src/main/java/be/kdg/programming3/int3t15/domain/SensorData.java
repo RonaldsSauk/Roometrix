@@ -4,6 +4,32 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Entity representing sensor readings from IoT devices.
+ * Each reading captures a snapshot of environmental conditions at a specific time.
+ *
+ * <p>Data is collected from external IoT devices and stored in the database.
+ * This class maps to the {@code rm.sensorreadings} table.</p>
+ *
+ * <p>Available measurements:</p>
+ * <ul>
+ *   <li>Temperature (°C)</li>
+ *   <li>Humidity (%)</li>
+ *   <li>CO2 (ppm)</li>
+ *   <li>Noise (dB)</li>
+ *   <li>TVOC (ppb)</li>
+ *   <li>Occupancy (count)</li>
+ * </ul>
+ *
+ * <p>Each measurement has {@code _last} (latest reading) and {@code _avg} (average)
+ * variants, plus optional {@code _label} for categorization.</p>
+ *
+ * <p><b>Note:</b> The device_id is stored as a simple Long, not a foreign key,
+ * to preserve historical data even after device deletion.</p>
+ *
+ * @see Device
+ * @see ThresholdConstants
+ */
 @Entity
 @Table(name = "sensorreadings", schema = "rm")
 public class SensorData {
@@ -12,8 +38,7 @@ public class SensorData {
     @Column(name = "reading_id")
     private Long id;
 
-    // Removed @ManyToOne relationship to prevent cascade delete
-    // SensorData readings should persist even after device is deleted
+    // Device ID stored without foreign key to preserve data after device deletion
     // Device information can be retrieved via deviceId field
 
     @Column(name = "device_id")

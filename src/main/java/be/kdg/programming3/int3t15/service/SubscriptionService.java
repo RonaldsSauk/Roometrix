@@ -55,7 +55,7 @@ public class SubscriptionService {
 
         // Return the first (current) active subscription
         if (!activeSubscriptions.isEmpty()) {
-            return Optional.of(activeSubscriptions.get(0));
+            return Optional.of(activeSubscriptions.getFirst());
         }
 
         // Fallback to any subscription (get most recent)
@@ -199,7 +199,7 @@ public class SubscriptionService {
             throw new IllegalArgumentException("No active subscription found");
         }
 
-        Subscription currentSubscription = activeSubscriptions.get(0);
+        Subscription currentSubscription = activeSubscriptions.getFirst();
         Plan currentPlan = currentSubscription.getPlan();
 
         // Validate it's actually a downgrade
@@ -285,7 +285,7 @@ public class SubscriptionService {
     public Optional<Subscription> getCurrentActiveSubscription(User user) {
         processPendingDowngradesInternal(user);
         List<Subscription> active = subscriptionRepository.findActiveSubscriptions(user.getId(), LocalDate.now());
-        return active.isEmpty() ? Optional.empty() : Optional.of(active.get(0));
+        return active.isEmpty() ? Optional.empty() : Optional.of(active.getFirst());
     }
 
     /**
@@ -363,7 +363,7 @@ public class SubscriptionService {
      * Reactivate a cancelled subscription
      */
     @Transactional
-    public Subscription reactivateSubscription(User user) {
+    public void reactivateSubscription(User user) {
         Subscription subscription = subscriptionRepository.findFirstByUserIdOrderByEndDateDesc(user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("No subscription found"));
 
@@ -382,7 +382,6 @@ public class SubscriptionService {
         Subscription saved = subscriptionRepository.save(subscription);
 
         log.info("User {} reactivated subscription", user.getEmail());
-        return saved;
     }
 
     /**
@@ -392,7 +391,7 @@ public class SubscriptionService {
         List<Subscription> activeSubscriptions = subscriptionRepository.findActiveSubscriptions(user.getId(), LocalDate.now());
         if (activeSubscriptions.isEmpty()) return false;
 
-        Subscription sub = activeSubscriptions.get(0);
+        Subscription sub = activeSubscriptions.getFirst();
         return sub.getStatus() == SubscriptionStatus.ACTIVE &&
                (sub.getEndDate() == null || sub.getEndDate().isAfter(LocalDate.now()));
     }

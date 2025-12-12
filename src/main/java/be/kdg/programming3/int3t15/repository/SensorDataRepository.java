@@ -78,4 +78,17 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
      */
     @Query(value = "SELECT reading_id FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp DESC LIMIT 1", nativeQuery = true)
     Long findLatestReadingIdByDeviceId(@Param("deviceId") Long deviceId);
+
+    /**
+     * Find sensor readings for a device within the last N seconds
+     * Used for sustained threshold checking
+     */
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId AND timestamp >= :since ORDER BY timestamp DESC", nativeQuery = true)
+    List<SensorData> findByDeviceIdSince(@Param("deviceId") Long deviceId, @Param("since") LocalDateTime since);
+
+    /**
+     * Find sensor readings for multiple devices within the last N seconds
+     */
+    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id IN :deviceIds AND timestamp >= :since ORDER BY device_id, timestamp DESC", nativeQuery = true)
+    List<SensorData> findByDeviceIdsSince(@Param("deviceIds") List<Long> deviceIds, @Param("since") LocalDateTime since);
 }

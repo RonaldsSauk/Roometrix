@@ -161,12 +161,5 @@ public class Device {
     public boolean isDeleted() {
         return STATUS_DELETED.equals(this.status);
     }
-
-    /**
-     * Soft delete the device - marks as deleted but preserves data
-     */
-    public void softDelete() {
-        this.status = STATUS_DELETED;
-    }
 }
 

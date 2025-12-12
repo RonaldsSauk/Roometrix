@@ -20,13 +20,13 @@ public class IndexEntry {
 
     @Column(name = "comfort_index")
     private Double comfortIndex;
-
+    
     @Column(name = "comfort_label")
     private String comfortLabel;
-
+    
     @Column(name = "safety_index")
     private Double safetyIndex;
-
+    
     @Column(name = "safety_label")
     private String safetyLabel;
 

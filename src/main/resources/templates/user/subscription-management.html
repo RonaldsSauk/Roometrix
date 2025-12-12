@@ -128,7 +128,7 @@
             </div>
 
             <!-- Regular error (not device limit) -->
-            <div th:if="${error && !deviceLimitError}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div th:if="${error != null and (deviceLimitError == null or !deviceLimitError)}" class="alert alert-danger alert-dismissible fade show" role="alert">
                 <span th:text="${error}"></span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -343,6 +343,10 @@
                                     View All Plan Details →
                                 </a>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 </div>

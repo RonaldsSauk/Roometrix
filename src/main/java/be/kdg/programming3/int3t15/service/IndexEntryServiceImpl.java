@@ -107,7 +107,7 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         // Temperature scoring (30% weight)
         if (temperature != null) {
             factorsCount++;
-            double tempPenalty = 0;
+            double tempPenalty;
             if (temperature >= TEMP_IDEAL_MIN && temperature <= TEMP_IDEAL_MAX) {
                 tempPenalty = 0;
             } else if (temperature >= TEMP_ACCEPTABLE_MIN && temperature <= TEMP_ACCEPTABLE_MAX) {
@@ -125,7 +125,7 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         // Humidity scoring (20% weight)
         if (humidity != null) {
             factorsCount++;
-            double humidityPenalty = 0;
+            double humidityPenalty;
             if (humidity >= HUMIDITY_IDEAL_MIN && humidity <= HUMIDITY_IDEAL_MAX) {
                 humidityPenalty = 0;
             } else if (humidity >= HUMIDITY_ACCEPTABLE_MIN && humidity <= HUMIDITY_ACCEPTABLE_MAX) {
@@ -141,7 +141,7 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         // CO2 scoring (25% weight)
         if (co2 != null) {
             factorsCount++;
-            double co2Penalty = 0;
+            double co2Penalty;
             if (co2 <= CO2_IDEAL) {
                 co2Penalty = 0;
             } else if (co2 <= CO2_ACCEPTABLE) {
@@ -157,7 +157,7 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         // Noise scoring (15% weight)
         if (noise != null) {
             factorsCount++;
-            double noisePenalty = 0;
+            double noisePenalty;
             if (noise <= NOISE_IDEAL) {
                 noisePenalty = 0;
             } else if (noise <= NOISE_ACCEPTABLE) {
@@ -173,7 +173,7 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         // TVOC scoring (10% weight)
         if (tvoc != null) {
             factorsCount++;
-            double tvocPenalty = 0;
+            double tvocPenalty;
             if (tvoc <= TVOC_IDEAL) {
                 tvocPenalty = 0;
             } else if (tvoc <= TVOC_ACCEPTABLE) {
@@ -304,6 +304,10 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         LocalDateTime since = LocalDateTime.now().minusHours(hours);
         List<Object[]> results = indexEntryRepository.countByComfortLabelForRooms(roomIds, since);
 
+        return getStringLongMap(distribution, results);
+    }
+
+    private Map<String, Long> getStringLongMap(Map<String, Long> distribution, List<Object[]> results) {
         for (Object[] row : results) {
             String label = (String) row[0];
             Long count = (Long) row[1];
@@ -329,15 +333,7 @@ public class IndexEntryServiceImpl implements IndexEntryService {
         LocalDateTime since = LocalDateTime.now().minusHours(hours);
         List<Object[]> results = indexEntryRepository.countBySafetyLabelForRooms(roomIds, since);
 
-        for (Object[] row : results) {
-            String label = (String) row[0];
-            Long count = (Long) row[1];
-            if (label != null && distribution.containsKey(label)) {
-                distribution.put(label, count);
-            }
-        }
-
-        return distribution;
+        return getStringLongMap(distribution, results);
     }
 }
 

@@ -2,6 +2,7 @@ package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.Alert;
 import be.kdg.programming3.int3t15.domain.Room;
+import be.kdg.programming3.int3t15.domain.ThresholdConstants;
 import be.kdg.programming3.int3t15.repository.AlertRepository;
 import be.kdg.programming3.int3t15.repository.RoomRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -14,9 +15,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static be.kdg.programming3.int3t15.domain.ThresholdConstants.*;
+
 /**
- * Implementation of AlertService
- * Handles alert creation, resolution, and health score calculation
+ * Implementation of AlertService.
+ * Handles alert creation, resolution, and health score calculation.
+ *
+ * <p>Alerts are created when sensor readings exceed defined thresholds
+ * and are automatically resolved when readings return to normal.</p>
+ *
+ * @see AlertService
+ * @see ThresholdConstants
  */
 @Service
 @Slf4j
@@ -24,18 +33,6 @@ public class AlertServiceImpl implements AlertService {
 
     private final AlertRepository alertRepository;
     private final RoomRepository roomRepository;
-
-    // Threshold constants
-    private static final double TEMP_HIGH = 26.0;
-    private static final double TEMP_LOW = 18.0;
-    private static final double HUMIDITY_HIGH = 70.0;
-    private static final double HUMIDITY_LOW = 30.0;
-    private static final double CO2_HIGH = 1000.0;
-    private static final double CO2_WARNING = 800.0;
-    private static final double NOISE_HIGH = 70.0;
-    private static final double TVOC_HIGH = 500.0;
-    private static final double TVOC_WARNING = 300.0;
-    private static final int OCCUPANCY_HIGH = 50;
 
     public AlertServiceImpl(AlertRepository alertRepository, RoomRepository roomRepository) {
         this.alertRepository = alertRepository;

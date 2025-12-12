@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,7 +64,7 @@ public class SubscriptionController {
 
         // Get all available plans sorted by price
         List<Plan> allPlans = subscriptionService.getAvailablePlans().stream()
-                .sorted((a, b) -> a.getPrice().compareTo(b.getPrice()))
+                .sorted(Comparator.comparing(Plan::getPrice))
                 .toList();
 
         // Current plan is from ACTIVE subscription

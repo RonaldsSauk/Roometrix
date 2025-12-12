@@ -78,7 +78,7 @@ public class DeviceServiceImpl implements DeviceService {
                     // If no free plan exists, get the first/cheapest plan
                     List<Plan> plans = planRepository.findAllByOrderByPriceAsc();
                     if (!plans.isEmpty()) {
-                        return plans.get(0);
+                        return plans.getFirst();
                     }
                     throw new IllegalStateException("No plans available in the system");
                 });

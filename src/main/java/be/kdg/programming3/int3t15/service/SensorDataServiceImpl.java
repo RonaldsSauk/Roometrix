@@ -34,21 +34,12 @@ public class SensorDataServiceImpl implements SensorDataService {
     @Override
     public List<SensorData> findByDeviceIdWithTimeRange(Long deviceId, String period) {
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime;
-
-        switch (period.toLowerCase()) {
-            case "24h":
-                startTime = now.minusHours(24);
-                break;
-            case "7d":
-                startTime = now.minusDays(7);
-                break;
-            case "30d":
-                startTime = now.minusDays(30);
-                break;
-            default:
-                startTime = now.minusDays(7); // Default to 7 days
-        }
+        LocalDateTime startTime = switch (period.toLowerCase()) {
+            case "24h" -> now.minusHours(24);
+            case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
+            default -> now.minusDays(7); // Default to 7 days
+        };
 
         return sensorDataRepository.findByDeviceIdAndTimestampAfterNative(deviceId, startTime);
     }
@@ -96,21 +87,12 @@ public class SensorDataServiceImpl implements SensorDataService {
         }
 
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime;
-
-        switch (period.toLowerCase()) {
-            case "24h":
-                startTime = now.minusHours(24);
-                break;
-            case "7d":
-                startTime = now.minusDays(7);
-                break;
-            case "30d":
-                startTime = now.minusDays(30);
-                break;
-            default:
-                startTime = now.minusDays(7);
-        }
+        LocalDateTime startTime = switch (period.toLowerCase()) {
+            case "24h" -> now.minusHours(24);
+            case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
+            default -> now.minusDays(7);
+        };
 
         return sensorDataRepository.findByDeviceIdsAndTimestampAfter(deviceIds, startTime);
     }
@@ -130,7 +112,7 @@ public class SensorDataServiceImpl implements SensorDataService {
 
         // If only one device, return its data directly
         if (latestReadings.size() == 1) {
-            return latestReadings.get(0);
+            return latestReadings.getFirst();
         }
 
         // Calculate averages for multiple devices
@@ -223,7 +205,7 @@ public class SensorDataServiceImpl implements SensorDataService {
         for (Map.Entry<Long, Long> entry : originalReadingIds.entrySet()) {
             Long deviceId = entry.getKey();
             Long readingId = entry.getValue();
-
+            
             int updated = sensorDataRepository.updateOccupancyLastById(readingId, occupancy);
             if (updated == 0) {
                 log.error("Failed to update occupancy for reading {} of device {}", readingId, deviceId);
@@ -237,15 +219,15 @@ public class SensorDataServiceImpl implements SensorDataService {
             if (originalReadingId == null) continue;
 
             Long currentLatestId = sensorDataRepository.findLatestReadingIdByDeviceId(deviceId);
-
+            
             if (currentLatestId != null && !currentLatestId.equals(originalReadingId)) {
                 // New record was created during our update - need to update the new one too
-                log.warn("New record {} created for device {} during update, updating it as well",
+                log.warn("New record {} created for device {} during update, updating it as well", 
                         currentLatestId, deviceId);
-
+                
                 int updated = sensorDataRepository.updateOccupancyLastById(currentLatestId, occupancy);
                 if (updated == 0) {
-                    log.error("Failed to update newly created occupancy for reading {} of device {}",
+                    log.error("Failed to update newly created occupancy for reading {} of device {}", 
                             currentLatestId, deviceId);
                     throw new RuntimeException("Failed to update new occupancy record - transaction will be rolled back");
                 }

@@ -4,13 +4,9 @@ import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.EmailService;
 import be.kdg.programming3.int3t15.service.UserService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /***
  * Old controller used to test first email functionality.
