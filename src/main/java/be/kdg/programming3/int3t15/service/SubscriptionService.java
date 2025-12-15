@@ -4,7 +4,6 @@ import be.kdg.programming3.int3t15.domain.Plan;
 import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,11 +27,6 @@ public interface SubscriptionService {
      */
     boolean isUpgrade(Plan currentPlan, Plan newPlan);
 
-    /**
-     * Calculate prorated amount for upgrade
-     * Returns the difference to pay now
-     */
-    BigDecimal calculateProratedAmount(Subscription subscription, Plan newPlan);
 
     /**
      * Upgrade subscription to a new plan (immediate)
@@ -45,12 +39,6 @@ public interface SubscriptionService {
      * Throws exception if user has more devices than new plan allows
      */
     Subscription scheduledDowngrade(User user, Long newPlanId);
-
-    /**
-     * Process pending downgrades - activate pending subscriptions and remove expired ones
-     * Should be called periodically (e.g., daily) or on user login
-     */
-    void processPendingDowngrades(User user);
 
     /**
      * Get current active subscription (considering pending downgrades)
@@ -66,11 +54,6 @@ public interface SubscriptionService {
      * Cancel pending downgrade - delete the pending subscription
      */
     void cancelPendingDowngrade(User user);
-
-    /**
-     * Change plan (handles both upgrade and downgrade)
-     */
-    Subscription changePlan(User user, Long newPlanId);
 
     /**
      * Cancel subscription (access until end of period)

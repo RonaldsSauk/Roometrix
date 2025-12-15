@@ -38,6 +38,8 @@ public class AdminDashboardController extends AdminBaseController {
     private final DeviceRepository deviceRepository;
     private final AlertRepository alertRepository;
     private final OfferRepository offerRepository;
+    private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
 
     public AdminDashboardController(ProductRepository productRepository,
                                     PlanRepository planRepository,
@@ -47,7 +49,9 @@ public class AdminDashboardController extends AdminBaseController {
                                     SubscriptionRepository subscriptionRepository,
                                     DeviceRepository deviceRepository,
                                     AlertRepository alertRepository,
-                                    OfferRepository offerRepository) {
+                                    OfferRepository offerRepository,
+                                    OrderRepository orderRepository,
+                                    OrderItemRepository orderItemRepository) {
         this.productRepository = productRepository;
         this.planRepository = planRepository;
         this.userRepository = userRepository;
@@ -57,6 +61,8 @@ public class AdminDashboardController extends AdminBaseController {
         this.deviceRepository = deviceRepository;
         this.alertRepository = alertRepository;
         this.offerRepository = offerRepository;
+        this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     /**
@@ -157,11 +163,13 @@ public class AdminDashboardController extends AdminBaseController {
 
         log.info("Admin accessing plan/product popularity analytics page");
 
-        // Get all plans with subscription counts
+        // Get all plans and products
         List<Plan> allPlans = safeList(planRepository::findAll);
-        List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
         List<Product> allProducts = safeList(productRepository::findAll);
-        List<Device> allDevices = safeList(deviceRepository::findAll);
+
+        // Check if we have orders data
+        long orderCount = safeCount(orderRepository::count);
+        boolean useOrdersData = orderCount > 0;
 
         // Build plan statistics
         List<Map<String, Object>> planStats = new ArrayList<>();
@@ -176,19 +184,32 @@ public class AdminDashboardController extends AdminBaseController {
             stat.put("price", plan.getPrice());
             stat.put("active", plan.isActive());
 
-            long subCount = allSubscriptions.stream()
-                .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId()))
-                .count();
-            stat.put("subscriberCount", subCount);
+            long subCount;
+            BigDecimal revenue;
 
+            if (useOrdersData) {
+                // Use order_items for accurate data
+                subCount = safeCount(() -> orderItemRepository.countSubscriptionsByPlanId(plan.getId()));
+                revenue = safeGetRevenue(() -> orderItemRepository.getRevenueByPlanId(plan.getId()));
+            } else {
+                // Legacy: count from subscriptions table
+                List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
+                subCount = allSubscriptions.stream()
+                    .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId()))
+                    .count();
+                revenue = calculatePlanRevenue(plan, allSubscriptions);
+            }
+
+            stat.put("subscriberCount", subCount);
+            stat.put("revenue", revenue);
+
+            // Active subscriptions (always from subscriptions table for current status)
+            List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
             long activeCount = allSubscriptions.stream()
                 .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId())
                     && s.getStatus() != null && s.getStatus().name().equals("ACTIVE"))
                 .count();
             stat.put("activeCount", activeCount);
-
-            BigDecimal revenue = calculatePlanRevenue(plan, allSubscriptions);
-            stat.put("revenue", revenue);
 
             planStats.add(stat);
             planNames.add(plan.getName());
@@ -211,12 +232,23 @@ public class AdminDashboardController extends AdminBaseController {
             stat.put("price", product.getBasePrice());
             stat.put("active", product.isActive());
 
-            long soldCount = allDevices.stream()
-                .filter(d -> d.getProduct() != null && d.getProduct().getId().equals(product.getId()))
-                .count();
-            stat.put("soldCount", soldCount);
+            long soldCount;
+            BigDecimal revenue;
 
-            BigDecimal revenue = calculateProductRevenue(product, allDevices);
+            if (useOrdersData) {
+                // Use order_items for accurate data (sum of quantities)
+                soldCount = safeCount(() -> orderItemRepository.countQuantitySoldByProductId(product.getId()));
+                revenue = safeGetRevenue(() -> orderItemRepository.getRevenueByProductId(product.getId()));
+            } else {
+                // Legacy: count from devices table
+                List<Device> allDevices = safeList(deviceRepository::findAll);
+                soldCount = allDevices.stream()
+                    .filter(d -> d.getProduct() != null && d.getProduct().getId().equals(product.getId()))
+                    .count();
+                revenue = calculateProductRevenue(product, allDevices);
+            }
+
+            stat.put("soldCount", soldCount);
             stat.put("revenue", revenue);
 
             productStats.add(stat);
@@ -228,11 +260,24 @@ public class AdminDashboardController extends AdminBaseController {
         productStats.sort((a, b) -> Long.compare((Long) b.get("soldCount"), (Long) a.get("soldCount")));
 
         // Summary stats
-        long totalPlanSubscriptions = allSubscriptions.size();
-        long totalProductsSold = allDevices.stream().filter(d -> d.getProduct() != null).count();
+        long totalPlanSubscriptions;
+        long totalProductsSold;
+        BigDecimal totalPlanRevenue;
+        BigDecimal totalProductRevenue;
 
-        BigDecimal totalPlanRevenue = planRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal totalProductRevenue = productRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (useOrdersData) {
+            totalPlanSubscriptions = planSubscriberCounts.stream().mapToLong(Long::longValue).sum();
+            totalProductsSold = productSoldCounts.stream().mapToLong(Long::longValue).sum();
+            totalPlanRevenue = safeGetRevenue(orderItemRepository::getTotalSubscriptionRevenue);
+            totalProductRevenue = safeGetRevenue(orderItemRepository::getTotalProductRevenue);
+        } else {
+            List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
+            List<Device> allDevices = safeList(deviceRepository::findAll);
+            totalPlanSubscriptions = allSubscriptions.size();
+            totalProductsSold = allDevices.stream().filter(d -> d.getProduct() != null).count();
+            totalPlanRevenue = planRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+            totalProductRevenue = productRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
 
         // Add to model
         model.addAttribute("planStats", planStats);
@@ -243,6 +288,7 @@ public class AdminDashboardController extends AdminBaseController {
         model.addAttribute("totalProductsSold", totalProductsSold);
         model.addAttribute("totalPlanRevenue", totalPlanRevenue);
         model.addAttribute("totalProductRevenue", totalProductRevenue);
+        model.addAttribute("useOrdersData", useOrdersData);
 
         // Chart data
         model.addAttribute("planNames", planNames);
@@ -258,6 +304,56 @@ public class AdminDashboardController extends AdminBaseController {
     // ==================== HELPER METHODS ====================
 
     private IncomeData calculateIncomeData() {
+        LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+        // Get revenue from Orders table (primary source of truth)
+        BigDecimal totalRevenueFromOrders = safeGetRevenue(() -> orderRepository.getTotalRevenue());
+        BigDecimal revenueThisMonth = safeGetRevenue(() -> orderRepository.getRevenueByDateRange(startOfMonth, endOfMonth));
+
+        // For backward compatibility, also check subscriptions/devices if orders table is empty
+        BigDecimal totalIncomeAllTime = totalRevenueFromOrders;
+        BigDecimal totalIncomeThisMonth = revenueThisMonth;
+
+        // If no orders exist yet, fall back to legacy calculation
+        long orderCount = safeCount(orderRepository::count);
+        if (orderCount == 0) {
+            log.info("No orders found, using legacy income calculation from subscriptions/devices");
+            return calculateLegacyIncomeData();
+        }
+
+        // Income per month for chart (last 6 months) - from orders
+        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        List<String> incomeMonths = new ArrayList<>();
+        List<BigDecimal> totalIncomePerMonth = new ArrayList<>();
+
+        for (int i = 5; i >= 0; i--) {
+            LocalDateTime monthStart = LocalDateTime.now().minusMonths(i).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+            LocalDateTime monthEnd = monthStart.plusMonths(1);
+            incomeMonths.add(monthNames[monthStart.getMonthValue() - 1]);
+
+            BigDecimal monthRevenue = safeGetRevenue(() -> orderRepository.getRevenueByDateRange(monthStart, monthEnd));
+            totalIncomePerMonth.add(monthRevenue);
+        }
+
+        // Note: With orders table, we don't separate subscription vs product income easily
+        // For now, use total from orders. Can be enhanced later with order_items analysis.
+        return new IncomeData(
+            revenueThisMonth,  // subscriptionIncomeThisMonth (combined for now)
+            BigDecimal.ZERO,   // productIncomeThisMonth (included above)
+            totalIncomeThisMonth,
+            totalIncomeAllTime,
+            incomeMonths,
+            totalIncomePerMonth,  // subscriptionIncomePerMonth (combined)
+            List.of(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO),
+            totalIncomePerMonth
+        );
+    }
+
+    /**
+     * Legacy income calculation from subscriptions and devices (for backward compatibility)
+     */
+    private IncomeData calculateLegacyIncomeData() {
         LocalDateTime startOfMonth = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
         LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
 
@@ -335,6 +431,16 @@ public class AdminDashboardController extends AdminBaseController {
             productIncomePerMonth,
             totalIncomePerMonth
         );
+    }
+
+    private BigDecimal safeGetRevenue(java.util.function.Supplier<BigDecimal> supplier) {
+        try {
+            BigDecimal result = supplier.get();
+            return result != null ? result : BigDecimal.ZERO;
+        } catch (Exception e) {
+            log.warn("Error getting revenue: {}", e.getMessage());
+            return BigDecimal.ZERO;
+        }
     }
 
     private BigDecimal calculateProductIncomeForPeriod(List<Device> allDevices, LocalDateTime monthStart, LocalDateTime monthEnd) {

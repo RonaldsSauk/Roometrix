@@ -2,7 +2,7 @@ package be.kdg.programming3.int3t15.service;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.UserDetails;
 import be.kdg.programming3.int3t15.domain.UserSettings;
-import java.util.Optional;
+
 public interface UserProfileService {
     UserDetails getOrCreateUserDetails(User user);
     UserSettings getOrCreateUserSettings(User user);

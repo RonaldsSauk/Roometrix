@@ -2,6 +2,7 @@ package be.kdg.programming3.int3t15.service;
 
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -54,7 +55,7 @@ public class UserServiceImpl implements UserService {
      *
      * @param user the user entity to save (must have valid email and username)
      * @return the saved user entity with generated ID
-     * @throws org.springframework.dao.DataIntegrityViolationException if email or username already exists
+     * @throws DataIntegrityViolationException if email or username already exists
      */
     @Override
     public User saveUser(User user) {

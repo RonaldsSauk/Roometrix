@@ -380,7 +380,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         }
         subscription.setUpdatedAt(LocalDateTime.now());
 
-        Subscription saved = subscriptionRepository.save(subscription);
+        subscriptionRepository.save(subscription);
 
         log.info("User {} reactivated subscription", user.getEmail());
     }

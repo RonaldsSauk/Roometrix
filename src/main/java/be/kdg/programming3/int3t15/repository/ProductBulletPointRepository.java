@@ -2,11 +2,10 @@ package be.kdg.programming3.int3t15.repository;
 
 import be.kdg.programming3.int3t15.domain.ProductBulletPoint;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
+@Repository
 public interface ProductBulletPointRepository extends JpaRepository<ProductBulletPoint, Long> {
-    List<ProductBulletPoint> findByProductIdOrderByDisplayOrder(Long productId);
-    void deleteByProductId(Long productId);
+    // Uses only JpaRepository methods: save(), deleteById(), findById()
 }
 

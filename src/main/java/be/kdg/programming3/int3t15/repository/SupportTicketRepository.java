@@ -2,8 +2,6 @@ package be.kdg.programming3.int3t15.repository;
 
 import be.kdg.programming3.int3t15.domain.SupportTicket;
 import be.kdg.programming3.int3t15.domain.Enums.TicketStatus;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

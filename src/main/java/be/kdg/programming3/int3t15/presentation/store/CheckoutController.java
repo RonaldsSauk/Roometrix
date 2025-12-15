@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.presentation.store;
 
 import be.kdg.programming3.int3t15.domain.*;
+import be.kdg.programming3.int3t15.domain.Enums.OrderStatus;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.dto.InvoiceData;
 import be.kdg.programming3.int3t15.presentation.SubscriptionController;
@@ -41,6 +42,7 @@ public class CheckoutController extends StoreBaseController {
     private final PdfInvoiceServiceImpl pdfInvoiceServiceImpl;
     private final SerialNumberServiceImpl serialNumberServiceImpl;
     private final DeviceService deviceService;
+    private final OrderService orderService;
 
     public CheckoutController(ProductRepository productRepository,
                               PlanRepository planRepository,
@@ -50,7 +52,8 @@ public class CheckoutController extends StoreBaseController {
                               EmailService emailService,
                               PdfInvoiceServiceImpl pdfInvoiceServiceImpl,
                               SerialNumberServiceImpl serialNumberServiceImpl,
-                              DeviceService deviceService) {
+                              DeviceService deviceService,
+                              OrderService orderService) {
         this.productRepository = productRepository;
         this.planRepository = planRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -60,6 +63,7 @@ public class CheckoutController extends StoreBaseController {
         this.pdfInvoiceServiceImpl = pdfInvoiceServiceImpl;
         this.serialNumberServiceImpl = serialNumberServiceImpl;
         this.deviceService = deviceService;
+        this.orderService = orderService;
     }
 
     /**
@@ -170,6 +174,20 @@ public class CheckoutController extends StoreBaseController {
             return "redirect:/pages/checkout";
         }
 
+        // Create Order in database
+        Order order = orderService.createOrder(user);
+        order.setBillingName(shipFirstName + " " + shipLastName);
+        order.setBillingEmail(shipEmail);
+        order.setBillingAddress(shipAddress1);
+        order.setBillingCity(shipCity);
+        order.setBillingPostalCode(shipPostal);
+        order.setBillingCountry(shipCountry);
+        order.setShippingName(shipFirstName + " " + shipLastName);
+        order.setShippingAddress(shipAddress1);
+        order.setShippingCity(shipCity);
+        order.setShippingPostalCode(shipPostal);
+        order.setShippingCountry(shipCountry);
+
         String invoiceNumber = generateInvoiceNumber();
         BigDecimal totalAmount = getCartTotal(cart);
         if (cartSubscription != null) {
@@ -195,6 +213,8 @@ public class CheckoutController extends StoreBaseController {
             invoice.setSubscriptionName(cartSubscription.getName());
             invoice.setSubscriptionPrice(cartSubscription.getPrice());
             try {
+                // Add subscription to order
+                orderService.addPlanToOrder(order, cartSubscription, "MONTHLY");
                 activateSubscription(user, cartSubscription);
                 log.info("Subscription activated for user: {} - Plan: {}", user.getEmail(), cartSubscription.getName());
             } catch (Exception e) {
@@ -208,6 +228,8 @@ public class CheckoutController extends StoreBaseController {
             try {
                 Plan upgradePlan = planRepository.findById(upgradeItem.getNewPlanId())
                         .orElseThrow(() -> new RuntimeException("Upgrade plan not found"));
+                // Add upgrade to order
+                orderService.addPlanToOrder(order, upgradePlan, "MONTHLY");
                 activateSubscription(user, upgradePlan);
                 log.info("Subscription upgraded for user: {} - Plan: {}", user.getEmail(), upgradePlan.getName());
             } catch (Exception e) {
@@ -219,13 +241,27 @@ public class CheckoutController extends StoreBaseController {
             invoice.addItem(cartItem.getProductName(), cartItem.getQuantity(),
                            cartItem.getUnitPrice(), cartItem.getTotalPrice());
             try {
+                // Add product to order
+                Product product = productRepository.findById(cartItem.getProductId()).orElse(null);
+                if (product != null) {
+                    orderService.addProductToOrder(order, product, cartItem.getQuantity());
+                }
                 createDevicesForPurchase(cartItem, user);
             } catch (Exception e) {
                 log.error("Failed to create devices for product: {} - {}", cartItem.getProductName(), e.getMessage());
             }
         }
 
-        log.info("Order placed: {} by user: {}", invoiceNumber, user.getEmail());
+        // Finalize order - set invoice number and mark as confirmed
+        order.setInvoiceNumber(invoiceNumber);
+        order.setInvoiceDate(LocalDateTime.now());
+        order.setPaymentMethod("Online Payment");
+        order.setPaymentDate(LocalDateTime.now());
+        order.setStatus(OrderStatus.CONFIRMED);
+        order.recalculateTotals();
+        orderService.saveOrder(order);
+
+        log.info("Order placed: {} (Order ID: {}) by user: {}", invoiceNumber, order.getId(), user.getEmail());
 
         byte[] pdfInvoice = pdfInvoiceServiceImpl.generateInvoicePdf(invoice);
         log.info("Generated PDF invoice for order: {}", invoiceNumber);
