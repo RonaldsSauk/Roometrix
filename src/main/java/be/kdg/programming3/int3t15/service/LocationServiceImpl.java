@@ -37,12 +37,6 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Optional<Location> getLocationByCode(String locationCode) {
-        return locationRepository.findByLocationCode(locationCode);
-    }
-
-    @Override
     public Location createLocation(String locationCode, String name, Double lat, Double lon, User user) {
         log.info("Creating new location: {} for user: {}", locationCode, user.getId());
 
@@ -53,12 +47,6 @@ public class LocationServiceImpl implements LocationService {
         location.setLon(lon);
         location.setUser(user);
 
-        return locationRepository.save(location);
-    }
-
-    @Override
-    public Location updateLocation(Location location) {
-        log.info("Updating location: {}", location.getId());
         return locationRepository.save(location);
     }
 
@@ -86,12 +74,6 @@ public class LocationServiceImpl implements LocationService {
     public void deleteLocation(Long id) {
         log.info("Deleting location: {}", id);
         locationRepository.deleteById(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean locationCodeExists(String locationCode) {
-        return locationRepository.existsByLocationCode(locationCode);
     }
 
     @Override

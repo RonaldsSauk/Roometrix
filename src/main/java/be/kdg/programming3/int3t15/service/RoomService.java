@@ -23,36 +23,14 @@ public interface RoomService {
     Optional<Room> getRoomById(Long id);
 
     /**
-     * Get room by room number
-     */
-    Optional<Room> getRoomByNumber(String roomNumber);
-
-    /**
      * Get rooms by location
      */
     List<Room> getRoomsByLocation(Long locationId);
 
     /**
-     * Get rooms by floor
-     */
-    List<Room> getRoomsByFloor(int floor);
-
-    /**
      * Create a new room with location for a user
      */
     Room createRoom(String roomNumber, int floor, int capacity, Location location, User user);
-
-    /**
-     * Create a new room with location details for a user
-     */
-    Room createRoomWithLocation(String roomNumber, int floor, int capacity,
-                                 String locationCode, String locationName,
-                                 Double lat, Double lon, User user);
-
-    /**
-     * Update room
-     */
-    Room updateRoom(Room room);
 
     /**
      * Update room details
@@ -63,11 +41,6 @@ public interface RoomService {
      * Delete room
      */
     void deleteRoom(Long id);
-
-    /**
-     * Check if room number exists
-     */
-    boolean roomNumberExists(String roomNumber);
 
     /**
      * Get rooms that have devices belonging to the user

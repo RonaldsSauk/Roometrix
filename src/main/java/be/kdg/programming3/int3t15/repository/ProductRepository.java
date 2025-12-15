@@ -21,8 +21,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Deprecated
     List<Product> findByActiveTrue();
 
-    List<Product> findByActiveFalse();
-
     /**
      * Find product by ID with bulletpoints eagerly loaded
      * This ensures bulletpoints are properly loaded within the transaction

@@ -16,26 +16,13 @@ async function onRoomSelected(roomId) {
         if (deviceIds && deviceIds.length > 0) {
             const deviceId = deviceIds[0];
 
-            if (window.SensorCharts && window.SensorCharts.initTimeTrendsCharts) {
+            // Use modular chart system
+            if (window.ChartTimeTrends) {
+                await window.ChartTimeTrends.initTimeTrendsCharts(deviceId, period);
+            } else if (window.SensorCharts?.initTimeTrendsCharts) {
                 await window.SensorCharts.initTimeTrendsCharts(deviceId, period);
-            } else if (typeof initTimeTrendsCharts === 'function') {
-                await initTimeTrendsCharts(deviceId, period);
             }
         }
-    }
-}
-
-async function onAllRoomsSelected() {
-    console.log('All rooms selected for time trends');
-
-    window.currentRoomId = null;
-    const period = window.currentPeriod || '7d';
-
-    // Re-init with default device
-    if (window.SensorCharts && window.SensorCharts.initTimeTrendsCharts) {
-        await window.SensorCharts.initTimeTrendsCharts(101, period);
-    } else if (typeof initTimeTrendsCharts === 'function') {
-        await initTimeTrendsCharts(101, period);
     }
 }
 
@@ -54,18 +41,17 @@ document.addEventListener('DOMContentLoaded', function() {
             window.currentPeriod = period;
 
             // Reload charts with new period
-            showRoomLoading(true);
+            if (typeof showRoomLoading === 'function') showRoomLoading(true);
             try {
                 const deviceId = window.currentRoomId || 101;
-                if (window.SensorCharts && window.SensorCharts.initTimeTrendsCharts) {
+                if (window.ChartTimeTrends) {
+                    await window.ChartTimeTrends.initTimeTrendsCharts(deviceId, period);
+                } else if (window.SensorCharts?.initTimeTrendsCharts) {
                     await window.SensorCharts.initTimeTrendsCharts(deviceId, period);
-                } else if (typeof initTimeTrendsCharts === 'function') {
-                    await initTimeTrendsCharts(deviceId, period);
                 }
             } finally {
-                showRoomLoading(false);
+                if (typeof showRoomLoading === 'function') showRoomLoading(false);
             }
         });
     });
 });
-

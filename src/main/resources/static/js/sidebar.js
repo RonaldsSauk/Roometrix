@@ -1,9 +1,9 @@
 // Sidebar mobile menu handler
 document.addEventListener('DOMContentLoaded', function() {
-    var sidebar = document.getElementById('sidebar');
-    var closeBtn = document.getElementById('sidebarClose');
-    var trigger = document.getElementById('mobileMenuTrigger');
-    var overlay = document.getElementById('sidebarOverlay');
+    let sidebar = document.getElementById('sidebar');
+    let closeBtn = document.getElementById('sidebarClose');
+    let trigger = document.getElementById('mobileMenuTrigger');
+    let overlay = document.getElementById('sidebarOverlay');
 
     if (!sidebar || !trigger) {
         return;
@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Click handler - toggle sidebar on mobile
     trigger.onclick = function(e) {
         if (window.innerWidth <= 992) {
-            var isOpen = sidebar.classList.contains('active');
+            let isOpen = sidebar.classList.contains('active');
             if (isOpen) {
                 closeSidebar();
             } else {

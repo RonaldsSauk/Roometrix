@@ -16,25 +16,9 @@ import java.util.Optional;
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
     /**
-     * Find room by room number
-     */
-    Optional<Room> findByRoomNumber(String roomNumber);
-
-    /**
      * Find all rooms by location
      */
     List<Room> findByLocationId(Long locationId);
-
-    /**
-     * Find all rooms on a specific floor
-     */
-    List<Room> findByFloor(int floor);
-
-    /**
-     * Find rooms by location code
-     */
-    @Query("SELECT r FROM Room r JOIN r.location l WHERE l.locationCode = :locationCode")
-    List<Room> findByLocationCode(@Param("locationCode") String locationCode);
 
     /**
      * Check if room number exists

@@ -8,43 +8,52 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Service interface for Alert management
+ * Service interface for Alert management.
+ * Handles alert creation, resolution, and statistics.
  */
 public interface AlertService {
 
     /**
-     * Get all unresolved alerts
+     * Get all unresolved alerts across all rooms.
+     * @deprecated Use {@link #getUnresolvedAlertsByRooms(List)} for user-specific alerts
      */
+    @Deprecated(since = "1.0", forRemoval = false)
     List<Alert> getUnresolvedAlerts();
 
     /**
-     * Get unresolved alerts for a specific room
+     * Get unresolved alerts for a specific room.
      */
     List<Alert> getUnresolvedAlertsByRoom(Long roomId);
 
     /**
-     * Get all alerts for a room
+     * Get all alerts (including resolved) for a room.
+     * @deprecated Currently unused - use {@link #getRecentAlertsByRooms(List, int)} instead
      */
+    @Deprecated(since = "1.0", forRemoval = false)
     List<Alert> getAlertsByRoom(Long roomId);
 
     /**
-     * Get alerts for multiple rooms (user's rooms)
+     * Get unresolved alerts for multiple rooms (user's rooms).
      */
     List<Alert> getUnresolvedAlertsByRooms(List<Long> roomIds);
 
     /**
-     * Get all alerts (including resolved) for multiple rooms
+     * Get all alerts (including resolved) for multiple rooms.
+     * @deprecated Currently unused - use {@link #getRecentAlertsByRooms(List, int)} instead
      */
+    @Deprecated(since = "1.0", forRemoval = false)
     List<Alert> getAllAlertsByRooms(List<Long> roomIds);
 
     /**
-     * Get recent alerts (last N hours) for multiple rooms
+     * Get recent alerts (last N hours) for multiple rooms.
      */
     List<Alert> getRecentAlertsByRooms(List<Long> roomIds, int hours);
 
     /**
-     * Get alert history for multiple rooms
+     * Get alert history for multiple rooms within a date range.
+     * @deprecated Currently unused - use {@link #getRecentAlertsByRooms(List, int)} instead
      */
+    @Deprecated(since = "1.0", forRemoval = false)
     List<Alert> getAlertHistory(List<Long> roomIds, LocalDateTime from, LocalDateTime to);
 
     /**

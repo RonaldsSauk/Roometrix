@@ -11,13 +11,7 @@ import java.util.Optional;
  * Service interface for managing comfort and safety indices
  */
 public interface IndexEntryService {
-
-    /**
-     * Calculate and store comfort/safety indices for a room based on sensor data
-     */
-    IndexEntry calculateAndSaveIndex(Room room, Double temperature, Double humidity,
-                                      Double co2, Double noise, Double tvoc, Integer occupancy);
-
+    
     /**
      * Get latest index entry for a room
      */

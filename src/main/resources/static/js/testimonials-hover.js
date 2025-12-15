@@ -30,6 +30,3 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-
-
-

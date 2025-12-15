@@ -45,18 +45,8 @@ public class SensorDataServiceImpl implements SensorDataService {
     }
 
     @Override
-    public List<SensorData> findByDeviceId(Long deviceId) {
-        return sensorDataRepository.findByDeviceIdNative(deviceId);
-    }
-
-    @Override
     public SensorData findLatestByDeviceId(Long deviceId) {
         return sensorDataRepository.findTopByDeviceIdOrderByTimestampDescNative(deviceId);
-    }
-
-    @Override
-    public List<SensorData> findLatestReadingsForAllDevices() {
-        return sensorDataRepository.findLatestReadingsForAllDevices();
     }
 
     @Override

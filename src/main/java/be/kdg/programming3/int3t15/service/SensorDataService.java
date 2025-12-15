@@ -18,21 +18,9 @@ public interface SensorDataService {
     List<SensorData> findByDeviceIdWithTimeRange(Long deviceId, String period);
 
     /**
-     * Find all sensor data for a specific device
-     * @param deviceId the device ID
-     * @return list of sensor data
-     */
-    List<SensorData> findByDeviceId(Long deviceId);
-
-    /**
      * Find latest sensor reading for a specific device
      */
     SensorData findLatestByDeviceId(Long deviceId);
-
-    /**
-     * Find latest readings for all devices (for heatmap)
-     */
-    List<SensorData> findLatestReadingsForAllDevices();
 
     /**
      * Get all distinct device IDs

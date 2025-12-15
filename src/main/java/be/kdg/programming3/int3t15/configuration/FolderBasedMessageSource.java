@@ -75,16 +75,12 @@ public class FolderBasedMessageSource implements MessageSource {
         }
         
         String lang = locale.getLanguage().toLowerCase();
-        switch (lang) {
-            case "nl":
-                return dutchSource;
-            case "fr":
-                return frenchSource;
-            case "de":
-                return germanSource;
-            default:
-                return englishSource;
-        }
+        return switch (lang) {
+            case "nl" -> dutchSource;
+            case "fr" -> frenchSource;
+            case "de" -> germanSource;
+            default -> englishSource;
+        };
     }
     
     @Override

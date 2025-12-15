@@ -22,19 +22,9 @@ public interface LocationService {
     Optional<Location> getLocationById(Long id);
 
     /**
-     * Get location by code
-     */
-    Optional<Location> getLocationByCode(String locationCode);
-
-    /**
      * Create a new location for a user
      */
     Location createLocation(String locationCode, String name, Double lat, Double lon, User user);
-
-    /**
-     * Update location
-     */
-    Location updateLocation(Location location);
 
     /**
      * Update location details
@@ -45,11 +35,6 @@ public interface LocationService {
      * Delete location
      */
     void deleteLocation(Long id);
-
-    /**
-     * Check if location code exists
-     */
-    boolean locationCodeExists(String locationCode);
 
     /**
      * Get all locations belonging to a user

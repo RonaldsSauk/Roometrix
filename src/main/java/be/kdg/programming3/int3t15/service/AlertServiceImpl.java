@@ -40,6 +40,7 @@ public class AlertServiceImpl implements AlertService {
     }
 
     @Override
+    @Deprecated
     public List<Alert> getUnresolvedAlerts() {
         return alertRepository.findByResolvedFalse();
     }
@@ -50,6 +51,7 @@ public class AlertServiceImpl implements AlertService {
     }
 
     @Override
+    @Deprecated
     public List<Alert> getAlertsByRoom(Long roomId) {
         return alertRepository.findByRoomId(roomId);
     }
@@ -272,6 +274,7 @@ public class AlertServiceImpl implements AlertService {
     }
 
     @Override
+    @Deprecated
     public List<Alert> getAllAlertsByRooms(List<Long> roomIds) {
         if (roomIds == null || roomIds.isEmpty()) {
             return new ArrayList<>();
@@ -289,6 +292,7 @@ public class AlertServiceImpl implements AlertService {
     }
 
     @Override
+    @Deprecated
     public List<Alert> getAlertHistory(List<Long> roomIds, LocalDateTime from, LocalDateTime to) {
         if (roomIds == null || roomIds.isEmpty()) {
             return new ArrayList<>();

@@ -19,12 +19,6 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
     SensorData findTopByOrderByTimestampDesc();
 
     /**
-     * Find all sensor readings by device using native query to avoid joining sensors table
-     */
-    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp ASC", nativeQuery = true)
-    List<SensorData> findByDeviceIdNative(@Param("deviceId") Long deviceId);
-
-    /**
      * Find latest sensor reading by device
      */
     @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp DESC LIMIT 1", nativeQuery = true)
@@ -35,12 +29,6 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
      */
     @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId AND timestamp > :startTime ORDER BY timestamp ASC", nativeQuery = true)
     List<SensorData> findByDeviceIdAndTimestampAfterNative(@Param("deviceId") Long deviceId, @Param("startTime") LocalDateTime startTime);
-
-    /**
-     * Find latest sensor readings for all devices (one per device)
-     */
-    @Query(value = "SELECT DISTINCT ON (device_id) * FROM rm.sensorreadings ORDER BY device_id, timestamp DESC", nativeQuery = true)
-    List<SensorData> findLatestReadingsForAllDevices();
 
     /**
      * Find all distinct device IDs
@@ -78,13 +66,6 @@ public interface SensorDataRepository extends JpaRepository<SensorData, Long> {
      */
     @Query(value = "SELECT reading_id FROM rm.sensorreadings WHERE device_id = :deviceId ORDER BY timestamp DESC LIMIT 1", nativeQuery = true)
     Long findLatestReadingIdByDeviceId(@Param("deviceId") Long deviceId);
-
-    /**
-     * Find sensor readings for a device within the last N seconds
-     * Used for sustained threshold checking
-     */
-    @Query(value = "SELECT * FROM rm.sensorreadings WHERE device_id = :deviceId AND timestamp >= :since ORDER BY timestamp DESC", nativeQuery = true)
-    List<SensorData> findByDeviceIdSince(@Param("deviceId") Long deviceId, @Param("since") LocalDateTime since);
 
     /**
      * Find sensor readings for multiple devices within the last N seconds

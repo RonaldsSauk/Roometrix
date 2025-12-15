@@ -23,7 +23,7 @@ import java.util.Optional;
  */
 @Service
 @Slf4j
-public class SubscriptionService {
+public class SubscriptionService implements SubscriptionServiceInterface {
 
     private final SubscriptionRepository subscriptionRepository;
     private final PlanRepository planRepository;
@@ -430,6 +430,7 @@ public class SubscriptionService {
     /**
      * Renew subscription - extend end date by plan duration
      */
+    @Override
     @Transactional
     public Subscription renewSubscription(User user) {
         Subscription subscription = subscriptionRepository.findFirstByUserIdOrderByEndDateDesc(user.getId())

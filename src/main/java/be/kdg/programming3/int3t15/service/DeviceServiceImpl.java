@@ -103,12 +103,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Device> getAllDevices() {
-        return deviceRepository.findAll();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public Optional<Device> getDeviceById(Long id) {
         return deviceRepository.findById(id);
     }
@@ -123,41 +117,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Transactional(readOnly = true)
     public List<Device> getDevicesByRoom(Long roomId) {
         return deviceRepository.findByRoomId(roomId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Device> getDevicesBySubscription(Long subscriptionId) {
-        return deviceRepository.findBySubscriptionId(subscriptionId);
-    }
-
-    @Override
-    public Device createDevice(String serialNumber, String deviceType, Room room) {
-        log.info("Creating new device with serial number: {}", serialNumber);
-
-        // Validate serial number format
-        if (!serialNumberService.isValidSerialNumberFormat(serialNumber)) {
-            throw new DeviceRegistrationException(serialNumber, null,
-                    DeviceRegistrationException.RegistrationFailureReason.INVALID_SERIAL_NUMBER);
-        }
-
-        if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new DeviceRegistrationException(serialNumber, null,
-                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
-        }
-
-        // Extract device ID from serial number
-        int deviceId = serialNumberService.extractDeviceId(serialNumber);
-
-        // Check if device with this ID already exists
-        if (deviceRepository.findById((long) deviceId).isPresent()) {
-            throw new DeviceRegistrationException(serialNumber, (long) deviceId,
-                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
-        }
-
-        Device device = new Device(serialNumber, deviceType, room);
-        device.setId((long) deviceId);
-        return deviceRepository.save(device);
     }
 
     @Override
@@ -200,51 +159,6 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public Device registerDevice(String deviceId, String serialNumber, Long roomId) {
-        log.info("Registering device: deviceId={}, serialNumber={}, roomId={}", deviceId, serialNumber, roomId);
-
-        // Validate device ID format (must be 1-999999)
-        int deviceIdNum;
-        try {
-            deviceIdNum = Integer.parseInt(deviceId);
-            if (deviceIdNum < 1 || deviceIdNum > 999999) {
-                throw new ValidationException("deviceId", "Device ID must be between 1 and 999999", deviceId);
-            }
-        } catch (NumberFormatException e) {
-            throw new ValidationException("deviceId", "Device ID must be a number between 1 and 999999", deviceId);
-        }
-
-        // Validate that serial number matches device ID
-        if (!serialNumberService.validateSerialNumber(deviceIdNum, serialNumber)) {
-            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
-                    DeviceRegistrationException.RegistrationFailureReason.SERIAL_DEVICE_MISMATCH);
-        }
-
-        if (deviceRepository.findBySerialNumber(serialNumber).isPresent()) {
-            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
-                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
-        }
-
-        // Check if device with this ID already exists
-        if (deviceRepository.findById((long) deviceIdNum).isPresent()) {
-            throw new DeviceRegistrationException(serialNumber, (long) deviceIdNum,
-                    DeviceRegistrationException.RegistrationFailureReason.ALREADY_REGISTERED);
-        }
-
-        Room room = roomRepository.findById(roomId)
-                .orElseThrow(() -> new ResourceNotFoundException("Room", roomId));
-
-        Device device = new Device();
-        device.setId((long) deviceIdNum);  // Set the device ID from the label
-        device.setSerialNumber(serialNumber);
-        device.setDeviceType("Roometrix Sensor"); // Default type
-        device.setRoom(room);
-        device.setStatus("offline");
-
-        return deviceRepository.save(device);
-    }
-
-    @Override
     public Device updateDevice(Device device) {
         log.info("Updating device: {}", device.getId());
         return deviceRepository.save(device);
@@ -275,12 +189,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Device> getDevicesByUserId(Long userId) {
-        return deviceRepository.findByUserId(userId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<Long> getDeviceIdsByUserId(Long userId) {
         return deviceRepository.findDeviceIdsByUserId(userId);
     }
@@ -295,18 +203,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Transactional(readOnly = true)
     public List<Long> getDeviceIdsByRoom(Long roomId) {
         return deviceRepository.findDeviceIdsByRoomId(roomId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Long> getAllDeviceIds() {
-        return deviceRepository.findAllDeviceIds();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Device> getRegisteredDevices() {
-        return deviceRepository.findByStatusNot("ToRegister");
     }
 
     @Override

@@ -14,11 +14,6 @@ import java.util.Optional;
 public interface DeviceService {
 
     /**
-     * Get all devices
-     */
-    List<Device> getAllDevices();
-
-    /**
      * Get device by ID
      */
     Optional<Device> getDeviceById(Long id);
@@ -34,24 +29,9 @@ public interface DeviceService {
     List<Device> getDevicesByRoom(Long roomId);
 
     /**
-     * Get devices by subscription
-     */
-    List<Device> getDevicesBySubscription(Long subscriptionId);
-
-    /**
-     * Create a new device
-     */
-    Device createDevice(String serialNumber, String deviceType, Room room);
-
-    /**
      * Create a new device and assign it to user's subscription
      */
     Device createDeviceForUser(String serialNumber, String deviceType, Room room, Long userId);
-
-    /**
-     * Register a device with device ID and serial number
-     */
-    Device registerDevice(String deviceId, String serialNumber, Long roomId);
 
     /**
      * Update device
@@ -74,11 +54,6 @@ public interface DeviceService {
     boolean validateDeviceCredentials(String deviceId, String serialNumber);
 
     /**
-     * Get all devices belonging to a user (through subscription)
-     */
-    List<Device> getDevicesByUserId(Long userId);
-
-    /**
      * Get all device IDs belonging to a user
      */
     List<Long> getDeviceIdsByUserId(Long userId);
@@ -92,16 +67,6 @@ public interface DeviceService {
      * Get device IDs by room
      */
     List<Long> getDeviceIdsByRoom(Long roomId);
-
-    /**
-     * Get all device IDs from the database
-     */
-    List<Long> getAllDeviceIds();
-
-    /**
-     * Get all registered devices (excluding ToRegister status)
-     */
-    List<Device> getRegisteredDevices();
 
     /**
      * Get registered devices for a specific user (excluding ToRegister status)

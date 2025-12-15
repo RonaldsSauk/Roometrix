@@ -15,7 +15,7 @@ import java.time.format.DateTimeFormatter;
  */
 @Service
 @Slf4j
-public class PdfInvoiceService {
+public class PdfInvoiceService implements PdfInvoiceServiceInterface {
 
     private static final Color PRIMARY_COLOR = new Color(26, 115, 232);
     private static final Color SUCCESS_COLOR = new Color(16, 185, 129);
@@ -28,6 +28,7 @@ public class PdfInvoiceService {
      * @param invoice The invoice data
      * @return byte array of the PDF content
      */
+    @Override
     public byte[] generateInvoicePdf(InvoiceData invoice) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();

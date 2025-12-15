@@ -50,25 +50,6 @@ public class IndexEntryServiceImpl implements IndexEntryService {
     }
 
     @Override
-    @Transactional
-    public IndexEntry calculateAndSaveIndex(Room room, Double temperature, Double humidity,
-                                             Double co2, Double noise, Double tvoc, Integer occupancy) {
-        double comfortIndex = calculateComfortIndex(temperature, humidity, co2, noise, tvoc, occupancy);
-        double safetyIndex = calculateSafetyIndex(temperature, co2, tvoc);
-
-        String comfortLabel = getComfortLabel(comfortIndex);
-        String safetyLabel = getSafetyLabel(safetyIndex);
-
-        IndexEntry entry = new IndexEntry(room, comfortIndex, comfortLabel, safetyIndex, safetyLabel);
-        IndexEntry saved = indexEntryRepository.save(entry);
-
-        log.debug("Saved index entry for room {}: comfort={} ({}), safety={} ({})",
-                room.getRoomNumber(), comfortIndex, comfortLabel, safetyIndex, safetyLabel);
-
-        return saved;
-    }
-
-    @Override
     public Optional<IndexEntry> getLatestIndexForRoom(Long roomId) {
         return indexEntryRepository.findTopByRoomIdOrderByTimestampDesc(roomId);
     }

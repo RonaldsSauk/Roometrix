@@ -17,7 +17,7 @@ import java.security.NoSuchAlgorithmException;
  *   - YYYY: 4-character checksum
  */
 @Service
-public class SerialNumberService {
+public class SerialNumberService implements SerialNumberServiceInterface {
 
     private static final String COMPANY_SALT = "ROOMETRIX2025";
     private static final String ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -118,6 +118,7 @@ public class SerialNumberService {
      * @return Device ID
      * @throws IllegalArgumentException if serial number is invalid
      */
+    @Override
     public int extractDeviceId(String serialNumber) {
         String serialClean = serialNumber.toUpperCase()
                 .replace("-", "")

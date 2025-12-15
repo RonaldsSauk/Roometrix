@@ -92,16 +92,6 @@ public class UserProfileServiceImpl implements UserProfileService {
         return saved;
     }
     @Override
-    @Transactional(readOnly = true)
-    public Optional<UserDetails> getUserDetails(Long userId) {
-        return userDetailsRepository.findByUserId(userId);
-    }
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<UserSettings> getUserSettings(Long userId) {
-        return userSettingsRepository.findByUserId(userId);
-    }
-    @Override
     public void deleteUserProfileData(Long userId) {
         log.info("Deleting all profile data for user: {}", userId);
         if (userDetailsRepository.existsByUserId(userId)) {

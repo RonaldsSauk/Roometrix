@@ -14,16 +14,6 @@ import java.util.Optional;
 public interface LocationRepository extends JpaRepository<Location, Long> {
 
     /**
-     * Find location by location code
-     */
-    Optional<Location> findByLocationCode(String locationCode);
-
-    /**
-     * Find location by name
-     */
-    Optional<Location> findByName(String name);
-
-    /**
      * Check if location code exists
      */
     boolean existsByLocationCode(String locationCode);

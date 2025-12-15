@@ -11,7 +11,5 @@ public interface UserProfileService {
                                    String city, String postalCode, String country);
     UserSettings updateUserSettings(Long userId, String language, String timezone, String theme,
                                      Boolean emailNotifications, Boolean pushNotifications);
-    Optional<UserDetails> getUserDetails(Long userId);
-    Optional<UserSettings> getUserSettings(Long userId);
     void deleteUserProfileData(Long userId);
 }

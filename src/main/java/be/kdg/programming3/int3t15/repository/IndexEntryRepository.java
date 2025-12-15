@@ -17,11 +17,6 @@ import java.util.Optional;
 public interface IndexEntryRepository extends JpaRepository<IndexEntry, Long> {
 
     /**
-     * Find all index entries by room
-     */
-    List<IndexEntry> findByRoomId(Long roomId);
-
-    /**
      * Find latest index entry for a room
      */
     Optional<IndexEntry> findTopByRoomIdOrderByTimestampDesc(Long roomId);
@@ -31,12 +26,6 @@ public interface IndexEntryRepository extends JpaRepository<IndexEntry, Long> {
      */
     List<IndexEntry> findByRoomIdAndTimestampBetweenOrderByTimestampDesc(
             Long roomId, LocalDateTime start, LocalDateTime end);
-
-    /**
-     * Find index entries for multiple rooms
-     */
-    @Query("SELECT i FROM IndexEntry i WHERE i.room.id IN :roomIds ORDER BY i.timestamp DESC")
-    List<IndexEntry> findByRoomIdIn(@Param("roomIds") List<Long> roomIds);
 
     /**
      * Find latest index entry for multiple rooms
@@ -50,18 +39,6 @@ public interface IndexEntryRepository extends JpaRepository<IndexEntry, Long> {
      */
     @Query("SELECT i FROM IndexEntry i WHERE i.room.id IN :roomIds AND i.timestamp >= :since ORDER BY i.timestamp DESC")
     List<IndexEntry> findRecentByRoomIds(@Param("roomIds") List<Long> roomIds, @Param("since") LocalDateTime since);
-
-    /**
-     * Find index entries with poor comfort score
-     */
-    @Query("SELECT i FROM IndexEntry i WHERE i.room.id IN :roomIds AND i.comfortIndex < :threshold ORDER BY i.timestamp DESC")
-    List<IndexEntry> findLowComfortByRoomIds(@Param("roomIds") List<Long> roomIds, @Param("threshold") Double threshold);
-
-    /**
-     * Find index entries with safety warnings
-     */
-    @Query("SELECT i FROM IndexEntry i WHERE i.room.id IN :roomIds AND i.safetyLabel IN ('Warning', 'Danger') ORDER BY i.timestamp DESC")
-    List<IndexEntry> findSafetyWarningsByRoomIds(@Param("roomIds") List<Long> roomIds);
 
     /**
      * Get average comfort index for a room over time period

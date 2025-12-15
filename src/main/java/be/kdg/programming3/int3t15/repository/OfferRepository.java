@@ -8,7 +8,5 @@ import java.util.List;
 
 public interface OfferRepository extends JpaRepository<Offer, Long> {
     List<Offer> findByActiveTrue();
-    List<Offer> findByValidUntilAfter(LocalDateTime date);
-    List<Offer> findByTargetType(String targetType);
 }
 

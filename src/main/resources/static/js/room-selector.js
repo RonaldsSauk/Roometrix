@@ -150,11 +150,6 @@ function showRoomLoading(show) {
     }
 }
 
-// Get current selected room ID
-function getCurrentRoomId() {
-    return currentRoomId;
-}
-
 // Get current room's device IDs
 function getCurrentRoomDeviceIds() {
     if (currentRoomId === 'all') {

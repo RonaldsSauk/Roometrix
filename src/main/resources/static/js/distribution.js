@@ -15,22 +15,12 @@ async function onRoomSelected(roomId) {
         if (deviceIds && deviceIds.length > 0) {
             const deviceId = deviceIds[0];
 
-            // TODO: Update distribution charts with room-specific data
-            // if (typeof initDistributionCharts === 'function') {
-            //     await initDistributionCharts(deviceId);
-            // }
+            // Use modular chart system
+            if (window.ChartDistribution) {
+                await window.ChartDistribution.initDistributionCharts(deviceId);
+            } else if (window.SensorCharts?.initDistributionCharts) {
+                await window.SensorCharts.initDistributionCharts(deviceId);
+            }
         }
     }
 }
-
-async function onAllRoomsSelected() {
-    console.log('All rooms selected for distribution');
-
-    window.currentRoomId = null;
-
-    // TODO: Show aggregated distribution data for all rooms
-    // if (typeof initDistributionCharts === 'function') {
-    //     await initDistributionCharts(101);
-    // }
-}
-

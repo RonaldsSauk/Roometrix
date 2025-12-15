@@ -42,20 +42,8 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Room> getRoomByNumber(String roomNumber) {
-        return roomRepository.findByRoomNumber(roomNumber);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<Room> getRoomsByLocation(Long locationId) {
         return roomRepository.findByLocationId(locationId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Room> getRoomsByFloor(int floor) {
-        return roomRepository.findByFloor(floor);
     }
 
     @Override
@@ -69,40 +57,6 @@ public class RoomServiceImpl implements RoomService {
         room.setLocation(location);
         room.setUser(user);
 
-        return roomRepository.save(room);
-    }
-
-    @Override
-    public Room createRoomWithLocation(String roomNumber, int floor, int capacity,
-                                        String locationCode, String locationName,
-                                        Double lat, Double lon, User user) {
-        log.info("Creating room {} with location {} for user: {}", roomNumber, locationCode, user.getId());
-
-        // Find or create location for this user
-        Location location = locationRepository.findByLocationCode(locationCode)
-                .orElseGet(() -> {
-                    Location newLocation = new Location();
-                    newLocation.setLocationCode(locationCode);
-                    newLocation.setName(locationName);
-                    newLocation.setLat(lat);
-                    newLocation.setLon(lon);
-                    newLocation.setUser(user);
-                    return locationRepository.save(newLocation);
-                });
-
-        Room room = new Room();
-        room.setRoomNumber(roomNumber);
-        room.setFloor(floor);
-        room.setCapacity(capacity);
-        room.setLocation(location);
-        room.setUser(user);
-
-        return roomRepository.save(room);
-    }
-
-    @Override
-    public Room updateRoom(Room room) {
-        log.info("Updating room: {}", room.getId());
         return roomRepository.save(room);
     }
 
@@ -135,12 +89,6 @@ public class RoomServiceImpl implements RoomService {
     public void deleteRoom(Long id) {
         log.info("Deleting room: {}", id);
         roomRepository.deleteById(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean roomNumberExists(String roomNumber) {
-        return roomRepository.existsByRoomNumber(roomNumber);
     }
 
     @Override

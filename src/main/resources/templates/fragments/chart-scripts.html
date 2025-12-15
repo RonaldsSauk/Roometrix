@@ -1,0 +1,21 @@
+<!-- Chart Scripts Fragment -->
+
+<th:block th:fragment="chart-scripts">
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chart Modules (load in order) -->
+    <script th:src="@{/js/charts/chart-config.js}"></script>
+    <script th:src="@{/js/charts/chart-utils.js}"></script>
+    <script th:src="@{/js/charts/chart-statistics.js}"></script>
+    <script th:src="@{/js/charts/chart-time-trends.js}"></script>
+    <script th:src="@{/js/charts/chart-combined-metrics.js}"></script>
+    <script th:src="@{/js/charts/chart-threshold-events.js}"></script>
+    <script th:src="@{/js/charts/chart-distribution.js}"></script>
+    <script th:src="@{/js/charts/chart-correlation.js}"></script>
+    <script th:src="@{/js/charts/chart-predictive.js}"></script>
+    <script th:src="@{/js/charts/chart-forecast.js}"></script>
+    <script th:src="@{/js/charts/chart-room-data.js}"></script>
+    <script th:src="@{/js/charts/sensor-charts-main.js}"></script>
+</th:block>
+
