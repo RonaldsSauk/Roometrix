@@ -79,12 +79,46 @@ public class WebConfig implements WebMvcConfigurer {
         return interceptor;
     }
 
+    private final AuthenticationInterceptor authenticationInterceptor;
+
+    public WebConfig(AuthenticationInterceptor authenticationInterceptor) {
+        this.authenticationInterceptor = authenticationInterceptor;
+    }
+
     /**
-     * Register LocaleChangeInterceptor
+     * Register interceptors including authentication check for protected pages
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // Locale change interceptor for all pages
         registry.addInterceptor(localeChangeInterceptor());
+
+        // Authentication interceptor for protected pages
+        registry.addInterceptor(authenticationInterceptor)
+                .addPathPatterns(
+                        "/pages/**",           // All dashboard pages
+                        "/admin/**",           // Admin pages
+                        "/subscription/**",    // Subscription management
+                        "/devices/**",         // Device management
+                        "/index"               // Index page
+                )
+                .excludePathPatterns(
+                        "/pages/index",        // Public landing page
+                        "/pages/about",        // Public about page
+                        "/pages/contact",      // Public contact page
+                        "/pages/demo",         // Public demo page
+                        "/pages/faq",          // Public FAQ
+                        "/pages/store",        // Public store
+                        "/pages/pricing",      // Public pricing
+                        "/pages/product-details", // Public product details
+                        "/pages/legal/**",     // Legal pages (terms, privacy, etc.)
+                        "/css/**",             // Static resources
+                        "/js/**",
+                        "/img/**",
+                        "/images/**",
+                        "/favicon.ico",
+                        "/error"               // Error page
+                );
     }
 
     @Override
@@ -103,6 +137,16 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("classpath:/static/images/")
                 .setCachePeriod(0);
+
+        // Img folder (alternative path)
+        registry.addResourceHandler("/img/**")
+                .addResourceLocations("classpath:/static/img/")
+                .setCachePeriod(0);
+
+        // Favicon
+        registry.addResourceHandler("/favicon.ico")
+                .addResourceLocations("classpath:/static/favicon.ico")
+                .setCachePeriod(3600);
 
         // All other static resources
         registry.addResourceHandler("/static/**")

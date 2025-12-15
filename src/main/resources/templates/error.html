@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'Error - Roometrix'">Error - Roometrix</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom error page styles -->
+    <link rel="stylesheet" th:href="@{/css/error-page.css}">
+</head>
+<body>
+    <!-- Animated background shapes -->
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Error content -->
+    <div class="error-container">
+        <div class="error-icon-wrapper">
+            <i class="fas error-icon" th:classappend="'fa-' + ${errorIcon}"></i>
+            <span class="status-code" th:text="${statusCode}">404</span>
+        </div>
+
+        <h1 class="error-title" th:text="${errorTitle}">Page Not Found</h1>
+        <p class="error-message" th:text="${errorMessage}">The page you are looking for doesn't exist.</p>
+        <p class="suggestion-message" th:text="${suggestionMessage}">Please check the URL or go back to the homepage.</p>
+
+        <div class="error-path" th:if="${errorPath}">
+            <i class="fas fa-link me-1"></i>
+            <span th:text="${errorPath}">/unknown-path</span>
+        </div>
+
+        <div class="action-buttons">
+            <a th:href="@{/}" class="btn-primary-custom">
+                <i class="fas fa-home"></i>
+                Go to Homepage
+            </a>
+            <a href="javascript:history.back()" class="btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i>
+                Go Back
+            </a>
+            <a th:if="${showLoginButton}" th:href="@{/login}" class="btn-primary-custom">
+                <i class="fas fa-sign-in-alt"></i>
+                Log In
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

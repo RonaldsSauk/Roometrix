@@ -38,6 +38,28 @@ public class Plan {
     @Column(precision = 3, scale = 2)
     private BigDecimal discount = BigDecimal.ZERO; // 0.00 to 1.00 (0% to 100%)
 
+    // Feature access flags - control what features are available for this plan
+    @Column(name = "access_occupancy")
+    private Boolean accessOccupancy = false;
+
+    @Column(name = "access_analytics")
+    private Boolean accessAnalytics = false;
+
+    @Column(name = "access_forecast")
+    private Boolean accessForecast = false;
+
+    @Column(name = "access_trends")
+    private Boolean accessTrends = false;
+
+    @Column(name = "access_correlation")
+    private Boolean accessCorrelation = false;
+
+    @Column(name = "access_distribution")
+    private Boolean accessDistribution = false;
+
+    @Column(name = "access_alerts")
+    private Boolean accessAlerts = false;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -162,6 +184,92 @@ public class Plan {
 
     public void setBulletPoints(List<PlanBulletPoint> bulletPoints) {
         this.bulletPoints = bulletPoints;
+    }
+
+    // Feature access getters and setters
+    public Boolean getAccessOccupancy() {
+        return accessOccupancy;
+    }
+
+    public void setAccessOccupancy(Boolean accessOccupancy) {
+        this.accessOccupancy = accessOccupancy;
+    }
+
+    public Boolean getAccessAnalytics() {
+        return accessAnalytics;
+    }
+
+    public void setAccessAnalytics(Boolean accessAnalytics) {
+        this.accessAnalytics = accessAnalytics;
+    }
+
+    public Boolean getAccessForecast() {
+        return accessForecast;
+    }
+
+    public void setAccessForecast(Boolean accessForecast) {
+        this.accessForecast = accessForecast;
+    }
+
+    public Boolean getAccessTrends() {
+        return accessTrends;
+    }
+
+    public void setAccessTrends(Boolean accessTrends) {
+        this.accessTrends = accessTrends;
+    }
+
+    public Boolean getAccessCorrelation() {
+        return accessCorrelation;
+    }
+
+    public void setAccessCorrelation(Boolean accessCorrelation) {
+        this.accessCorrelation = accessCorrelation;
+    }
+
+    public Boolean getAccessDistribution() {
+        return accessDistribution;
+    }
+
+    public void setAccessDistribution(Boolean accessDistribution) {
+        this.accessDistribution = accessDistribution;
+    }
+
+    public Boolean getAccessAlerts() {
+        return accessAlerts;
+    }
+
+    public void setAccessAlerts(Boolean accessAlerts) {
+        this.accessAlerts = accessAlerts;
+    }
+
+    // Convenience methods for checking access
+    public boolean hasAccessOccupancy() {
+        return Boolean.TRUE.equals(accessOccupancy);
+    }
+
+    public boolean hasAccessAnalytics() {
+        return Boolean.TRUE.equals(accessAnalytics);
+    }
+
+    public boolean hasAccessForecast() {
+        return Boolean.TRUE.equals(accessForecast);
+    }
+
+    public boolean hasAccessTrends() {
+        return Boolean.TRUE.equals(accessTrends);
+    }
+
+    public boolean hasAccessCorrelation() {
+        return Boolean.TRUE.equals(accessCorrelation);
+    }
+
+    public boolean hasAccessDistribution() {
+        return Boolean.TRUE.equals(accessDistribution);
+    }
+
+    public boolean hasAccessAlerts() {
+        return Boolean.TRUE.equals(accessAlerts);
     }
 }
 

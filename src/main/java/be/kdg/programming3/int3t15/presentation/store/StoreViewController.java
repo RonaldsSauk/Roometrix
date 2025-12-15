@@ -6,7 +6,7 @@ import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.PlanServiceImpl;
 import be.kdg.programming3.int3t15.service.ProductServiceImpl;
-import be.kdg.programming3.int3t15.service.SubscriptionService;
+import be.kdg.programming3.int3t15.service.SubscriptionServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -27,14 +27,14 @@ public class StoreViewController extends StoreBaseController {
 
     private final ProductServiceImpl productServiceImpl;
     private final PlanServiceImpl planServiceImpl;
-    private final SubscriptionService subscriptionService;
+    private final SubscriptionServiceImpl subscriptionServiceImpl;
 
     public StoreViewController(ProductServiceImpl productServiceImpl,
                                PlanServiceImpl planServiceImpl,
-                               SubscriptionService subscriptionService) {
+                               SubscriptionServiceImpl subscriptionServiceImpl) {
         this.productServiceImpl = productServiceImpl;
         this.planServiceImpl = planServiceImpl;
-        this.subscriptionService = subscriptionService;
+        this.subscriptionServiceImpl = subscriptionServiceImpl;
     }
 
     /**
@@ -49,14 +49,14 @@ public class StoreViewController extends StoreBaseController {
         if (user != null) {
             model.addAttribute("user", user);
 
-            Optional<Subscription> activeSubscriptionOpt = subscriptionService.getCurrentActiveSubscription(user);
+            Optional<Subscription> activeSubscriptionOpt = subscriptionServiceImpl.getCurrentActiveSubscription(user);
             if (activeSubscriptionOpt.isPresent()) {
                 Subscription subscription = activeSubscriptionOpt.get();
                 currentPlan = subscription.getPlan();
                 model.addAttribute("currentSubscription", subscription);
             }
 
-            Optional<Subscription> pendingDowngradeOpt = subscriptionService.getPendingDowngrade(user);
+            Optional<Subscription> pendingDowngradeOpt = subscriptionServiceImpl.getPendingDowngrade(user);
             if (pendingDowngradeOpt.isPresent()) {
                 pendingPlan = pendingDowngradeOpt.get().getPlan();
                 model.addAttribute("pendingDowngrade", pendingDowngradeOpt.get());

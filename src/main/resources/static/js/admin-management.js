@@ -60,12 +60,26 @@
                 entityDiscountAttr: 'data-plan-discount',
                 entityActiveAttr: 'data-plan-active',
                 entityBulletPointsAttr: 'data-plan-bullet-points',
+                entityAccessOccupancyAttr: 'data-plan-access-occupancy',
+                entityAccessAnalyticsAttr: 'data-plan-access-analytics',
+                entityAccessForecastAttr: 'data-plan-access-forecast',
+                entityAccessTrendsAttr: 'data-plan-access-trends',
+                entityAccessCorrelationAttr: 'data-plan-access-correlation',
+                entityAccessDistributionAttr: 'data-plan-access-distribution',
+                entityAccessAlertsAttr: 'data-plan-access-alerts',
                 editIdField: 'editPlanId',
                 editTitleField: 'editTitle',
                 editPriceField: 'editPrice',
                 editDescriptionField: 'editDescription',
                 editDiscountField: 'editDiscount',
                 editActiveField: 'editActive',
+                editAccessOccupancyField: 'editAccessOccupancy',
+                editAccessAnalyticsField: 'editAccessAnalytics',
+                editAccessForecastField: 'editAccessForecast',
+                editAccessTrendsField: 'editAccessTrends',
+                editAccessCorrelationField: 'editAccessCorrelation',
+                editAccessDistributionField: 'editAccessDistribution',
+                editAccessAlertsField: 'editAccessAlerts',
                 bulletPointsListId: 'planBulletPointsList',
                 newBulletPointTextId: 'newPlanBulletPointText',
                 deleteFormId: 'deletePlanForm',
@@ -101,6 +115,30 @@
                 document.getElementById(config.editDescriptionField).value = description || '';
                 document.getElementById(config.editDiscountField).value = discount || '0';
                 document.getElementById(config.editActiveField).checked = active;
+
+                // Populate feature access checkboxes (for subscription plans)
+                if (config.editAccessOccupancyField) {
+                    const accessOccupancy = this.getAttribute(config.entityAccessOccupancyAttr) === 'true';
+                    const accessAnalytics = this.getAttribute(config.entityAccessAnalyticsAttr) === 'true';
+                    const accessForecast = this.getAttribute(config.entityAccessForecastAttr) === 'true';
+                    const accessTrends = this.getAttribute(config.entityAccessTrendsAttr) === 'true';
+                    const accessCorrelation = this.getAttribute(config.entityAccessCorrelationAttr) === 'true';
+                    const accessDistribution = this.getAttribute(config.entityAccessDistributionAttr) === 'true';
+                    const accessAlerts = this.getAttribute(config.entityAccessAlertsAttr) === 'true';
+
+                    const setCheckbox = (id, value) => {
+                        const el = document.getElementById(id);
+                        if (el) el.checked = value;
+                    };
+
+                    setCheckbox(config.editAccessOccupancyField, accessOccupancy);
+                    setCheckbox(config.editAccessAnalyticsField, accessAnalytics);
+                    setCheckbox(config.editAccessForecastField, accessForecast);
+                    setCheckbox(config.editAccessTrendsField, accessTrends);
+                    setCheckbox(config.editAccessCorrelationField, accessCorrelation);
+                    setCheckbox(config.editAccessDistributionField, accessDistribution);
+                    setCheckbox(config.editAccessAlertsField, accessAlerts);
+                }
 
                 // Store current entity ID
                 currentEntityId = id;

@@ -86,6 +86,28 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handle FeatureAccessDeniedException - 403 Forbidden (redirect to upgrade page for web requests)
+     */
+    @ExceptionHandler(FeatureAccessDeniedException.class)
+    public Object handleFeatureAccessDenied(FeatureAccessDeniedException ex, HttpServletRequest request) {
+        log.warn("Feature access denied: feature={}, user={}", ex.getFeatureName(), ex.getUserId());
+
+        // Check if this is an API request
+        String acceptHeader = request.getHeader("Accept");
+        boolean isApiRequest = acceptHeader != null && acceptHeader.contains("application/json");
+
+        if (isApiRequest) {
+            Map<String, Object> body = buildErrorBody(HttpStatus.FORBIDDEN, ex.getMessage(), request.getRequestURI());
+            body.put("featureName", ex.getFeatureName());
+            body.put("requiredPlan", ex.getRequiredPlan());
+            return new ResponseEntity<>(body, HttpStatus.FORBIDDEN);
+        }
+
+        // For web requests, redirect to access denied page
+        return "redirect:/access-denied?feature=" + ex.getFeatureName();
+    }
+
+    /**
      * Handle DeviceLimitExceededException - 400 Bad Request
      */
     @ExceptionHandler(DeviceLimitExceededException.class)
@@ -137,6 +159,24 @@ public class GlobalExceptionHandler {
             body.put("reason", ex.getReason().name());
         }
         return new ResponseEntity<>(body, status);
+    }
+
+    /**
+     * Handle NoResourceFoundException - 404 for static resources (suppress favicon.ico warnings)
+     */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> handleNoResourceFound(
+            org.springframework.web.servlet.resource.NoResourceFoundException ex,
+            HttpServletRequest request) {
+        String path = request.getRequestURI();
+
+        // Don't log warnings for common missing resources
+        if (!path.contains("favicon") && !path.contains(".map")) {
+            log.warn("Static resource not found: {}", path);
+        }
+
+        return buildErrorResponse(HttpStatus.NOT_FOUND, "Resource not found: " + path, path);
     }
 
     /**

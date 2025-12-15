@@ -9,7 +9,6 @@ import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.exception.DeviceRegistrationException;
 import be.kdg.programming3.int3t15.exception.ResourceNotFoundException;
-import be.kdg.programming3.int3t15.exception.ValidationException;
 import be.kdg.programming3.int3t15.repository.DeviceRepository;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
 import be.kdg.programming3.int3t15.repository.RoomRepository;
@@ -35,7 +34,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private final DeviceRepository deviceRepository;
     private final RoomRepository roomRepository;
-    private final SerialNumberService serialNumberService;
+    private final SerialNumberServiceImpl serialNumberServiceImpl;
     private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
     private final PlanRepository planRepository;
@@ -43,14 +42,14 @@ public class DeviceServiceImpl implements DeviceService {
 
     public DeviceServiceImpl(DeviceRepository deviceRepository,
                              RoomRepository roomRepository,
-                             SerialNumberService serialNumberService,
+                             SerialNumberServiceImpl serialNumberServiceImpl,
                              SubscriptionRepository subscriptionRepository,
                              UserRepository userRepository,
                              PlanRepository planRepository,
                              SensorDataRepository sensorDataRepository) {
         this.deviceRepository = deviceRepository;
         this.roomRepository = roomRepository;
-        this.serialNumberService = serialNumberService;
+        this.serialNumberServiceImpl = serialNumberServiceImpl;
         this.subscriptionRepository = subscriptionRepository;
         this.userRepository = userRepository;
         this.planRepository = planRepository;
@@ -124,7 +123,7 @@ public class DeviceServiceImpl implements DeviceService {
         log.info("Creating new device with serial number: {} for user: {}", serialNumber, userId);
 
         // Validate serial number format
-        if (!serialNumberService.isValidSerialNumberFormat(serialNumber)) {
+        if (!serialNumberServiceImpl.isValidSerialNumberFormat(serialNumber)) {
             throw new DeviceRegistrationException(serialNumber, null,
                     DeviceRegistrationException.RegistrationFailureReason.INVALID_SERIAL_NUMBER);
         }
@@ -136,7 +135,7 @@ public class DeviceServiceImpl implements DeviceService {
 
 
         // Extract device ID from serial number
-        int deviceId = serialNumberService.extractDeviceId(serialNumber);
+        int deviceId = serialNumberServiceImpl.extractDeviceId(serialNumber);
 
         // Check if device with this ID already exists
         if (deviceRepository.findById((long) deviceId).isPresent()) {
@@ -181,7 +180,7 @@ public class DeviceServiceImpl implements DeviceService {
     public boolean validateDeviceCredentials(String deviceId, String serialNumber) {
         try {
             int deviceIdNum = Integer.parseInt(deviceId);
-            return serialNumberService.validateSerialNumber(deviceIdNum, serialNumber);
+            return serialNumberServiceImpl.validateSerialNumber(deviceIdNum, serialNumber);
         } catch (NumberFormatException e) {
             return false;
         }

@@ -66,6 +66,13 @@ public class AdminPlanController extends AdminBaseController {
                              @RequestParam(required = false) String shortDescription,
                              @RequestParam(required = false, defaultValue = "0") BigDecimal discount,
                              @RequestParam(defaultValue = "true") boolean active,
+                             @RequestParam(defaultValue = "false") boolean accessOccupancy,
+                             @RequestParam(defaultValue = "false") boolean accessAnalytics,
+                             @RequestParam(defaultValue = "false") boolean accessForecast,
+                             @RequestParam(defaultValue = "false") boolean accessTrends,
+                             @RequestParam(defaultValue = "false") boolean accessCorrelation,
+                             @RequestParam(defaultValue = "false") boolean accessDistribution,
+                             @RequestParam(defaultValue = "false") boolean accessAlerts,
                              RedirectAttributes redirectAttributes,
                              HttpSession session) {
         if (!checkAdmin(session, new ExtendedModelMap())) {
@@ -78,6 +85,13 @@ public class AdminPlanController extends AdminBaseController {
             Plan plan = new Plan(title, pricePerMonth, shortDescription);
             plan.setActive(active);
             plan.setDiscount(discount);
+            plan.setAccessOccupancy(accessOccupancy);
+            plan.setAccessAnalytics(accessAnalytics);
+            plan.setAccessForecast(accessForecast);
+            plan.setAccessTrends(accessTrends);
+            plan.setAccessCorrelation(accessCorrelation);
+            plan.setAccessDistribution(accessDistribution);
+            plan.setAccessAlerts(accessAlerts);
             planServiceImpl.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' created successfully!");
@@ -100,6 +114,13 @@ public class AdminPlanController extends AdminBaseController {
                              @RequestParam(required = false) String shortDescription,
                              @RequestParam(required = false, defaultValue = "0") BigDecimal discount,
                              @RequestParam(defaultValue = "true") boolean active,
+                             @RequestParam(defaultValue = "false") boolean accessOccupancy,
+                             @RequestParam(defaultValue = "false") boolean accessAnalytics,
+                             @RequestParam(defaultValue = "false") boolean accessForecast,
+                             @RequestParam(defaultValue = "false") boolean accessTrends,
+                             @RequestParam(defaultValue = "false") boolean accessCorrelation,
+                             @RequestParam(defaultValue = "false") boolean accessDistribution,
+                             @RequestParam(defaultValue = "false") boolean accessAlerts,
                              RedirectAttributes redirectAttributes,
                              HttpSession session) {
         if (!checkAdmin(session, new ExtendedModelMap())) {
@@ -117,6 +138,13 @@ public class AdminPlanController extends AdminBaseController {
             plan.setDescription(shortDescription);
             plan.setDiscount(discount);
             plan.setActive(active);
+            plan.setAccessOccupancy(accessOccupancy);
+            plan.setAccessAnalytics(accessAnalytics);
+            plan.setAccessForecast(accessForecast);
+            plan.setAccessTrends(accessTrends);
+            plan.setAccessCorrelation(accessCorrelation);
+            plan.setAccessDistribution(accessDistribution);
+            plan.setAccessAlerts(accessAlerts);
             planServiceImpl.savePlan(plan);
 
             redirectAttributes.addFlashAttribute("success", "Subscription plan '" + title + "' updated successfully!");

@@ -61,7 +61,7 @@
                                     <th>Title</th>
                                     <th>Price/Month</th>
                                     <th>Discount</th>
-                                    <th>Description</th>
+                                    <th>Features</th>
                                     <th>Status</th>
                                     <th>Created</th>
                                     <th>Actions</th>
@@ -81,7 +81,17 @@
                                               class="text-muted">—</span>
                                     </td>
                                     <td>
-                                        <span th:text="${#strings.abbreviate(plan.description, 50)}">Description...</span>
+                                        <div class="feature-icons-row" style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                            <span th:if="${plan.accessOccupancy}" class="badge bg-primary" title="Occupancy"><i class="bi bi-grid-3x3-gap"></i></span>
+                                            <span th:if="${plan.accessAnalytics}" class="badge bg-info" title="Analytics"><i class="bi bi-graph-up"></i></span>
+                                            <span th:if="${plan.accessForecast}" class="badge bg-warning" title="Forecast"><i class="bi bi-lightning"></i></span>
+                                            <span th:if="${plan.accessTrends}" class="badge bg-success" title="Trends"><i class="bi bi-arrow-up-right"></i></span>
+                                            <span th:if="${plan.accessCorrelation}" class="badge bg-secondary" title="Correlation"><i class="bi bi-diagram-3"></i></span>
+                                            <span th:if="${plan.accessDistribution}" class="badge bg-dark" title="Distribution"><i class="bi bi-bar-chart"></i></span>
+                                            <span th:if="${plan.accessAlerts}" class="badge bg-danger" title="Alerts"><i class="bi bi-bell"></i></span>
+                                            <span th:if="${!plan.accessOccupancy && !plan.accessAnalytics && !plan.accessForecast && !plan.accessTrends && !plan.accessCorrelation && !plan.accessDistribution && !plan.accessAlerts}"
+                                                  class="text-muted">None</span>
+                                        </div>
                                     </td>
                                     <td>
                                         <span th:if="${plan.active}" class="badge bg-success">Active</span>
@@ -98,6 +108,13 @@
                                                     th:data-plan-description="${plan.description}"
                                                     th:data-plan-discount="${plan.discount}"
                                                     th:data-plan-active="${plan.active}"
+                                                    th:data-plan-access-occupancy="${plan.accessOccupancy}"
+                                                    th:data-plan-access-analytics="${plan.accessAnalytics}"
+                                                    th:data-plan-access-forecast="${plan.accessForecast}"
+                                                    th:data-plan-access-trends="${plan.accessTrends}"
+                                                    th:data-plan-access-correlation="${plan.accessCorrelation}"
+                                                    th:data-plan-access-distribution="${plan.accessDistribution}"
+                                                    th:data-plan-access-alerts="${plan.accessAlerts}"
                                                     th:attr="data-plan-bullet-points=${#strings.defaultString(#strings.listJoin(plan.bulletPoints.![id + '###' + text], '|||'), '')}"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#editPlanModal"
@@ -191,6 +208,60 @@
                             </label>
                         </div>
                     </div>
+
+                    <!-- Feature Access Checkboxes -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Feature Access</label>
+                        <p class="text-muted small mb-2">Select which features are included in this plan:</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessOccupancy" value="true" class="form-check-input" id="addAccessOccupancy">
+                                    <label class="form-check-label" for="addAccessOccupancy">
+                                        <i class="bi bi-grid-3x3-gap me-1"></i> Occupancy Heatmap
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAnalytics" value="true" class="form-check-input" id="addAccessAnalytics">
+                                    <label class="form-check-label" for="addAccessAnalytics">
+                                        <i class="bi bi-graph-up me-1"></i> Analytics
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessForecast" value="true" class="form-check-input" id="addAccessForecast">
+                                    <label class="form-check-label" for="addAccessForecast">
+                                        <i class="bi bi-lightning me-1"></i> Forecast
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessTrends" value="true" class="form-check-input" id="addAccessTrends">
+                                    <label class="form-check-label" for="addAccessTrends">
+                                        <i class="bi bi-arrow-up-right me-1"></i> Trends
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessCorrelation" value="true" class="form-check-input" id="addAccessCorrelation">
+                                    <label class="form-check-label" for="addAccessCorrelation">
+                                        <i class="bi bi-diagram-3 me-1"></i> Correlation
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessDistribution" value="true" class="form-check-input" id="addAccessDistribution">
+                                    <label class="form-check-label" for="addAccessDistribution">
+                                        <i class="bi bi-bar-chart me-1"></i> Distribution
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAlerts" value="true" class="form-check-input" id="addAccessAlerts">
+                                    <label class="form-check-label" for="addAccessAlerts">
+                                        <i class="bi bi-bell me-1"></i> Alerts
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -239,6 +310,60 @@
                             <label class="form-check-label" for="editActive">
                                 Active (visible in pricing)
                             </label>
+                        </div>
+                    </div>
+
+                    <!-- Feature Access Checkboxes -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Feature Access</label>
+                        <p class="text-muted small mb-2">Select which features are included in this plan:</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessOccupancy" value="true" class="form-check-input" id="editAccessOccupancy">
+                                    <label class="form-check-label" for="editAccessOccupancy">
+                                        <i class="bi bi-grid-3x3-gap me-1"></i> Occupancy
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAnalytics" value="true" class="form-check-input" id="editAccessAnalytics">
+                                    <label class="form-check-label" for="editAccessAnalytics">
+                                        <i class="bi bi-graph-up me-1"></i> Analytics
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessForecast" value="true" class="form-check-input" id="editAccessForecast">
+                                    <label class="form-check-label" for="editAccessForecast">
+                                        <i class="bi bi-lightning me-1"></i> Forecast
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessTrends" value="true" class="form-check-input" id="editAccessTrends">
+                                    <label class="form-check-label" for="editAccessTrends">
+                                        <i class="bi bi-arrow-up-right me-1"></i> Trends
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessCorrelation" value="true" class="form-check-input" id="editAccessCorrelation">
+                                    <label class="form-check-label" for="editAccessCorrelation">
+                                        <i class="bi bi-diagram-3 me-1"></i> Correlation
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessDistribution" value="true" class="form-check-input" id="editAccessDistribution">
+                                    <label class="form-check-label" for="editAccessDistribution">
+                                        <i class="bi bi-bar-chart me-1"></i> Distribution
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAlerts" value="true" class="form-check-input" id="editAccessAlerts">
+                                    <label class="form-check-label" for="editAccessAlerts">
+                                        <i class="bi bi-bell me-1"></i> Alerts
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

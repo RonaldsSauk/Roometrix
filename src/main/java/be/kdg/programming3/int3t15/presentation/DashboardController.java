@@ -4,6 +4,7 @@ import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
+import be.kdg.programming3.int3t15.service.SubscriptionService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -31,10 +32,29 @@ public class DashboardController {
 
     private final SensorDataService sensorDataService;
     private final DeviceService deviceService;
+    private final SubscriptionService subscriptionService;
 
-    public DashboardController(SensorDataService sensorDataService, DeviceService deviceService) {
+    public DashboardController(SensorDataService sensorDataService,
+                               DeviceService deviceService,
+                               SubscriptionService subscriptionService) {
         this.sensorDataService = sensorDataService;
         this.deviceService = deviceService;
+        this.subscriptionService = subscriptionService;
+    }
+
+    /**
+     * Check if user has access to a specific feature, redirect to access-denied if not
+     */
+    private String checkFeatureAccess(User user, String featureName,
+                                      java.util.function.Function<User, Boolean> accessCheck) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        if (!accessCheck.apply(user)) {
+            log.warn("User {} denied access to feature: {}", user.getEmail(), featureName);
+            return "redirect:/access-denied?feature=" + featureName;
+        }
+        return null; // Access granted
     }
 
     /**
@@ -136,10 +156,11 @@ public class DashboardController {
     public String showThresholdEvents(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access - threshold events require alerts access
+        String accessDenied = checkFeatureAccess(user, "alerts", subscriptionService::hasAccessToAlerts);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing threshold events page");
         return "dashboard/threshold-events";
     }
@@ -152,10 +173,11 @@ public class DashboardController {
     public String showActiveAlerts(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "alerts", subscriptionService::hasAccessToAlerts);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing active alerts page");
         return "dashboard/active-alerts";
     }
@@ -168,10 +190,11 @@ public class DashboardController {
     public String showOccupancyHeatmap(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "occupancy", subscriptionService::hasAccessToOccupancy);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing occupancy heatmap page");
         return "dashboard/occupancy-heatmap";
     }
@@ -184,10 +207,11 @@ public class DashboardController {
     public String showOccupancySummary(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "occupancy", subscriptionService::hasAccessToOccupancy);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing occupancy summary page");
         return "dashboard/occupancy-summary";
     }
@@ -200,10 +224,11 @@ public class DashboardController {
     public String showTimeTrends(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "trends", subscriptionService::hasAccessToTrends);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing time-series trends page");
         return "dashboard/time-trends";
     }
@@ -216,10 +241,11 @@ public class DashboardController {
     public String showCombinedMetrics(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "analytics", subscriptionService::hasAccessToAnalytics);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing combined metrics page");
         return "dashboard/combined-metrics";
     }
@@ -232,10 +258,11 @@ public class DashboardController {
     public String showDistribution(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "distribution", subscriptionService::hasAccessToDistribution);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing distribution analysis page");
         return "dashboard/distribution";
     }
@@ -248,10 +275,11 @@ public class DashboardController {
     public String showCorrelation(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "correlation", subscriptionService::hasAccessToCorrelation);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing correlation analysis page");
         return "dashboard/correlation";
     }
@@ -264,10 +292,11 @@ public class DashboardController {
     public String showPredictiveAnalytics(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "analytics", subscriptionService::hasAccessToAnalytics);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing predictive analytics page");
         return "dashboard/predictive-analytics";
     }
@@ -280,10 +309,11 @@ public class DashboardController {
     public String showForecast(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access
+        String accessDenied = checkFeatureAccess(user, "forecast", subscriptionService::hasAccessToForecast);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing 24-hour forecast page");
         return "dashboard/forecast";
     }
@@ -296,10 +326,11 @@ public class DashboardController {
     public String showRecommendations(Model model, HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
 
-        if (user != null) {
-            model.addAttribute("user", user);
-        }
+        // Check feature access - recommendations require analytics access
+        String accessDenied = checkFeatureAccess(user, "analytics", subscriptionService::hasAccessToAnalytics);
+        if (accessDenied != null) return accessDenied;
 
+        model.addAttribute("user", user);
         log.info("Showing recommendations page");
         return "dashboard/recommendations";
     }

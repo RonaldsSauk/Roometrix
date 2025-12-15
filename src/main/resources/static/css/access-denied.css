@@ -1,0 +1,166 @@
+/**
+ * Access Denied Page Styles
+ * Styles for the premium feature upgrade page
+ */
+
+:root {
+    --ad-primary-color: #2563eb;
+    --ad-primary-dark: #1d4ed8;
+    --ad-warning-color: #f59e0b;
+    --ad-background-start: #0f172a;
+    --ad-background-end: #1e293b;
+    --ad-card-bg: rgba(30, 41, 59, 0.9);
+    --ad-text-primary: #f8fafc;
+    --ad-text-secondary: #94a3b8;
+    --ad-border-color: rgba(148, 163, 184, 0.2);
+}
+
+.access-denied-body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--ad-background-start), var(--ad-background-end));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 2rem;
+    margin: 0;
+}
+
+.upgrade-container {
+    background: var(--ad-card-bg);
+    border-radius: 1rem;
+    padding: 3rem;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--ad-border-color);
+}
+
+.lock-icon {
+    font-size: 5rem;
+    color: var(--ad-warning-color);
+    margin-bottom: 1.5rem;
+    animation: shake 0.5s ease-in-out;
+}
+
+.upgrade-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ad-text-primary);
+    margin-bottom: 1rem;
+}
+
+.upgrade-message {
+    font-size: 1.1rem;
+    color: var(--ad-text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.feature-name {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.2);
+    color: var(--ad-warning-color);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-upgrade {
+    background: linear-gradient(135deg, var(--ad-primary-color), var(--ad-primary-dark));
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-upgrade:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+    color: white;
+}
+
+.btn-back {
+    background: transparent;
+    border: 2px solid var(--ad-border-color);
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    color: var(--ad-text-secondary);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-back:hover {
+    border-color: var(--ad-text-secondary);
+    color: var(--ad-text-primary);
+}
+
+.current-plan {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ad-border-color);
+}
+
+.current-plan-text {
+    color: var(--ad-text-secondary);
+    font-size: 0.9rem;
+}
+
+.current-plan-name {
+    color: var(--ad-text-primary);
+    font-weight: 600;
+}
+
+/* Animation */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .upgrade-container {
+        padding: 2rem;
+    }
+
+    .lock-icon {
+        font-size: 4rem;
+    }
+
+    .upgrade-title {
+        font-size: 1.5rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn-upgrade,
+    .btn-back {
+        width: 100%;
+        justify-content: center;
+    }
+}
+

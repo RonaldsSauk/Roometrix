@@ -31,6 +31,15 @@ public interface UserService {
      * @return the user entity if found, null otherwise
      */
     User findByUsername(String username);
+
+    /**
+     * Finds a user by their ID.
+     *
+     * @param id the user ID to search for
+     * @return an Optional containing the user if found, empty otherwise
+     */
+    java.util.Optional<User> findById(Long id);
+
     String generatePasswordResetToken(String email);
     boolean validatePasswordResetToken(String token);
     boolean resetPasswordWithToken(String token, String newPassword);

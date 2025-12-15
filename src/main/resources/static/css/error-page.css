@@ -1,0 +1,263 @@
+/**
+ * Error Page Styles
+ * Styles for the custom error pages (404, 500, etc.)
+ */
+
+:root {
+    --error-primary-color: #2563eb;
+    --error-primary-dark: #1d4ed8;
+    --error-secondary-color: #64748b;
+    --error-background-gradient-start: #0f172a;
+    --error-background-gradient-end: #1e293b;
+    --error-card-bg: rgba(30, 41, 59, 0.8);
+    --error-text-primary: #f8fafc;
+    --error-text-secondary: #94a3b8;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--error-background-gradient-start), var(--error-background-gradient-end));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+.error-container {
+    text-align: center;
+    padding: 2rem;
+    max-width: 600px;
+    width: 100%;
+}
+
+.error-icon-wrapper {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.error-icon {
+    font-size: 8rem;
+    color: var(--error-primary-color);
+    animation: pulse 2s infinite;
+}
+
+.status-code {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--error-text-primary);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.error-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--error-text-primary);
+    margin-bottom: 1rem;
+}
+
+.error-message {
+    font-size: 1.2rem;
+    color: var(--error-text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.suggestion-message {
+    font-size: 1rem;
+    color: var(--error-text-secondary);
+    margin-bottom: 2rem;
+    font-style: italic;
+}
+
+.error-path {
+    font-family: 'Courier New', monospace;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    color: var(--error-text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    display: inline-block;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary-custom {
+    background: var(--error-primary-color);
+    border: none;
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary-custom:hover {
+    background: var(--error-primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    color: white;
+}
+
+.btn-secondary-custom {
+    background: transparent;
+    border: 2px solid var(--error-secondary-color);
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    color: var(--error-text-secondary);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-secondary-custom:hover {
+    background: var(--error-secondary-color);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.brand-logo {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+}
+
+.brand-logo img {
+    height: 40px;
+}
+
+.brand-logo-text {
+    color: var(--error-text-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-logo-text:hover {
+    color: var(--error-primary-color);
+}
+
+/* Animated background elements */
+.bg-shapes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.shape {
+    position: absolute;
+    opacity: 0.1;
+}
+
+.shape-1 {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: var(--error-primary-color);
+    top: -100px;
+    right: -100px;
+    animation: float 6s ease-in-out infinite;
+}
+
+.shape-2 {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: var(--error-primary-color);
+    bottom: -50px;
+    left: -50px;
+    animation: float 8s ease-in-out infinite reverse;
+}
+
+.shape-3 {
+    width: 150px;
+    height: 150px;
+    border-radius: 30%;
+    background: var(--error-secondary-color);
+    top: 50%;
+    right: 10%;
+    animation: rotate 10s linear infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.8;
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-20px) rotate(5deg);
+    }
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .error-icon {
+        font-size: 6rem;
+    }
+
+    .status-code {
+        font-size: 2rem;
+    }
+
+    .error-title {
+        font-size: 1.8rem;
+    }
+
+    .error-message {
+        font-size: 1rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn-primary-custom,
+    .btn-secondary-custom {
+        width: 100%;
+        justify-content: center;
+    }
+}
+

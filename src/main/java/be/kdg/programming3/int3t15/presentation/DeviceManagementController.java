@@ -6,7 +6,7 @@ import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.LocationService;
 import be.kdg.programming3.int3t15.service.RoomService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
-import be.kdg.programming3.int3t15.service.SubscriptionService;
+import be.kdg.programming3.int3t15.service.SubscriptionServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -30,20 +30,20 @@ public class DeviceManagementController {
     private final RoomService roomService;
     private final LocationService locationService;
     private final SensorDataService sensorDataService;
-    private final SubscriptionService subscriptionService;
+    private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final DeviceRepository deviceRepository;
 
     public DeviceManagementController(DeviceService deviceService,
                                        RoomService roomService,
                                        LocationService locationService,
                                        SensorDataService sensorDataService,
-                                       SubscriptionService subscriptionService,
+                                       SubscriptionServiceImpl subscriptionServiceImpl,
                                        DeviceRepository deviceRepository) {
         this.deviceService = deviceService;
         this.roomService = roomService;
         this.locationService = locationService;
         this.sensorDataService = sensorDataService;
-        this.subscriptionService = subscriptionService;
+        this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.deviceRepository = deviceRepository;
     }
 
@@ -78,7 +78,7 @@ public class DeviceManagementController {
         List<Location> userLocations = locationService.getLocationsByUserId(user.getId());
 
         // Get device limit info from subscription
-        Optional<Subscription> currentSubOpt = subscriptionService.getUserSubscription(user);
+        Optional<Subscription> currentSubOpt = subscriptionServiceImpl.getUserSubscription(user);
         int maxDevices = 2; // Default for Freemium
         String planName = "Freemium";
         if (currentSubOpt.isPresent() && currentSubOpt.get().getPlan() != null) {
@@ -129,7 +129,7 @@ public class DeviceManagementController {
             log.info("Adding new device: deviceId={}, serialNumber={}, roomId={}", deviceId, serialNumber, roomId);
 
             // Check device limit based on subscription plan
-            Optional<Subscription> currentSubOpt = subscriptionService.getUserSubscription(user);
+            Optional<Subscription> currentSubOpt = subscriptionServiceImpl.getUserSubscription(user);
             int maxDevices = 2; // Default for Freemium
             String planName = "Freemium";
             if (currentSubOpt.isPresent() && currentSubOpt.get().getPlan() != null) {

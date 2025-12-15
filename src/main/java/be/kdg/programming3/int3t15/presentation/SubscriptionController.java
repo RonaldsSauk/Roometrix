@@ -5,7 +5,7 @@ import be.kdg.programming3.int3t15.domain.Subscription;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.exception.DeviceLimitExceededException;
 import be.kdg.programming3.int3t15.repository.PlanRepository;
-import be.kdg.programming3.int3t15.service.SubscriptionService;
+import be.kdg.programming3.int3t15.service.SubscriptionServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -27,11 +27,11 @@ import java.util.Optional;
 @RequestMapping("/pages")
 public class SubscriptionController {
 
-    private final SubscriptionService subscriptionService;
+    private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final PlanRepository planRepository;
 
-    public SubscriptionController(SubscriptionService subscriptionService, PlanRepository planRepository) {
-        this.subscriptionService = subscriptionService;
+    public SubscriptionController(SubscriptionServiceImpl subscriptionServiceImpl, PlanRepository planRepository) {
+        this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.planRepository = planRepository;
     }
 
@@ -52,19 +52,19 @@ public class SubscriptionController {
         }
 
         // Get current ACTIVE subscription (not pending)
-        Optional<Subscription> activeSubscriptionOpt = subscriptionService.getCurrentActiveSubscription(user);
+        Optional<Subscription> activeSubscriptionOpt = subscriptionServiceImpl.getCurrentActiveSubscription(user);
         Subscription subscription = activeSubscriptionOpt.orElse(null);
 
         // Get pending downgrade if exists
-        Optional<Subscription> pendingDowngradeOpt = subscriptionService.getPendingDowngrade(user);
+        Optional<Subscription> pendingDowngradeOpt = subscriptionServiceImpl.getPendingDowngrade(user);
         Subscription pendingDowngrade = pendingDowngradeOpt.orElse(null);
 
         // Get subscription status info based on ACTIVE subscription
-        SubscriptionService.SubscriptionStatusInfo statusInfo =
-                subscriptionService.getSubscriptionStatusInfo(subscription);
+        SubscriptionServiceImpl.SubscriptionStatusInfo statusInfo =
+                subscriptionServiceImpl.getSubscriptionStatusInfo(subscription);
 
         // Get all available plans sorted by price
-        List<Plan> allPlans = subscriptionService.getAvailablePlans().stream()
+        List<Plan> allPlans = subscriptionServiceImpl.getAvailablePlans().stream()
                 .sorted(Comparator.comparing(Plan::getPrice))
                 .toList();
 
@@ -73,12 +73,12 @@ public class SubscriptionController {
 
         // Filter plans for upgrade/downgrade options
         List<Plan> upgradePlans = allPlans.stream()
-                .filter(p -> currentPlan == null || subscriptionService.isUpgrade(currentPlan, p))
+                .filter(p -> currentPlan == null || subscriptionServiceImpl.isUpgrade(currentPlan, p))
                 .filter(p -> currentPlan == null || !p.getId().equals(currentPlan.getId()))
                 .toList();
 
         List<Plan> downgradePlans = allPlans.stream()
-                .filter(p -> currentPlan != null && !subscriptionService.isUpgrade(currentPlan, p))
+                .filter(p -> currentPlan != null && !subscriptionServiceImpl.isUpgrade(currentPlan, p))
                 .filter(p -> !p.getId().equals(currentPlan.getId()))
                 .toList();
 
@@ -88,7 +88,7 @@ public class SubscriptionController {
         model.addAttribute("allPlans", allPlans);
         model.addAttribute("upgradePlans", upgradePlans);
         model.addAttribute("downgradePlans", downgradePlans);
-        model.addAttribute("hasActiveSubscription", subscriptionService.hasActiveSubscription(user));
+        model.addAttribute("hasActiveSubscription", subscriptionServiceImpl.hasActiveSubscription(user));
 
         // Status info for renewal warning
         model.addAttribute("isExpiringSoon", statusInfo.isExpiringSoon());
@@ -121,11 +121,11 @@ public class SubscriptionController {
             Plan newPlan = planRepository.findById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Plan not found"));
 
-            Optional<Subscription> existingOpt = subscriptionService.getUserSubscription(user);
+            Optional<Subscription> existingOpt = subscriptionServiceImpl.getUserSubscription(user);
             Plan currentPlan = existingOpt.map(Subscription::getPlan).orElse(null);
 
             // Validate it's an upgrade
-            if (currentPlan != null && !subscriptionService.isUpgrade(currentPlan, newPlan)) {
+            if (currentPlan != null && !subscriptionServiceImpl.isUpgrade(currentPlan, newPlan)) {
                 redirectAttributes.addFlashAttribute("error", "This is not an upgrade. Please use downgrade option.");
                 return "redirect:/pages/subscription-management";
             }
@@ -175,7 +175,7 @@ public class SubscriptionController {
         }
 
         try {
-            Subscription subscription = subscriptionService.scheduledDowngrade(user, planId);
+            Subscription subscription = subscriptionServiceImpl.scheduledDowngrade(user, planId);
             Plan newPlan = subscription.getPlan();
 
             String message = String.format(
@@ -215,7 +215,7 @@ public class SubscriptionController {
         }
 
         try {
-            subscriptionService.cancelPendingDowngrade(user);
+            subscriptionServiceImpl.cancelPendingDowngrade(user);
             redirectAttributes.addFlashAttribute("success", "Your scheduled downgrade has been cancelled. You will keep your current subscription.");
             log.info("User {} cancelled pending downgrade", user.getEmail());
         } catch (IllegalArgumentException e) {
@@ -237,7 +237,7 @@ public class SubscriptionController {
         }
 
         try {
-            Subscription subscription = subscriptionService.cancelSubscription(user);
+            Subscription subscription = subscriptionServiceImpl.cancelSubscription(user);
             String message = "Your subscription has been cancelled. You'll have access until " +
                             subscription.getEndDate() + ".";
             redirectAttributes.addFlashAttribute("warning", message);
@@ -262,7 +262,7 @@ public class SubscriptionController {
         }
 
         try {
-            Subscription subscription = subscriptionService.renewSubscription(user);
+            Subscription subscription = subscriptionServiceImpl.renewSubscription(user);
             String message = String.format(
                     "Your subscription has been renewed! Your new billing period ends on %s.",
                     subscription.getEndDate()
@@ -289,7 +289,7 @@ public class SubscriptionController {
         }
 
         try {
-            subscriptionService.reactivateSubscription(user);
+            subscriptionServiceImpl.reactivateSubscription(user);
             redirectAttributes.addFlashAttribute("success", "Your subscription has been reactivated!");
 
             log.info("User {} reactivated subscription", user.getEmail());

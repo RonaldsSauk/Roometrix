@@ -38,8 +38,8 @@ public class CheckoutController extends StoreBaseController {
     private final DeviceRepository deviceRepository;
     private final UserProfileService userProfileService;
     private final EmailService emailService;
-    private final PdfInvoiceService pdfInvoiceService;
-    private final SerialNumberService serialNumberService;
+    private final PdfInvoiceServiceImpl pdfInvoiceServiceImpl;
+    private final SerialNumberServiceImpl serialNumberServiceImpl;
     private final DeviceService deviceService;
 
     public CheckoutController(ProductRepository productRepository,
@@ -48,8 +48,8 @@ public class CheckoutController extends StoreBaseController {
                               DeviceRepository deviceRepository,
                               UserProfileService userProfileService,
                               EmailService emailService,
-                              PdfInvoiceService pdfInvoiceService,
-                              SerialNumberService serialNumberService,
+                              PdfInvoiceServiceImpl pdfInvoiceServiceImpl,
+                              SerialNumberServiceImpl serialNumberServiceImpl,
                               DeviceService deviceService) {
         this.productRepository = productRepository;
         this.planRepository = planRepository;
@@ -57,8 +57,8 @@ public class CheckoutController extends StoreBaseController {
         this.deviceRepository = deviceRepository;
         this.userProfileService = userProfileService;
         this.emailService = emailService;
-        this.pdfInvoiceService = pdfInvoiceService;
-        this.serialNumberService = serialNumberService;
+        this.pdfInvoiceServiceImpl = pdfInvoiceServiceImpl;
+        this.serialNumberServiceImpl = serialNumberServiceImpl;
         this.deviceService = deviceService;
     }
 
@@ -227,7 +227,7 @@ public class CheckoutController extends StoreBaseController {
 
         log.info("Order placed: {} by user: {}", invoiceNumber, user.getEmail());
 
-        byte[] pdfInvoice = pdfInvoiceService.generateInvoicePdf(invoice);
+        byte[] pdfInvoice = pdfInvoiceServiceImpl.generateInvoicePdf(invoice);
         log.info("Generated PDF invoice for order: {}", invoiceNumber);
 
         try {
@@ -311,7 +311,7 @@ public class CheckoutController extends StoreBaseController {
 
         for (int i = 0; i < cartItem.getQuantity(); i++) {
             int deviceId = getNextAvailableDeviceId();
-            String serialNumber = serialNumberService.generateSerialNumber(deviceId);
+            String serialNumber = serialNumberServiceImpl.generateSerialNumber(deviceId);
 
             Device device = new Device();
             device.setId((long) deviceId);

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrade Required - Roometrix</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/access-denied.css}">
+</head>
+<body class="access-denied-body">
+    <div class="upgrade-container">
+        <i class="fas fa-lock lock-icon"></i>
+
+        <h1 class="upgrade-title">Premium Feature</h1>
+
+        <div class="feature-name" th:if="${featureName}">
+            <i class="fas fa-star me-2"></i>
+            <span th:text="${featureName}">Feature Name</span>
+        </div>
+
+        <p class="upgrade-message">
+            This feature requires a better subscription. Upgrade your plan to unlock
+            advanced analytics and monitoring capabilities.
+        </p>
+
+        <div class="action-buttons">
+            <a th:href="@{/pages/subscription-plans}" class="btn-upgrade">
+                <i class="fas fa-crown"></i>
+                View Upgrade Options
+            </a>
+            <a href="javascript:history.back()" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Go Back
+            </a>
+        </div>
+
+        <div class="current-plan" th:if="${currentPlan}">
+            <p class="current-plan-text">
+                Your current plan:
+                <span class="current-plan-name" th:text="${currentPlan}">Basic</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Access Denied JS -->
+    <script th:src="@{/js/access-denied.js}"></script>
+</body>
+</html>
+
