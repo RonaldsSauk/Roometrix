@@ -1,93 +1,201 @@
-# SpringBoot
+# Roometrix - Smart Room Monitoring System
 
+<p align="center">
+  <img src="src/main/resources/static/img/roometrix.png" alt="Roometrix Logo" width="200"/>
+</p>
 
+## 📋 Overview
 
-## Getting started
+**Roometrix** is a comprehensive IoT-based smart room monitoring platform built with Spring Boot. It provides real-time environmental monitoring, analytics, and alerting for indoor spaces, making it ideal for offices, schools, hospitals, and smart buildings.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Key Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- 🌡️ **Real-time Sensor Monitoring** - Temperature, humidity, CO₂, noise, TVOC, and occupancy
+- 📊 **Advanced Analytics** - Time-series trends, distribution analysis, correlation matrices
+- 🚨 **Smart Alerting** - Threshold-based alerts with severity levels
+- 🏢 **Multi-room Support** - Monitor multiple rooms and locations
+- 👥 **User Management** - Role-based access (Admin/User)
+- 🛒 **E-commerce Integration** - Device store and subscription plans
+- 🌍 **Multi-language Support** - English, Dutch, French, German
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🛠️ Technology Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Backend** | Java 21, Spring Boot 3.x |
+| **Database** | PostgreSQL with JPA/Hibernate |
+| **Frontend** | Thymeleaf, Bootstrap 5, Chart.js |
+| **Security** | Spring Security, BCrypt |
+| **Build** | Gradle 8.x |
+| **Other** | Lombok, OpenPDF |
+
+---
+
+## 📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/kdg-ti/integration-2.1/25-26/team-15-roometrix/springboot.git
-git branch -M main
-git push -uf origin main
+springboot/
+├── src/main/java/be/kdg/programming3/int3t15/
+│   ├── configuration/     # Spring configuration classes
+│   ├── domain/           # JPA entities
+│   ├── dto/              # Data transfer objects
+│   ├── exception/        # Custom exceptions
+│   ├── presentation/     # Controllers (MVC & REST)
+│   │   ├── admin/        # Admin controllers
+│   │   ├── sensor/       # Sensor data API controllers
+│   │   └── store/        # E-commerce controllers
+│   ├── repository/       # JPA repositories
+│   └── service/          # Business logic services
+├── src/main/resources/
+│   ├── templates/        # Thymeleaf templates
+│   │   ├── admin/        # Admin pages
+│   │   ├── dashboard/    # Monitoring dashboards
+│   │   ├── public/       # Public pages
+│   │   ├── shop/         # Store pages
+│   │   └── user/         # User pages
+│   ├── static/           # Static assets (CSS, JS, images)
+│   └── i18n/             # Internationalization files
+└── docs/                 # Documentation
+    ├── pages/            # Page documentation
+    ├── api/              # API documentation
+    └── diagrams/         # Sequence diagrams
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://gitlab.com/kdg-ti/integration-2.1/25-26/team-15-roometrix/springboot/-/settings/integrations)
+## 🚀 Getting Started
 
-## Collaborate with your team
+### Prerequisites
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- Java 21 or higher
+- PostgreSQL 14+
+- Gradle 8.x
 
-## Test and Deploy
+### Installation
 
-Use the built-in continuous integration in GitLab.
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-org/roometrix.git
+   cd roometrix/springboot
+   ```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2. **Configure database**
+   
+   Edit `src/main/resources/application.properties`:
+   ```properties
+   spring.datasource.url=jdbc:postgresql://localhost:5432/roometrix
+   spring.datasource.username=your_username
+   spring.datasource.password=your_password
+   ```
 
-***
+3. **Build the project**
+   ```bash
+   ./gradlew build
+   ```
 
-# Editing this README
+4. **Run the application**
+   ```bash
+   ./gradlew bootRun
+   ```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+5. **Access the application**
+   - Web UI: http://localhost:8081
+   - Login: Use registered credentials or create an account
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## 📖 Documentation
 
-## Name
-Choose a self-explaining name for your project.
+| Document | Description |
+|----------|-------------|
+| [Page Documentation](docs/pages/PAGES.md) | All webpage descriptions |
+| [API Reference](docs/api/API_REFERENCE.md) | REST API endpoints |
+| [Sequence Diagrams](docs/diagrams/SEQUENCE_DIAGRAMS.md) | System flow diagrams |
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 🏗️ Architecture
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Application Layers
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```
+┌─────────────────────────────────────────────────────────┐
+│                    Presentation Layer                    │
+│  (Controllers, Thymeleaf Templates, REST APIs)          │
+├─────────────────────────────────────────────────────────┤
+│                     Service Layer                        │
+│  (Business Logic, Validation, Transactions)             │
+├─────────────────────────────────────────────────────────┤
+│                    Repository Layer                      │
+│  (JPA Repositories, Database Access)                    │
+├─────────────────────────────────────────────────────────┤
+│                     Domain Layer                         │
+│  (Entities, Value Objects, Enums)                       │
+└─────────────────────────────────────────────────────────┘
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Key Domain Entities
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- **User** - System users with roles
+- **Device** - IoT sensor devices
+- **Room** - Monitored rooms/spaces
+- **SensorData** - Sensor readings
+- **Alert** - Threshold violation alerts
+- **Subscription** - User subscription plans
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## 🔐 Security
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- Password hashing with BCrypt
+- Session-based authentication
+- Role-based authorization (ADMIN, USER)
+- CSRF protection enabled
+- Input validation and sanitization
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+---
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## 🌐 Internationalization
 
-## License
-For open source projects, say how it is licensed.
+Supported languages:
+- 🇬🇧 English (en)
+- 🇳🇱 Dutch (nl)
+- 🇫🇷 French (fr)
+- 🇩🇪 German (de)
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Language files are organized in `src/main/resources/i18n/{lang}/` folders.
+
+---
+
+## 📊 Monitoring Features
+
+| Feature | Description |
+|---------|-------------|
+| Real-time Panel | Live sensor readings with auto-refresh |
+| Time Trends | Historical data visualization |
+| Combined Metrics | Multi-metric overlay charts |
+| Distribution | Statistical histograms |
+| Correlation | Metric relationship analysis |
+| Occupancy Heatmap | Room usage patterns |
+| Alerts Dashboard | Active and historical alerts |
+| Predictive Analytics | Comfort and safety forecasting |
+
+---
+
+## 🛒 E-commerce Features
+
+- Product catalog with filtering
+- Shopping cart functionality
+- Subscription plan management
+- Checkout with order processing
+- Invoice generation (PDF)
+
+---
+
+## 👥 Team
+
+**Team T15** - Karel de Grote Hogeschool
+
+
