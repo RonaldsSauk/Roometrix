@@ -73,7 +73,7 @@ public class EmailServiceImpl implements EmailService {
                                         </p>
                                         <p style="margin: 0; color: %s; font-size: 12px;">
                                             © 2025 Roometrix. All rights reserved.<br>
-                                            Groenenborgerlaan 171, 2020 Antwerp, Belgium
+                                            Lombardenvest 23, 2000 Antwerp, Belgium
                                         </p>
                                         <div style="margin-top: 20px;">
                                             <a href="#" style="display: inline-block; margin: 0 8px; color: %s; text-decoration: none; font-size: 13px;">Privacy Policy</a>
