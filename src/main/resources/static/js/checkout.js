@@ -68,15 +68,13 @@ async function initializeStripe() {
         return;
     }
 
-    // 2. Initialize Stripe
+    // 2. Initialize Stripe (publishable key)
     stripe = Stripe('pk_test_51Sbp3XCPo46hf88iPEgtu0Dp5DtauSRfyFMxPv8C28Q6QdZO1wmanEGVKEIPXC8mD7xhCjAYroI9AYbKVQdvw6AS002unmolRf');
 
     // 3. Create elements
     elements = stripe.elements({
         clientSecret: data.clientSecret,
-        appearance: {
-            theme: 'stripe'
-        }
+        appearance: { theme: 'stripe' }
     });
 
     // 4. Mount payment element
@@ -88,7 +86,7 @@ async function initializeStripe() {
 }
 
 /**
- * Handle payment confirmation
+ * Handle payment confirmation (ONLY place confirmPayment is allowed)
  */
 async function handlePayment() {
     if (!stripe || !elements) {
@@ -99,7 +97,7 @@ async function handlePayment() {
     const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
-            return_url: window.location.origin + '/pages/realtime-panel'
+            return_url: window.location.origin + '/pages/checkout/success'
         }
     });
 
@@ -124,14 +122,15 @@ function showError(message) {
 ------------------------------------------------- */
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('payment-element')) {
-        document.getElementById('pay-button').disabled = true;
-        initializeStripe();
+    const payBtn = document.getElementById('pay-button');
+
+    if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.addEventListener('click', handlePayment);
     }
 
-    const payBtn = document.getElementById('pay-button');
-    if (payBtn) {
-        payBtn.addEventListener('click', handlePayment);
+    if (document.getElementById('payment-element')) {
+        initializeStripe();
     }
 });
 
