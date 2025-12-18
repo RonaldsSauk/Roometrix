@@ -5,8 +5,10 @@ import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.DeviceService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import be.kdg.programming3.int3t15.service.SubscriptionService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.http.ResponseEntity;
 
+import java.io.InputStream;
 import java.text.DecimalFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -360,6 +363,148 @@ public class DashboardController {
             return "--";
         }
     }
+
+    @GetMapping("/api/hourly/temperature")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getHourlyTemperature() throws Exception {
+
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/hourly_temperature_latest.json"
+        ).getInputStream();
+
+        List<Map<String, Object>> data = mapper.readValue(is, List.class);
+        return ResponseEntity.ok(data);
+    }
+
+    @GetMapping("/api/trends/temperature/7d")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> get7dTemperatureTrend() throws Exception {
+
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/temperature_7d_latest.json"
+        ).getInputStream();
+
+        List<Map<String, Object>> data = mapper.readValue(is, List.class);
+        return ResponseEntity.ok(data);
+    }
+
+    @GetMapping("/api/hourly/humidity")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getHourlyHumidity() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/humidity_24h_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    @GetMapping("/api/trends/humidity/7d")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> get7dHumidityTrend() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/humidity_7d_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    //Co2
+    @GetMapping("/api/hourly/co2")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getHourlyCo2() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/co2_24h_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    @GetMapping("/api/trends/co2/7d")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> get7dCo2Trend() throws Exception
+    {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/co2_7d_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    //Noise
+    @GetMapping("/api/hourly/noise")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getHourlyNoise() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/noise_24h_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    @GetMapping("/api/trends/noise/7d")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> get7dNoiseTrend() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/noise_7d_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    //Tvoc
+    @GetMapping("/api/hourly/tvoc")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getHourlyTvoc() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/tvoc_24h_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    @GetMapping("/api/trends/tvoc/7d")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> get7dTvocTrend() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/tvoc_7d_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    //occupancy
+    @GetMapping("/api/hourly/occupancy")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getHourlyOccupancy() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/occupancy_24h_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
+    @GetMapping("/api/trends/occupancy/7d")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> get7dOccupancyTrend() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        InputStream is = new ClassPathResource(
+                "static/data/occupancy_7d_latest.json"
+        ).getInputStream();
+
+        return ResponseEntity.ok(mapper.readValue(is, List.class));
+    }
+
 
 }
 
