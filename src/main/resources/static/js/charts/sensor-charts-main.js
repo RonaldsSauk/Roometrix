@@ -6,7 +6,7 @@
  *   1. chart-config.js      - Configuration and colors
  *   2. chart-utils.js       - Core utilities (destroy, create)
  *   3. chart-statistics.js  - Statistics card updates
- *   4. chart-time-trends.js - Individual metric charts
+ *   4. chart-temperature-trends.js - Individual metric charts
  *   5. chart-combined-metrics.js - Multi-metric combined chart
  *   6. chart-threshold-events.js - Threshold exceedance bar chart
  *   7. chart-distribution.js - Distribution histograms

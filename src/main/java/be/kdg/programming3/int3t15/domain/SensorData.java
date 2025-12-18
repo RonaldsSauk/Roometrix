@@ -57,13 +57,6 @@ public class SensorData {
     @Column(name = "tvoc_last")        private Double tvocLast;
     @Column(name = "occupancy_last")   private Integer occupancyLast;
 
-    @Column(name = "temperature_avg") private Double temperatureAvg;
-    @Column(name = "humidity_avg")    private Double humidityAvg;
-    @Column(name = "co2_avg")         private Double co2Avg;
-    @Column(name = "noise_avg")       private Double noiseAvg;
-    @Column(name = "tvoc_avg")        private Double tvocAvg;
-    @Column(name = "occupancy_avg")   private Double occupancyAvg;
-
     @Column(name = "temperature_label") private String temperatureLabel;
     @Column(name = "humidity_label")    private String humidityLabel;
     @Column(name = "co2_label")         private String co2Label;
@@ -111,30 +104,6 @@ public class SensorData {
 
     public Integer getOccupancyLast() {
         return occupancyLast;
-    }
-
-    public Double getTemperatureAvg() {
-        return temperatureAvg;
-    }
-
-    public Double getHumidityAvg() {
-        return humidityAvg;
-    }
-
-    public Double getCo2Avg() {
-        return co2Avg;
-    }
-
-    public Double getNoiseAvg() {
-        return noiseAvg;
-    }
-
-    public Double getTvocAvg() {
-        return tvocAvg;
-    }
-
-    public Double getOccupancyAvg() {
-        return occupancyAvg;
     }
 
     public String getTemperatureLabel() {
