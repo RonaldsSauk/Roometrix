@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
  *   <li>Occupancy (count)</li>
  * </ul>
  *
- * <p>Each measurement has {@code _last} (latest reading) and {@code _avg} (average)
- * variants, plus optional {@code _label} for categorization.</p>
+ * <p>Each measurement has {@code _last} (latest reading) variant,
+ * plus optional {@code _label} for categorization.</p>
  *
  * <p><b>Note:</b> The device_id is stored as a simple Long, not a foreign key,
  * to preserve historical data even after device deletion.</p>
@@ -130,7 +130,7 @@ public class SensorData {
         return occupancyLabel;
     }
 
-    // Setters for averaged data creation
+    // Setters for data creation
     public void setTemperatureLast(Double temperatureLast) {
         this.temperatureLast = temperatureLast;
     }
