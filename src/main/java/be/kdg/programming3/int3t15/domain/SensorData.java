@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
  *   <li>Occupancy (count)</li>
  * </ul>
  *
- * <p>Each measurement has {@code _last} (latest reading) and {@code _avg} (average)
- * variants, plus optional {@code _label} for categorization.</p>
+ * <p>Each measurement has {@code _last} (latest reading) variant,
+ * plus optional {@code _label} for categorization.</p>
  *
  * <p><b>Note:</b> The device_id is stored as a simple Long, not a foreign key,
  * to preserve historical data even after device deletion.</p>
@@ -56,13 +56,6 @@ public class SensorData {
     @Column(name = "noise_last")       private Double noiseLast;
     @Column(name = "tvoc_last")        private Double tvocLast;
     @Column(name = "occupancy_last")   private Integer occupancyLast;
-
-    @Column(name = "temperature_avg") private Double temperatureAvg;
-    @Column(name = "humidity_avg")    private Double humidityAvg;
-    @Column(name = "co2_avg")         private Double co2Avg;
-    @Column(name = "noise_avg")       private Double noiseAvg;
-    @Column(name = "tvoc_avg")        private Double tvocAvg;
-    @Column(name = "occupancy_avg")   private Double occupancyAvg;
 
     @Column(name = "temperature_label") private String temperatureLabel;
     @Column(name = "humidity_label")    private String humidityLabel;
@@ -113,30 +106,6 @@ public class SensorData {
         return occupancyLast;
     }
 
-    public Double getTemperatureAvg() {
-        return temperatureAvg;
-    }
-
-    public Double getHumidityAvg() {
-        return humidityAvg;
-    }
-
-    public Double getCo2Avg() {
-        return co2Avg;
-    }
-
-    public Double getNoiseAvg() {
-        return noiseAvg;
-    }
-
-    public Double getTvocAvg() {
-        return tvocAvg;
-    }
-
-    public Double getOccupancyAvg() {
-        return occupancyAvg;
-    }
-
     public String getTemperatureLabel() {
         return temperatureLabel;
     }
@@ -161,7 +130,7 @@ public class SensorData {
         return occupancyLabel;
     }
 
-    // Setters for averaged data creation
+    // Setters for data creation
     public void setTemperatureLast(Double temperatureLast) {
         this.temperatureLast = temperatureLast;
     }
