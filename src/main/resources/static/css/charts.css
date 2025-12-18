@@ -549,6 +549,75 @@
     }
 }
 
+/* Correlation Matrix Specific Styles */
+.correlation-matrix-wrapper {
+    height: 500px;
+    min-height: 400px;
+    max-height: 600px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+}
+
+.correlation-matrix-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Correlation Findings List */
+.correlation-findings-list {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    padding-left: 1.2rem;
+    margin-bottom: 0;
+}
+
+.correlation-findings-list li {
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.correlation-findings-list li:last-child {
+    margin-bottom: 0;
+}
+
+.correlation-findings-list .correlation-value {
+    font-weight: 600;
+    font-family: 'Courier New', monospace;
+}
+
+.correlation-findings-list .correlation-strong {
+    color: #1565C0;
+}
+
+.correlation-findings-list .correlation-moderate {
+    color: #FB8C00;
+}
+
+.correlation-findings-list .correlation-negative {
+    color: #C62828;
+}
+
+@media (min-width: 992px) {
+    .correlation-matrix-wrapper {
+        height: 550px;
+        max-width: 600px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .correlation-matrix-wrapper {
+        height: 600px;
+        max-width: 650px;
+    }
+}
+
+@media (max-width: 768px) {
+    .correlation-matrix-wrapper {
+        height: 350px;
+        min-height: 300px;
+    }
+}
+
 /* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
     .chart-pulse-animation,

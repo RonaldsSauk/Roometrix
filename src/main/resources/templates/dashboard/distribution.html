@@ -39,6 +39,11 @@
                                 <h5 class="chart-title">Temperature Distribution</h5>
                                 <p class="chart-subtitle">Frequency histogram</p>
                             </div>
+                            <div class="chart-controls">
+                                <button class="chart-control-btn active" data-period="24h">24H</button>
+                                <button class="chart-control-btn" data-period="7d">7D</button>
+                                <button class="chart-control-btn" data-period="31d">31D</button>
+                            </div>
                         </div>
                         <div class="chart-body">
                             <div class="chart-canvas-wrapper">
@@ -99,6 +104,25 @@
                 </div>
             </div>
 
+            <!-- Occupancy Distribution -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Occupancy Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="occupancyDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Distribution Insights -->
             <div class="row g-4 fade-in-delay-4">
                 <div class="col-md-6 col-lg-3">
@@ -106,19 +130,19 @@
                         <h6 class="mb-3">Temperature Insights</h6>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Mean</span>
-                            <span class="summary-card-value">21.5°C</span>
+                            <span class="summary-card-value" id="temp-avg">--°C</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Median</span>
-                            <span class="summary-card-value">21.8°C</span>
+                            <span class="summary-card-value" id="temp-median">--°C</span>
                         </div>
                         <div class="summary-card-row">
-                            <span class="summary-card-label">Mode</span>
-                            <span class="summary-card-value">22.0°C</span>
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="temp-range">-- / --°C</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Std Dev</span>
-                            <span class="summary-card-value">1.2°C</span>
+                            <span class="summary-card-value" id="temp-stddev">--°C</span>
                         </div>
                     </div>
                 </div>
@@ -128,19 +152,19 @@
                         <h6 class="mb-3">Humidity Insights</h6>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Mean</span>
-                            <span class="summary-card-value">45%</span>
+                            <span class="summary-card-value" id="hum-avg">--%</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Median</span>
-                            <span class="summary-card-value">46%</span>
+                            <span class="summary-card-value" id="hum-median">--%</span>
                         </div>
                         <div class="summary-card-row">
-                            <span class="summary-card-label">Mode</span>
-                            <span class="summary-card-value">47%</span>
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="hum-range">-- / --%</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Std Dev</span>
-                            <span class="summary-card-value">5%</span>
+                            <span class="summary-card-value" id="hum-stddev">--%</span>
                         </div>
                     </div>
                 </div>
@@ -150,19 +174,19 @@
                         <h6 class="mb-3">CO₂ Insights</h6>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Mean</span>
-                            <span class="summary-card-value">425 ppm</span>
+                            <span class="summary-card-value" id="co2-avg">-- ppm</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Median</span>
-                            <span class="summary-card-value">420 ppm</span>
+                            <span class="summary-card-value" id="co2-median">-- ppm</span>
                         </div>
                         <div class="summary-card-row">
-                            <span class="summary-card-label">Mode</span>
-                            <span class="summary-card-value">415 ppm</span>
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="co2-range">-- / -- ppm</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Std Dev</span>
-                            <span class="summary-card-value">35 ppm</span>
+                            <span class="summary-card-value" id="co2-stddev">-- ppm</span>
                         </div>
                     </div>
                 </div>
@@ -172,19 +196,41 @@
                         <h6 class="mb-3">Noise Insights</h6>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Mean</span>
-                            <span class="summary-card-value">54 dB</span>
+                            <span class="summary-card-value" id="noise-avg">-- dB</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Median</span>
-                            <span class="summary-card-value">53 dB</span>
+                            <span class="summary-card-value" id="noise-median">-- dB</span>
                         </div>
                         <div class="summary-card-row">
-                            <span class="summary-card-label">Mode</span>
-                            <span class="summary-card-value">52 dB</span>
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="noise-range">-- / -- dB</span>
                         </div>
                         <div class="summary-card-row">
                             <span class="summary-card-label">Std Dev</span>
-                            <span class="summary-card-value">4 dB</span>
+                            <span class="summary-card-value" id="noise-stddev">-- dB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">Occupancy Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="occ-avg">--</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="occ-median">--</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="occ-range">-- / --</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="occ-stddev">--</span>
                         </div>
                     </div>
                 </div>

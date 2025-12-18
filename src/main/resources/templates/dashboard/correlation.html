@@ -11,6 +11,7 @@
     <link rel="stylesheet" th:href="@{/css/cards.css}">
     <link rel="stylesheet" th:href="@{/css/animations.css}">
     <link rel="stylesheet" th:href="@{/css/charts.css}">
+    <link rel="stylesheet" th:href="@{/css/room-selector.css}">
 </head>
 <body>
 
@@ -27,6 +28,9 @@
         <main class="main-content fade-in">
             <h2 class="mb-4">Correlation Analysis</h2>
 
+            <!-- Room Selector -->
+            <div th:replace="~{fragments/room-selector :: room-selector}"></div>
+
             <!-- Correlation Matrix -->
             <div class="row g-4 mb-4 fade-in-delay-1">
                 <div class="col-12">
@@ -34,11 +38,16 @@
                         <div class="chart-header">
                             <div>
                                 <h5 class="chart-title">Correlation Matrix</h5>
-                                <p class="chart-subtitle">Relationships between all sensor metrics (placeholder)</p>
+                                <p class="chart-subtitle">Relationships between all sensor metrics</p>
+                            </div>
+                            <div class="chart-controls">
+                                <button class="chart-control-btn active" data-period="24h">24H</button>
+                                <button class="chart-control-btn" data-period="7d">7D</button>
+                                <button class="chart-control-btn" data-period="31d">31D</button>
                             </div>
                         </div>
                         <div class="chart-body">
-                            <div class="chart-canvas-wrapper large">
+                            <div class="chart-canvas-wrapper correlation-matrix-wrapper">
                                 <canvas id="correlationMatrixChart"></canvas>
                             </div>
                         </div>
@@ -100,13 +109,13 @@
                     <div class="chart-container">
                         <div class="chart-header">
                             <div>
-                                <h5 class="chart-title">Temperature vs. Humidity</h5>
-                                <p class="chart-subtitle">Correlation coefficient: r = -0.65</p>
+                                <h5 class="chart-title">Humidity vs. Temperature</h5>
+                                <p class="chart-subtitle" id="humTempSubtitle">Correlation coefficient: r = --</p>
                             </div>
                         </div>
                         <div class="chart-body">
-                            <div class="chart-placeholder">
-                                📊 Scatter Plot: Temperature vs. Humidity
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="humidityTempChart"></canvas>
                             </div>
                         </div>
                     </div>
@@ -117,12 +126,12 @@
                         <div class="chart-header">
                             <div>
                                 <h5 class="chart-title">Noise vs. Occupancy</h5>
-                                <p class="chart-subtitle">Correlation coefficient: r = 0.78</p>
+                                <p class="chart-subtitle" id="noiseOccSubtitle">Correlation coefficient: r = --</p>
                             </div>
                         </div>
                         <div class="chart-body">
-                            <div class="chart-placeholder">
-                                📊 Scatter Plot: Noise vs. Occupancy
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="noiseOccupancyChart"></canvas>
                             </div>
                         </div>
                     </div>
@@ -139,22 +148,23 @@
                         <div class="card-body-custom">
                             <div class="row g-4">
                                 <div class="col-md-6">
-                                    <div class="p-3 border rounded">
-                                        <h6 class="mb-2">Strong Positive Correlations</h6>
-                                        <ul style="font-size: 0.95rem; color: var(--text-secondary);">
-                                            <li>CO₂ & Occupancy (r = 0.91): Higher occupancy directly increases CO₂ levels</li>
-                                            <li>Temperature & Occupancy (r = 0.82): More people generate more heat</li>
-                                            <li>Noise & Occupancy (r = 0.78): Noise levels rise with more occupants</li>
+                                    <div class="p-3 border rounded" style="border-color: #1565C0 !important;">
+                                        <h6 class="mb-2" style="color: #1565C0;">
+                                            <i class="bi bi-arrow-up-right"></i> Strong Positive Correlations
+                                        </h6>
+                                        <ul id="positiveCorrelations" class="correlation-findings-list">
+                                            <li class="text-muted">Loading...</li>
                                         </ul>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="p-3 border rounded">
-                                        <h6 class="mb-2">Negative Correlations</h6>
-                                        <ul style="font-size: 0.95rem; color: var(--text-secondary);">
-                                            <li>Temperature & Humidity (r = -0.65): Inverse relationship observed</li>
-                                            <li>CO₂ & Ventilation (r = -0.72): Better ventilation reduces CO₂</li>
+                                    <div class="p-3 border rounded" style="border-color: #C62828 !important;">
+                                        <h6 class="mb-2" style="color: #C62828;">
+                                            <i class="bi bi-arrow-down-right"></i> Negative Correlations
+                                        </h6>
+                                        <ul id="negativeCorrelations" class="correlation-findings-list">
+                                            <li class="text-muted">Loading...</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -172,7 +182,9 @@
 
 <!-- Load sidebar JavaScript -->
 <script th:src="@{/js/sidebar.js}"></script>
+<script th:src="@{/js/room-selector.js}"></script>
 <th:block th:replace="~{fragments/chart-scripts :: chart-scripts}"></th:block>
+<script th:src="@{/js/correlation.js}"></script>
 </body>
 </html>
 

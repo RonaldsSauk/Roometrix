@@ -90,60 +90,117 @@ public class SensorAnalyticsController extends SensorDataBaseController {
     }
 
     /**
-     * Get placeholder data for distribution charts.
+     * Get distribution data for charts - real data from database.
+     * For 24h: shows exact data points
+     * For 7d/31d: shows aggregated histogram data
      */
     @GetMapping("/{deviceId}/distribution")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getDistributionData(@PathVariable Long deviceId) {
-        log.info("Fetching distribution data (placeholder) for device {}", deviceId);
+    public ResponseEntity<Map<String, Object>> getDistributionData(
+            @PathVariable Long deviceId,
+            @RequestParam(defaultValue = "24h") String period,
+            HttpSession session) {
+
+        User user = getLoggedInUser(session);
+        if (!userHasAccessToDevice(user, deviceId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
+        }
+
+        log.info("Fetching distribution data for device {} with period {}", deviceId, period);
+
+        // Normalize period
+        String normalizedPeriod = period.equals("31d") ? "30d" : period;
+        List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, normalizedPeriod);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
-        response.put("placeholder", true);
-        response.put("message", "Distribution analysis coming soon");
+        response.put("deviceId", deviceId);
+        response.put("period", period);
+        response.put("dataPoints", data.size());
 
-        response.put("temperatureDistribution", generateMockHistogramData(18, 26, 10));
-        response.put("humidityDistribution", generateMockHistogramData(30, 70, 10));
-        response.put("co2Distribution", generateMockHistogramData(300, 600, 10));
-        response.put("noiseDistribution", generateMockHistogramData(40, 70, 10));
+        // Extract values
+        List<Double> temperatures = data.stream().map(SensorData::getTemperatureLast).filter(Objects::nonNull).toList();
+        List<Double> humidities = data.stream().map(SensorData::getHumidityLast).filter(Objects::nonNull).toList();
+        List<Double> co2Values = data.stream().map(SensorData::getCo2Last).filter(Objects::nonNull).toList();
+        List<Double> noiseValues = data.stream().map(SensorData::getNoiseLast).filter(Objects::nonNull).toList();
+        List<Double> occupancyValues = data.stream()
+                .map(SensorData::getOccupancyLast)
+                .filter(Objects::nonNull)
+                .map(Integer::doubleValue)
+                .toList();
+
+        // Build histogram data from real values
+        response.put("temperatureDistribution", buildHistogramFromData(temperatures, 10));
+        response.put("humidityDistribution", buildHistogramFromData(humidities, 10));
+        response.put("co2Distribution", buildHistogramFromData(co2Values, 10));
+        response.put("noiseDistribution", buildHistogramFromData(noiseValues, 10));
+        response.put("occupancyDistribution", buildHistogramFromData(occupancyValues, 10));
+
+        // Add statistics for insights
+        Map<String, Object> statistics = new LinkedHashMap<>();
+        statistics.put("temperature", calcDistributionStats(temperatures));
+        statistics.put("humidity", calcDistributionStats(humidities));
+        statistics.put("co2", calcDistributionStats(co2Values));
+        statistics.put("noise", calcDistributionStats(noiseValues));
+        statistics.put("occupancy", calcDistributionStats(occupancyValues));
+        response.put("statistics", statistics);
 
         return ResponseEntity.ok(response);
     }
 
     /**
-     * Get placeholder data for correlation analysis.
+     * Get correlation data for charts - real data from database.
      */
     @GetMapping("/{deviceId}/correlation")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getCorrelationData(@PathVariable Long deviceId, HttpSession session) {
+    public ResponseEntity<Map<String, Object>> getCorrelationData(
+            @PathVariable Long deviceId,
+            @RequestParam(defaultValue = "24h") String period,
+            HttpSession session) {
+
         User user = getLoggedInUser(session);
         if (!userHasAccessToDevice(user, deviceId)) {
             return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
         }
-        log.info("Fetching correlation data (placeholder) for device {}", deviceId);
+
+        log.info("Fetching correlation data for device {} with period {}", deviceId, period);
+
+        // Normalize period
+        String normalizedPeriod = period.equals("31d") ? "30d" : period;
+        List<SensorData> data = sensorDataService.findByDeviceIdWithTimeRange(deviceId, normalizedPeriod);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
-        response.put("placeholder", true);
-        response.put("message", "Correlation analysis coming soon");
+        response.put("deviceId", deviceId);
+        response.put("period", period);
+        response.put("dataPoints", data.size());
 
-        Map<String, Map<String, Double>> correlationMatrix = new LinkedHashMap<>();
-        String[] metrics = {"Temperature", "Humidity", "CO₂", "Noise", "Occupancy"};
-
-        for (String metric1 : metrics) {
-            Map<String, Double> row = new LinkedHashMap<>();
-            for (String metric2 : metrics) {
-                if (metric1.equals(metric2)) {
-                    row.put(metric2, 1.0);
-                } else {
-                    row.put(metric2, Math.round((random.nextDouble() * 2 - 1) * 100) / 100.0);
-                }
-            }
-            correlationMatrix.put(metric1, row);
-        }
-
+        // Build correlation matrix from real data
+        Map<String, Map<String, Double>> correlationMatrix = buildCorrelationMatrix(data);
         response.put("correlationMatrix", correlationMatrix);
-        response.put("scatterData", generateMockScatterData());
+
+        // Build scatter plot data from real data
+        response.put("scatterData", buildScatterData(data));
+
+        // Add correlation coefficients for display
+        Map<String, Double> coefficients = new LinkedHashMap<>();
+        coefficients.put("tempVsOccupancy", calculateCorrelation(
+            data.stream().map(SensorData::getTemperatureLast).toList(),
+            data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList()
+        ));
+        coefficients.put("co2VsOccupancy", calculateCorrelation(
+            data.stream().map(SensorData::getCo2Last).toList(),
+            data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList()
+        ));
+        coefficients.put("humidityVsTemp", calculateCorrelation(
+            data.stream().map(SensorData::getHumidityLast).toList(),
+            data.stream().map(SensorData::getTemperatureLast).toList()
+        ));
+        coefficients.put("noiseVsOccupancy", calculateCorrelation(
+            data.stream().map(SensorData::getNoiseLast).toList(),
+            data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList()
+        ));
+        response.put("coefficients", coefficients);
 
         return ResponseEntity.ok(response);
     }
@@ -396,15 +453,42 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         return stats;
     }
 
-    private Map<String, Object> generateMockHistogramData(double min, double max, int bins) {
+    /**
+     * Build histogram from real sensor data values
+     */
+    private Map<String, Object> buildHistogramFromData(List<Double> values, int bins) {
         Map<String, Object> histData = new LinkedHashMap<>();
         List<String> labels = new ArrayList<>();
         List<Integer> data = new ArrayList<>();
+
+        if (values.isEmpty()) {
+            histData.put("labels", labels);
+            histData.put("data", data);
+            return histData;
+        }
+
+        double min = values.stream().min(Double::compare).orElse(0.0);
+        double max = values.stream().max(Double::compare).orElse(100.0);
+
+        // Add small buffer to ensure max value is included
+        if (min == max) {
+            min = min - 1;
+            max = max + 1;
+        }
+
         double binSize = (max - min) / bins;
+        int[] counts = new int[bins];
+
+        for (Double value : values) {
+            int binIndex = (int) ((value - min) / binSize);
+            if (binIndex >= bins) binIndex = bins - 1;
+            if (binIndex < 0) binIndex = 0;
+            counts[binIndex]++;
+        }
 
         for (int i = 0; i < bins; i++) {
             labels.add(String.format("%.1f-%.1f", min + i * binSize, min + (i + 1) * binSize));
-            data.add(random.nextInt(50) + 10);
+            data.add(counts[i]);
         }
 
         histData.put("labels", labels);
@@ -412,20 +496,141 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         return histData;
     }
 
-    private Map<String, Object> generateMockScatterData() {
+    /**
+     * Calculate distribution statistics
+     */
+    private Map<String, Object> calcDistributionStats(List<Double> values) {
+        Map<String, Object> stats = new LinkedHashMap<>();
+        if (values.isEmpty()) {
+            stats.put("min", 0);
+            stats.put("max", 0);
+            stats.put("avg", 0);
+            stats.put("median", 0);
+            stats.put("stdDev", 0);
+            stats.put("count", 0);
+            return stats;
+        }
+
+        double min = values.stream().min(Double::compare).orElse(0.0);
+        double max = values.stream().max(Double::compare).orElse(0.0);
+        double avg = values.stream().mapToDouble(d -> d).average().orElse(0.0);
+
+        // Calculate median
+        List<Double> sorted = values.stream().sorted().toList();
+        double median = sorted.size() % 2 == 0
+            ? (sorted.get(sorted.size()/2 - 1) + sorted.get(sorted.size()/2)) / 2
+            : sorted.get(sorted.size()/2);
+
+        // Calculate standard deviation
+        double variance = values.stream().mapToDouble(v -> Math.pow(v - avg, 2)).average().orElse(0.0);
+        double stdDev = Math.sqrt(variance);
+
+        stats.put("min", Math.round(min * 10) / 10.0);
+        stats.put("max", Math.round(max * 10) / 10.0);
+        stats.put("avg", Math.round(avg * 10) / 10.0);
+        stats.put("median", Math.round(median * 10) / 10.0);
+        stats.put("stdDev", Math.round(stdDev * 10) / 10.0);
+        stats.put("count", values.size());
+        return stats;
+    }
+
+    /**
+     * Build correlation matrix from real sensor data
+     */
+    private Map<String, Map<String, Double>> buildCorrelationMatrix(List<SensorData> data) {
+        Map<String, Map<String, Double>> matrix = new LinkedHashMap<>();
+        String[] metrics = {"Temperature", "Humidity", "CO₂", "Noise", "Occupancy"};
+
+        List<Double> temps = data.stream().map(SensorData::getTemperatureLast).toList();
+        List<Double> hums = data.stream().map(SensorData::getHumidityLast).toList();
+        List<Double> co2s = data.stream().map(SensorData::getCo2Last).toList();
+        List<Double> noises = data.stream().map(SensorData::getNoiseLast).toList();
+        List<Double> occs = data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList();
+
+        List<List<Double>> allMetrics = List.of(temps, hums, co2s, noises, occs);
+
+        for (int i = 0; i < metrics.length; i++) {
+            Map<String, Double> row = new LinkedHashMap<>();
+            for (int j = 0; j < metrics.length; j++) {
+                if (i == j) {
+                    row.put(metrics[j], 1.0);
+                } else {
+                    row.put(metrics[j], calculateCorrelation(allMetrics.get(i), allMetrics.get(j)));
+                }
+            }
+            matrix.put(metrics[i], row);
+        }
+
+        return matrix;
+    }
+
+    /**
+     * Calculate Pearson correlation coefficient between two lists
+     */
+    private double calculateCorrelation(List<Double> x, List<Double> y) {
+        if (x.size() != y.size() || x.isEmpty()) return 0.0;
+
+        // Filter out pairs where either value is null
+        List<double[]> pairs = new ArrayList<>();
+        for (int i = 0; i < x.size(); i++) {
+            if (x.get(i) != null && y.get(i) != null) {
+                pairs.add(new double[]{x.get(i), y.get(i)});
+            }
+        }
+
+        if (pairs.size() < 3) return 0.0;
+
+        double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+        int n = pairs.size();
+
+        for (double[] pair : pairs) {
+            sumX += pair[0];
+            sumY += pair[1];
+            sumXY += pair[0] * pair[1];
+            sumX2 += pair[0] * pair[0];
+            sumY2 += pair[1] * pair[1];
+        }
+
+        double numerator = n * sumXY - sumX * sumY;
+        double denominator = Math.sqrt((n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY));
+
+        if (denominator == 0) return 0.0;
+
+        double correlation = numerator / denominator;
+        return Math.round(correlation * 100) / 100.0;
+    }
+
+    /**
+     * Build scatter plot data from real sensor data
+     */
+    private Map<String, Object> buildScatterData(List<SensorData> data) {
         Map<String, Object> scatterData = new LinkedHashMap<>();
 
         List<Map<String, Double>> tempOcc = new ArrayList<>();
-        for (int i = 0; i < 30; i++) {
-            tempOcc.add(Map.of("x", 18 + random.nextDouble() * 8, "y", 10 + random.nextDouble() * 80));
-        }
-        scatterData.put("temperatureVsOccupancy", tempOcc);
-
         List<Map<String, Double>> co2Occ = new ArrayList<>();
-        for (int i = 0; i < 30; i++) {
-            co2Occ.add(Map.of("x", 350 + random.nextDouble() * 200, "y", 10 + random.nextDouble() * 80));
+        List<Map<String, Double>> humTemp = new ArrayList<>();
+        List<Map<String, Double>> noiseOcc = new ArrayList<>();
+
+        for (SensorData reading : data) {
+            if (reading.getTemperatureLast() != null && reading.getOccupancyLast() != null) {
+                tempOcc.add(Map.of("x", reading.getTemperatureLast(), "y", reading.getOccupancyLast().doubleValue()));
+            }
+            if (reading.getCo2Last() != null && reading.getOccupancyLast() != null) {
+                co2Occ.add(Map.of("x", reading.getCo2Last(), "y", reading.getOccupancyLast().doubleValue()));
+            }
+            if (reading.getHumidityLast() != null && reading.getTemperatureLast() != null) {
+                humTemp.add(Map.of("x", reading.getHumidityLast(), "y", reading.getTemperatureLast()));
+            }
+            if (reading.getNoiseLast() != null && reading.getOccupancyLast() != null) {
+                noiseOcc.add(Map.of("x", reading.getNoiseLast(), "y", reading.getOccupancyLast().doubleValue()));
+            }
         }
-        scatterData.put("co2VsOccupancy", co2Occ);
+
+        // Limit points for performance (max 100 points for scatter)
+        scatterData.put("temperatureVsOccupancy", tempOcc.size() > 100 ? tempOcc.subList(0, 100) : tempOcc);
+        scatterData.put("co2VsOccupancy", co2Occ.size() > 100 ? co2Occ.subList(0, 100) : co2Occ);
+        scatterData.put("humidityVsTemperature", humTemp.size() > 100 ? humTemp.subList(0, 100) : humTemp);
+        scatterData.put("noiseVsOccupancy", noiseOcc.size() > 100 ? noiseOcc.subList(0, 100) : noiseOcc);
 
         return scatterData;
     }
