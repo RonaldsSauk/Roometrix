@@ -300,53 +300,7 @@
             </form>
             <!-- End of Combined Settings Form -->
 
-            <!-- Danger Zone -->
-            <div class="row g-4 mt-2 fade-in-delay-5">
-                <div class="col-12">
-                    <div class="card-custom" style="border-left: 4px solid var(--status-red);">
-                        <div class="card-header-custom">
-                            <h5 class="card-title-custom" style="color: var(--status-red);">Danger Zone</h5>
-                        </div>
-                        <div class="card-body-custom">
-                            <p class="text-secondary mb-3">
-                                Once you delete your account, there is no going back. All your data will be permanently removed.
-                            </p>
-                            <button class="btn" style="background-color: var(--status-red); color: white;" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
-                                Delete Account
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
         </main>
-    </div>
-</div>
-
-<!-- Delete Account Modal -->
-<div class="modal fade" id="deleteAccountModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Delete Account</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form th:action="@{/pages/user-settings/delete-account}" method="post">
-                <div class="modal-body">
-                    <p><strong>Are you absolutely sure?</strong></p>
-                    <p class="text-secondary">This action cannot be undone. This will permanently delete your profile data and log you out.</p>
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Please type your email to confirm</label>
-                        <input type="email" name="confirmEmail" class="form-control-custom"
-                               th:placeholder="${user != null ? user.email : 'your.email@example.com'}" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn" style="background-color: var(--status-red); color: white;">I understand, delete my account</button>
-                </div>
-            </form>
-        </div>
     </div>
 </div>
 
