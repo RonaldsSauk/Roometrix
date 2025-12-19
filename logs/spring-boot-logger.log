@@ -20853,3 +20853,261 @@ Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "alert
 2025-12-19 18:16:51,145 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
 2025-12-19 18:16:51,243 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
 2025-12-19 18:16:51,599 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:17:00,029 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:17:00,382 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:17:00,451 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:17:00,521 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:17:00,589 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:17:00,659 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:17:00,743 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:17:00,811 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:17:00,882 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:17:00,950 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:17:01,019 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:17:01,197 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:17:10,029 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:17:10,392 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:17:10,461 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:17:10,541 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:17:10,611 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:17:10,682 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:17:10,750 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:17:10,819 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:17:10,889 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:17:10,959 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:17:11,011 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-10] Fetching room occupancy heatmap data
+2025-12-19 18:17:11,028 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:17:11,217 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:17:20,029 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:17:20,381 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:17:20,452 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:17:20,521 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:17:20,589 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:17:20,659 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:17:20,729 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:17:20,797 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:17:20,865 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:17:20,935 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:17:21,005 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:17:21,182 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:17:30,030 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:17:30,409 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:17:30,478 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:17:30,552 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:17:30,620 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:17:30,690 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:17:30,763 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:17:30,834 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:17:30,905 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:17:30,973 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:17:31,042 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:17:31,221 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:17:40,030 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:17:40,415 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:17:40,484 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:17:40,554 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:17:40,622 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:17:40,691 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:17:40,760 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:17:40,841 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:17:40,913 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:17:40,981 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:17:41,012 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-7] Fetching room occupancy heatmap data
+2025-12-19 18:17:41,053 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:17:41,240 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:17:50,030 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:17:50,384 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:17:50,453 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:17:50,521 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:17:50,590 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:17:50,659 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:17:50,727 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:17:50,799 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:17:50,869 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:17:50,944 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:17:51,013 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:17:51,190 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:18:00,030 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:18:00,381 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 1
+2025-12-19 18:18:00,450 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 1
+2025-12-19 18:18:00,521 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_HIGH alerts for room 1
+2025-12-19 18:18:00,590 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all HUMIDITY_LOW alerts for room 1
+2025-12-19 18:18:00,658 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_CRITICAL alerts for room 1
+2025-12-19 18:18:00,728 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all CO2_WARNING alerts for room 1
+2025-12-19 18:18:00,797 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all NOISE_HIGH alerts for room 1
+2025-12-19 18:18:00,868 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_CRITICAL alerts for room 1
+2025-12-19 18:18:00,937 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TVOC_WARNING alerts for room 1
+2025-12-19 18:18:01,007 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all OCCUPANCY_HIGH alerts for room 1
+2025-12-19 18:18:01,184 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:18:10,030 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:18:10,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:18:10,426 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:18:11,015 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-9] Fetching room occupancy heatmap data
+2025-12-19 18:18:20,030 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:18:20,291 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:18:20,432 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:18:30,031 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:18:30,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:18:30,418 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:18:40,031 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:18:40,281 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:18:40,434 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:18:41,009 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-5] Fetching room occupancy heatmap data
+2025-12-19 18:18:50,031 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:18:50,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:18:50,432 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:19:00,032 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:19:00,275 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:19:00,415 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:19:10,031 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:19:10,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:19:10,424 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:19:20,032 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:19:20,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:19:20,426 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:19:30,031 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:19:30,281 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:19:30,426 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:19:40,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:19:40,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:19:40,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:19:42,009 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-6] Fetching room occupancy heatmap data
+2025-12-19 18:19:50,032 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:19:50,274 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:19:50,414 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:20:00,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:20:00,276 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:20:00,415 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:20:10,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:20:10,275 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:20:10,420 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:20:20,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:20:20,275 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:20:20,415 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:20:30,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:20:30,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:20:30,759 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:20:40,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:20:40,273 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:20:40,414 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:20:43,012 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-1] Fetching room occupancy heatmap data
+2025-12-19 18:20:50,033 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:20:50,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:20:50,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:21:00,034 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:21:00,279 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:21:00,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:21:10,034 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:21:10,275 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:21:10,415 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:21:20,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:21:20,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:21:20,428 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:21:30,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:21:30,276 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:21:30,415 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:21:40,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:21:40,303 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:21:40,444 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:21:44,017 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-3] Fetching room occupancy heatmap data
+2025-12-19 18:21:50,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:21:50,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:21:50,418 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:22:00,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:22:00,281 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:22:00,426 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:22:10,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:22:10,277 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:22:10,416 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:22:20,035 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:22:20,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:22:20,422 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:22:30,036 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:22:30,276 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:22:30,416 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:22:40,036 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:22:40,276 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:22:40,415 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:22:45,017 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-8] Fetching room occupancy heatmap data
+2025-12-19 18:22:50,036 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:22:50,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:22:50,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:23:00,036 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:23:00,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:23:00,420 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:23:10,037 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:23:10,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:23:10,425 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:23:20,037 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:23:20,282 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:23:20,423 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:23:30,036 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:23:30,279 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:23:30,418 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:23:40,036 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:23:40,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:23:40,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:23:46,022 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-4] Fetching room occupancy heatmap data
+2025-12-19 18:23:50,037 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:23:50,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:23:50,423 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:24:00,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:24:00,296 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:24:00,449 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:24:10,037 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:24:10,279 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:24:10,421 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:24:20,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:24:20,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:24:20,418 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:24:30,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:24:30,293 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:24:30,436 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:24:40,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:24:40,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:24:40,421 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:24:47,018 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-2] Fetching room occupancy heatmap data
+2025-12-19 18:24:50,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:24:50,280 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:24:50,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:25:00,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:25:00,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:25:00,428 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:25:10,040 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:25:10,294 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:25:10,442 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:25:20,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:25:20,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:25:20,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:25:30,038 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:25:30,281 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:25:30,420 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:25:40,039 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:25:40,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:25:40,424 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:25:48,019 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-10] Fetching room occupancy heatmap data
+2025-12-19 18:25:50,039 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:25:50,285 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:25:50,431 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:26:00,040 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:26:00,286 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:26:00,445 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:26:10,039 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:26:10,282 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:26:10,423 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:26:20,040 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:26:20,282 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:26:20,422 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:26:30,039 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:26:30,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:26:30,433 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:26:40,039 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:26:40,282 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:26:40,426 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:26:49,018 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-7] Fetching room occupancy heatmap data
+2025-12-19 18:26:50,040 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:26:50,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:26:50,423 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 18:27:00,040 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 18:27:00,282 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 18:27:00,424 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
