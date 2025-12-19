@@ -594,6 +594,7 @@
     list-style: none;
     padding: 0;
     margin: 0;
+    color: var(--text-primary, #212121);
 }
 
 .plan-feature-item {
@@ -602,7 +603,7 @@
     gap: var(--spacing-md);
     padding: var(--spacing-sm) 0;
     font-size: 0.95rem;
-    color: var(--text-secondary);
+    color: var(--text-primary, #212121);
 }
 
 .plan-feature-item::before {
@@ -700,6 +701,22 @@
 
 .testimonial-card:hover {
     transform: translateY(-6px);
+}
+
+.team-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.team-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1rem;
+    border: 3px solid #f0f0f0;
 }
 
 .avatar-circle {

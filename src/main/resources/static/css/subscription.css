@@ -41,11 +41,13 @@
     list-style: none;
     padding: 0;
     margin: 0;
+    color: var(--text-primary, #212121);
 }
 
 .plan-features li {
     padding: 0.25rem 0;
     font-size: 0.875rem;
+    color: var(--text-primary, #212121);
 }
 
 .plan-features li::before {
@@ -295,7 +297,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
     padding: 0.75rem;
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(0, 0, 0, 0.05);
     border-radius: 0.5rem;
     font-size: 0.75rem;
 }
@@ -307,14 +309,15 @@
     padding: 0.25rem 0.5rem;
     border-radius: 0.25rem;
     transition: all 0.2s ease;
+    color: var(--text-primary, #212121);
 }
 
 .feature-access-item.enabled {
-    color: var(--text-color, #e2e8f0);
+    color: var(--text-primary, #212121);
 }
 
 .feature-access-item.disabled {
-    color: var(--text-muted, #64748b);
+    color: var(--text-secondary, #757575);
     opacity: 0.6;
 }
 
@@ -337,7 +340,7 @@
 
 /* Hover effect for feature items */
 .feature-access-item:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.05);
 }
 
 /* Responsive: single column on very small cards */
