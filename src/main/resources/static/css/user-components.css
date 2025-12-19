@@ -34,10 +34,12 @@
 
 .plan-features {
     font-size: 0.85rem;
+    color: var(--text-primary, #212121);
 }
 
 .plan-features-base {
     font-size: 0.9rem;
+    color: var(--text-primary, #212121);
 }
 
 /* ========================================

@@ -34,12 +34,14 @@
     padding: 0;
     margin: 1rem 0;
     font-size: 0.9rem;
+    color: var(--text-primary, #212121);
 }
 
 .product-features li, .plan-feature-item, .feature-included {
     padding: 0.4rem 0;
     padding-left: 1.5rem;
     position: relative;
+    color: var(--text-primary, #212121);
 }
 
 .product-features li::before, .plan-feature-item::before, .feature-included::before {
