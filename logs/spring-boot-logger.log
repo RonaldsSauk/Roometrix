@@ -29783,3 +29783,687 @@ Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "alert
 2025-12-19 19:57:29,678 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
 2025-12-19 19:57:29,919 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
 2025-12-19 19:57:30,064 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:14:26,389 INFO o.s.b.StartupInfoLogger [main] Starting Int3T15Application using Java 21.0.8 with PID 6124 (C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15\build\classes\java\main started by zaydx in C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15)
+2025-12-19 20:14:26,390 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v3.5.6, Spring v6.2.11
+2025-12-19 20:14:26,391 INFO o.s.b.SpringApplication [main] No active profile set, falling back to 1 default profile: "default"
+2025-12-19 20:14:27,044 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-19 20:14:27,148 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 97 ms. Found 25 JPA repository interfaces.
+2025-12-19 20:14:27,594 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat initialized with port 8081 (http)
+2025-12-19 20:14:27,602 INFO o.a.j.l.DirectJDKLog [main] Initializing ProtocolHandler ["http-nio-8081"]
+2025-12-19 20:14:27,604 INFO o.a.j.l.DirectJDKLog [main] Starting service [Tomcat]
+2025-12-19 20:14:27,604 INFO o.a.j.l.DirectJDKLog [main] Starting Servlet engine: [Apache Tomcat/10.1.46]
+2025-12-19 20:14:27,647 INFO o.a.j.l.DirectJDKLog [main] Initializing Spring embedded WebApplicationContext
+2025-12-19 20:14:27,647 INFO o.s.b.w.s.c.ServletWebServerApplicationContext [main] Root WebApplicationContext: initialization completed in 1216 ms
+2025-12-19 20:14:27,755 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2025-12-19 20:14:27,941 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@11e17893
+2025-12-19 20:14:27,943 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2025-12-19 20:14:27,972 INFO o.h.j.i.u.LogHelper [main] HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-19 20:14:28,022 INFO o.h.Version [main] HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-12-19 20:14:28,051 INFO o.h.c.i.RegionFactoryInitiator [main] HHH000026: Second-level cache disabled
+2025-12-19 20:14:28,297 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-12-19 20:14:28,466 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 13.22
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-12-19 20:14:29,537 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-12-19 20:14:29,541 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 20:14:29,743 INFO o.s.d.j.r.q.QueryEnhancerFactory [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-12-19 20:14:30,952 WARN o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-19 20:14:30,981 WARN o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: 7c7e0cdf-fffe-4a6a-a0a5-975d36bbcddf
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2025-12-19 20:14:30,988 INFO o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2025-12-19 20:14:31,078 INFO o.s.b.a.w.s.WelcomePageHandlerMapping [main] Adding welcome page template: index
+2025-12-19 20:14:31,233 WARN o.s.w.s.r.ResourceHandlerUtils [main] Appended trailing slash to static resource location: classpath:/static/favicon.ico/
+2025-12-19 20:14:31,878 INFO o.a.j.l.DirectJDKLog [main] Starting ProtocolHandler ["http-nio-8081"]
+2025-12-19 20:14:31,911 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat started on port 8081 (http) with context path '/'
+2025-12-19 20:14:31,927 INFO o.s.b.StartupInfoLogger [main] Started Int3T15Application in 5.984 seconds (process running for 6.461)
+2025-12-19 20:14:31,936 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:14:32,166 INFO o.a.j.l.DirectJDKLog [http-nio-8081-exec-2] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-12-19 20:14:32,166 INFO o.s.w.s.FrameworkServlet [http-nio-8081-exec-2] Initializing Servlet 'dispatcherServlet'
+2025-12-19 20:14:32,168 INFO o.s.w.s.FrameworkServlet [http-nio-8081-exec-2] Completed initialization in 1 ms
+2025-12-19 20:14:32,267 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-2] Showing about page
+2025-12-19 20:14:32,780 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:14:32,844 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:14:33,046 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-2] [THYMELEAF][http-nio-8081-exec-2][public/about] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/about, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:33,232 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-2] [THYMELEAF][http-nio-8081-exec-2][public/about] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/about, line 124, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:34,797 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-3] Showing about page
+2025-12-19 20:14:34,803 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-3] [THYMELEAF][http-nio-8081-exec-3][public/about] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/about, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:34,821 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-3] [THYMELEAF][http-nio-8081-exec-3][public/about] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/about, line 124, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:36,804 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-4] Showing homepage
+2025-12-19 20:14:36,808 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-4] [THYMELEAF][http-nio-8081-exec-4][public/index] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/index, line 19, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:36,817 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-4] [THYMELEAF][http-nio-8081-exec-4][public/index] Deprecated unwrapped fragment expression "fragments/how-it-works :: how-it-works-section" found in template public/index, line 83, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/how-it-works :: how-it-works-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:36,820 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-4] [THYMELEAF][http-nio-8081-exec-4][public/index] Deprecated unwrapped fragment expression "fragments/testimonials :: testimonials-section" found in template public/index, line 87, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/testimonials :: testimonials-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:36,825 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-4] [THYMELEAF][http-nio-8081-exec-4][public/index] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/index, line 102, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:37,608 INFO b.k.p.i.s.ProductServiceImpl [http-nio-8081-exec-1] Fetching all active products sorted by price
+2025-12-19 20:14:37,761 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-1] Showing global store page with 4 products
+2025-12-19 20:14:37,778 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/store] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/store, line 19, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:37,894 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/store] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/store, line 95, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:38,367 INFO b.k.p.i.s.PlanServiceImpl [http-nio-8081-exec-10] Fetching all active subscription plans sorted by price
+2025-12-19 20:14:38,454 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-10] Showing pricing page with 2 plans
+2025-12-19 20:14:38,459 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-10] [THYMELEAF][http-nio-8081-exec-10][public/pricing] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/pricing, line 21, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:38,504 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-10] [THYMELEAF][http-nio-8081-exec-10][public/pricing] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/pricing, line 142, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:39,059 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-6] Showing demo page
+2025-12-19 20:14:39,063 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/demo] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/demo, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:39,072 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/demo] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/demo, line 134, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:40,125 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-1] Showing global contact page
+2025-12-19 20:14:40,129 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/contact] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/contact, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:40,139 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/contact] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/contact, line 152, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:40,607 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-7] Showing global FAQ page
+2025-12-19 20:14:40,611 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7][public/faq] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/faq, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:40,617 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7][public/faq] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/faq, line 162, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:41,934 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:14:42,055 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:14:42,127 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:14:42,265 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-8] Showing global FAQ page
+2025-12-19 20:14:42,268 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-8] [THYMELEAF][http-nio-8081-exec-8][public/faq] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/faq, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:42,291 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-8] [THYMELEAF][http-nio-8081-exec-8][public/faq] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/faq, line 162, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:42,976 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-10] Fetching room occupancy heatmap data
+2025-12-19 20:14:43,793 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-7] Showing global FAQ page
+2025-12-19 20:14:43,796 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7][public/faq] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/faq, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:43,821 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7][public/faq] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/faq, line 162, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:45,190 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-10] Showing global FAQ page
+2025-12-19 20:14:45,191 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-10] [THYMELEAF][http-nio-8081-exec-10][public/faq] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/faq, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:45,196 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-10] [THYMELEAF][http-nio-8081-exec-10][public/faq] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/faq, line 162, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:14:51,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:14:52,062 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:14:52,151 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:15:01,930 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:15:02,089 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:15:02,172 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:15:11,933 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:15:12,095 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:15:12,189 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:15:14,964 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-6] Showing homepage
+2025-12-19 20:15:14,967 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/index] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/index, line 19, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:15:14,972 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/index] Deprecated unwrapped fragment expression "fragments/how-it-works :: how-it-works-section" found in template public/index, line 83, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/how-it-works :: how-it-works-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:15:14,975 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/index] Deprecated unwrapped fragment expression "fragments/testimonials :: testimonials-section" found in template public/index, line 87, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/testimonials :: testimonials-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:15:14,979 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/index] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/index, line 102, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:15:21,928 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:15:22,081 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:15:22,175 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:15:31,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:15:32,089 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:15:32,160 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:15:41,934 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:15:42,091 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:15:42,270 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:15:42,978 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-9] Fetching room occupancy heatmap data
+2025-12-19 20:15:51,926 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:15:52,056 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:15:52,135 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:16:01,940 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:16:02,084 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:16:02,158 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:16:11,926 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:16:12,090 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:16:12,185 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:16:21,934 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:16:22,065 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:16:22,138 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:16:31,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:16:32,087 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:16:32,174 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:16:41,929 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:16:42,069 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:16:42,154 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:16:42,976 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-2] Fetching room occupancy heatmap data
+2025-12-19 20:16:51,930 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:16:52,094 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:16:52,185 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:17:01,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:17:02,121 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:17:02,198 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:17:11,937 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:17:12,105 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:17:12,207 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:17:21,927 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:17:22,066 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:17:22,147 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:17:31,943 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:17:32,073 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:17:32,152 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:17:41,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:17:42,084 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:17:42,169 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:17:42,976 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-8] Fetching room occupancy heatmap data
+2025-12-19 20:17:51,940 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:17:52,082 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:17:52,166 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:18:01,928 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:18:02,068 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:18:02,147 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:18:11,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:18:12,095 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:18:12,186 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:18:21,926 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:18:22,092 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:18:22,175 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:18:31,935 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:18:32,067 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:18:32,152 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:18:41,926 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:18:42,108 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:18:42,187 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:18:42,981 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-9] Fetching room occupancy heatmap data
+2025-12-19 20:18:51,961 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:18:52,149 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:18:52,225 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:19:01,934 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:19:02,074 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:19:02,213 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:19:11,936 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:19:12,091 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:19:12,187 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:19:21,935 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:19:22,089 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:19:22,186 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:19:31,936 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:19:32,074 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:19:32,156 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:19:41,931 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:19:42,088 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:19:42,165 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:19:43,170 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-4] Fetching room occupancy heatmap data
+2025-12-19 20:19:51,927 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:19:52,069 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:19:52,159 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:01,930 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:20:02,069 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:20:02,164 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:11,928 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:20:12,073 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:20:12,152 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:21,929 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:20:22,077 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:20:22,181 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:30,987 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-7] Showing testimonials page
+2025-12-19 20:20:30,991 ERROR o.t.TemplateEngine [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7] Exception processing template "testimonials": Error resolving template [testimonials], template might not exist or might not be accessible by any of the configured Template Resolvers
+org.thymeleaf.exceptions.TemplateInputException: Error resolving template [testimonials], template might not exist or might not be accessible by any of the configured Template Resolvers
+	at org.thymeleaf.engine.TemplateManager.resolveTemplate(TemplateManager.java:869)
+	at org.thymeleaf.engine.TemplateManager.parseAndProcess(TemplateManager.java:607)
+	at org.thymeleaf.TemplateEngine.process(TemplateEngine.java:1103)
+	at org.thymeleaf.TemplateEngine.process(TemplateEngine.java:1077)
+	at org.thymeleaf.spring6.view.ThymeleafView.renderFragment(ThymeleafView.java:372)
+	at org.thymeleaf.spring6.view.ThymeleafView.render(ThymeleafView.java:192)
+	at org.springframework.web.servlet.DispatcherServlet.render(DispatcherServlet.java:1438)
+	at org.springframework.web.servlet.DispatcherServlet.processDispatchResult(DispatcherServlet.java:1168)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1106)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1776)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:975)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:493)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2025-12-19 20:20:31,001 ERROR o.a.j.l.DirectJDKLog [http-nio-8081-exec-7] Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.thymeleaf.exceptions.TemplateInputException: Error resolving template [testimonials], template might not exist or might not be accessible by any of the configured Template Resolvers] with root cause
+org.thymeleaf.exceptions.TemplateInputException: Error resolving template [testimonials], template might not exist or might not be accessible by any of the configured Template Resolvers
+	at org.thymeleaf.engine.TemplateManager.resolveTemplate(TemplateManager.java:869)
+	at org.thymeleaf.engine.TemplateManager.parseAndProcess(TemplateManager.java:607)
+	at org.thymeleaf.TemplateEngine.process(TemplateEngine.java:1103)
+	at org.thymeleaf.TemplateEngine.process(TemplateEngine.java:1077)
+	at org.thymeleaf.spring6.view.ThymeleafView.renderFragment(ThymeleafView.java:372)
+	at org.thymeleaf.spring6.view.ThymeleafView.render(ThymeleafView.java:192)
+	at org.springframework.web.servlet.DispatcherServlet.render(DispatcherServlet.java:1438)
+	at org.springframework.web.servlet.DispatcherServlet.processDispatchResult(DispatcherServlet.java:1168)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1106)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1776)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:975)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:493)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2025-12-19 20:20:31,021 WARN b.k.p.i.p.CustomErrorController [http-nio-8081-exec-7] Error occurred - Status: 500, Path: /testimonials, Message: 
+2025-12-19 20:20:31,926 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:20:32,065 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:20:32,164 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:34,393 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-1] Showing refund policy page
+2025-12-19 20:20:34,396 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][legal/refund] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template legal/refund, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:34,401 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][legal/refund] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template legal/refund, line 166, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:39,256 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-2] Showing privacy policy page
+2025-12-19 20:20:39,259 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-2] [THYMELEAF][http-nio-8081-exec-2][legal/privacy] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template legal/privacy, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:39,264 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-2] [THYMELEAF][http-nio-8081-exec-2][legal/privacy] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template legal/privacy, line 108, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:41,035 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-6] Showing cookie policy page
+2025-12-19 20:20:41,038 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][legal/cookies] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template legal/cookies, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:41,043 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][legal/cookies] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template legal/cookies, line 144, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:41,930 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:20:42,067 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:20:42,171 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:42,984 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-10] Fetching room occupancy heatmap data
+2025-12-19 20:20:43,108 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-6] Showing global FAQ page
+2025-12-19 20:20:43,111 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/faq] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/faq, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:43,116 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/faq] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/faq, line 162, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:44,615 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-4] Showing global contact page
+2025-12-19 20:20:44,618 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-4] [THYMELEAF][http-nio-8081-exec-4][public/contact] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/contact, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:44,622 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-4] [THYMELEAF][http-nio-8081-exec-4][public/contact] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/contact, line 152, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:51,939 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:20:52,072 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:20:52,146 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:20:56,322 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-7] Showing about page
+2025-12-19 20:20:56,325 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7][public/about] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/about, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:56,329 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-7] [THYMELEAF][http-nio-8081-exec-7][public/about] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/about, line 124, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:57,129 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-6] Showing demo page
+2025-12-19 20:20:57,131 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/demo] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/demo, line 18, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:20:57,137 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-6] [THYMELEAF][http-nio-8081-exec-6][public/demo] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/demo, line 134, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 20:21:01,933 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 20:21:02,064 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 20:21:02,150 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 20:21:07,198 INFO o.s.b.w.e.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2025-12-19 20:21:07,209 INFO o.s.b.w.e.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2025-12-19 20:21:07,214 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 20:21:07,216 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2025-12-19 20:21:07,217 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2025-12-19 21:06:34,850 INFO o.s.b.StartupInfoLogger [main] Starting Int3T15Application using Java 21.0.8 with PID 28056 (C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15\build\classes\java\main started by zaydx in C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15)
+2025-12-19 21:06:34,862 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v3.5.6, Spring v6.2.11
+2025-12-19 21:06:34,862 INFO o.s.b.SpringApplication [main] No active profile set, falling back to 1 default profile: "default"
+2025-12-19 21:06:35,673 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-19 21:06:35,814 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 134 ms. Found 25 JPA repository interfaces.
+2025-12-19 21:06:36,345 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat initialized with port 8081 (http)
+2025-12-19 21:06:36,413 INFO o.s.b.w.s.c.ServletWebServerApplicationContext [main] Root WebApplicationContext: initialization completed in 1510 ms
+2025-12-19 21:06:36,543 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2025-12-19 21:06:36,779 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@10131289
+2025-12-19 21:06:36,781 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2025-12-19 21:06:36,818 INFO o.h.j.i.u.LogHelper [main] HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-19 21:06:36,889 INFO o.h.Version [main] HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-12-19 21:06:36,927 INFO o.h.c.i.RegionFactoryInitiator [main] HHH000026: Second-level cache disabled
+2025-12-19 21:06:37,224 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-12-19 21:06:37,436 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 13.22
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-12-19 21:06:38,588 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-12-19 21:06:38,591 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 21:06:38,818 INFO o.s.d.j.r.q.QueryEnhancerFactory [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-12-19 21:06:40,077 WARN o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-19 21:06:40,107 WARN o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: f94ca23c-48aa-4909-97aa-f112d63d6262
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2025-12-19 21:06:40,113 INFO o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2025-12-19 21:06:40,231 INFO o.s.b.a.w.s.WelcomePageHandlerMapping [main] Adding welcome page template: index
+2025-12-19 21:06:40,399 WARN o.s.w.s.r.ResourceHandlerUtils [main] Appended trailing slash to static resource location: classpath:/static/favicon.ico/
+2025-12-19 21:06:40,756 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat started on port 8081 (http) with context path '/'
+2025-12-19 21:06:40,764 INFO o.s.b.StartupInfoLogger [main] Started Int3T15Application in 6.367 seconds (process running for 6.769)
+2025-12-19 21:06:40,768 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:06:40,769 INFO o.s.b.w.e.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2025-12-19 21:06:40,777 INFO o.s.b.w.e.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2025-12-19 21:06:41,060 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:06:41,127 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:06:41,131 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 21:06:41,134 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2025-12-19 21:06:41,136 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2025-12-19 21:07:08,517 INFO o.s.b.StartupInfoLogger [main] Starting Int3T15Application using Java 21.0.8 with PID 32140 (C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15\build\classes\java\main started by zaydx in C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15)
+2025-12-19 21:07:08,521 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v3.5.6, Spring v6.2.11
+2025-12-19 21:07:08,521 INFO o.s.b.SpringApplication [main] No active profile set, falling back to 1 default profile: "default"
+2025-12-19 21:07:09,467 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-19 21:07:09,617 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 137 ms. Found 25 JPA repository interfaces.
+2025-12-19 21:07:10,216 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat initialized with port 8081 (http)
+2025-12-19 21:07:10,226 INFO o.a.j.l.DirectJDKLog [main] Initializing ProtocolHandler ["http-nio-8081"]
+2025-12-19 21:07:10,228 INFO o.a.j.l.DirectJDKLog [main] Starting service [Tomcat]
+2025-12-19 21:07:10,229 INFO o.a.j.l.DirectJDKLog [main] Starting Servlet engine: [Apache Tomcat/10.1.46]
+2025-12-19 21:07:10,270 INFO o.a.j.l.DirectJDKLog [main] Initializing Spring embedded WebApplicationContext
+2025-12-19 21:07:10,270 INFO o.s.b.w.s.c.ServletWebServerApplicationContext [main] Root WebApplicationContext: initialization completed in 1688 ms
+2025-12-19 21:07:10,396 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2025-12-19 21:07:10,594 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@781dac73
+2025-12-19 21:07:10,596 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2025-12-19 21:07:10,627 INFO o.h.j.i.u.LogHelper [main] HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-19 21:07:10,670 INFO o.h.Version [main] HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-12-19 21:07:10,709 INFO o.h.c.i.RegionFactoryInitiator [main] HHH000026: Second-level cache disabled
+2025-12-19 21:07:10,976 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-12-19 21:07:11,148 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 13.22
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-12-19 21:07:12,212 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-12-19 21:07:12,215 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 21:07:12,400 INFO o.s.d.j.r.q.QueryEnhancerFactory [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-12-19 21:07:13,715 WARN o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-19 21:07:13,748 WARN o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: f42e5377-d85b-466b-a3aa-8a0fe50e9206
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2025-12-19 21:07:13,756 INFO o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2025-12-19 21:07:13,856 INFO o.s.b.a.w.s.WelcomePageHandlerMapping [main] Adding welcome page template: index
+2025-12-19 21:07:13,999 WARN o.s.w.s.r.ResourceHandlerUtils [main] Appended trailing slash to static resource location: classpath:/static/favicon.ico/
+2025-12-19 21:07:14,246 INFO o.a.j.l.DirectJDKLog [main] Starting ProtocolHandler ["http-nio-8081"]
+2025-12-19 21:07:14,263 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat started on port 8081 (http) with context path '/'
+2025-12-19 21:07:14,273 INFO o.s.b.StartupInfoLogger [main] Started Int3T15Application in 7.019 seconds (process running for 7.479)
+2025-12-19 21:07:14,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:07:14,576 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:07:14,635 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:07:20,918 INFO o.a.j.l.DirectJDKLog [http-nio-8081-exec-1] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-12-19 21:07:20,919 INFO o.s.w.s.FrameworkServlet [http-nio-8081-exec-1] Initializing Servlet 'dispatcherServlet'
+2025-12-19 21:07:20,927 INFO o.s.w.s.FrameworkServlet [http-nio-8081-exec-1] Completed initialization in 8 ms
+2025-12-19 21:07:21,128 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-1] Showing homepage
+2025-12-19 21:07:21,471 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/index, line 22, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:07:21,588 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/how-it-works :: how-it-works-section" found in template public/index, line 86, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/how-it-works :: how-it-works-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:07:21,597 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/testimonials :: testimonials-section" found in template public/index, line 90, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/testimonials :: testimonials-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:07:21,604 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/index, line 105, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:07:22,024 WARN b.k.p.i.e.GlobalExceptionHandler [http-nio-8081-exec-10] Static resource not found: /static/img/roometrix
+2025-12-19 21:07:24,273 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:07:24,435 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:07:24,525 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:07:34,277 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:07:34,402 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:07:34,502 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:07:42,706 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-7] Fetching room occupancy heatmap data
+2025-12-19 21:07:44,285 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:07:44,432 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:07:44,521 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:07:54,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:07:54,430 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:07:54,518 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:08:04,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:08:04,421 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:08:04,511 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:08:14,281 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:08:14,419 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:08:14,506 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:08:24,281 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:08:24,416 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:08:24,508 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:08:34,283 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:08:34,437 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:08:34,512 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:08:42,723 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-8] Fetching room occupancy heatmap data
+2025-12-19 21:08:44,278 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:08:44,424 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:08:44,503 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:08:54,271 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:08:54,443 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:08:54,531 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:09:04,267 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:09:04,426 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:09:04,518 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:09:14,275 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:09:14,443 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:09:14,534 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:09:24,273 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:09:24,423 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:09:24,506 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:09:34,270 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:09:34,412 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:09:34,500 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:09:42,698 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-1] Fetching room occupancy heatmap data
+2025-12-19 21:09:44,271 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:09:44,430 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:09:44,507 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:09:54,273 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:09:54,402 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:09:54,487 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:10:04,268 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:10:04,417 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:10:04,516 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:10:14,263 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:10:14,435 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:10:14,521 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:10:20,531 INFO o.s.b.w.e.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2025-12-19 21:10:20,543 INFO o.s.b.w.e.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2025-12-19 21:10:20,547 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 21:10:20,549 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2025-12-19 21:10:20,551 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2025-12-19 21:10:28,940 INFO o.s.b.StartupInfoLogger [main] Starting Int3T15Application using Java 21.0.8 with PID 14204 (C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15\build\classes\java\main started by zaydx in C:\Users\zaydx\OneDrive\Documents\Uni Y2\Prog3\Int3-T15)
+2025-12-19 21:10:28,941 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v3.5.6, Spring v6.2.11
+2025-12-19 21:10:28,942 INFO o.s.b.SpringApplication [main] No active profile set, falling back to 1 default profile: "default"
+2025-12-19 21:10:29,614 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-19 21:10:29,716 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 94 ms. Found 25 JPA repository interfaces.
+2025-12-19 21:10:30,162 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat initialized with port 8081 (http)
+2025-12-19 21:10:30,172 INFO o.a.j.l.DirectJDKLog [main] Initializing ProtocolHandler ["http-nio-8081"]
+2025-12-19 21:10:30,174 INFO o.a.j.l.DirectJDKLog [main] Starting service [Tomcat]
+2025-12-19 21:10:30,174 INFO o.a.j.l.DirectJDKLog [main] Starting Servlet engine: [Apache Tomcat/10.1.46]
+2025-12-19 21:10:30,217 INFO o.a.j.l.DirectJDKLog [main] Initializing Spring embedded WebApplicationContext
+2025-12-19 21:10:30,217 INFO o.s.b.w.s.c.ServletWebServerApplicationContext [main] Root WebApplicationContext: initialization completed in 1229 ms
+2025-12-19 21:10:30,325 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2025-12-19 21:10:30,516 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@10131289
+2025-12-19 21:10:30,519 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2025-12-19 21:10:30,550 INFO o.h.j.i.u.LogHelper [main] HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-19 21:10:30,607 INFO o.h.Version [main] HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-12-19 21:10:30,633 INFO o.h.c.i.RegionFactoryInitiator [main] HHH000026: Second-level cache disabled
+2025-12-19 21:10:30,891 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-12-19 21:10:31,064 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 13.22
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-12-19 21:10:32,192 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-12-19 21:10:32,195 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 21:10:32,406 INFO o.s.d.j.r.q.QueryEnhancerFactory [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-12-19 21:10:35,040 WARN o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-19 21:10:35,074 WARN o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: d208af7c-5b8f-4a51-984d-ba1dc9d2a0da
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2025-12-19 21:10:35,081 INFO o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2025-12-19 21:10:35,185 INFO o.s.b.a.w.s.WelcomePageHandlerMapping [main] Adding welcome page template: index
+2025-12-19 21:10:35,329 WARN o.s.w.s.r.ResourceHandlerUtils [main] Appended trailing slash to static resource location: classpath:/static/favicon.ico/
+2025-12-19 21:10:35,608 INFO o.a.j.l.DirectJDKLog [main] Starting ProtocolHandler ["http-nio-8081"]
+2025-12-19 21:10:35,624 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat started on port 8081 (http) with context path '/'
+2025-12-19 21:10:35,633 INFO o.s.b.StartupInfoLogger [main] Started Int3T15Application in 7.163 seconds (process running for 7.87)
+2025-12-19 21:10:35,638 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:10:35,676 INFO o.a.j.l.DirectJDKLog [http-nio-8081-exec-1] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-12-19 21:10:35,676 INFO o.s.w.s.FrameworkServlet [http-nio-8081-exec-1] Initializing Servlet 'dispatcherServlet'
+2025-12-19 21:10:35,677 INFO o.s.w.s.FrameworkServlet [http-nio-8081-exec-1] Completed initialization in 1 ms
+2025-12-19 21:10:35,722 INFO b.k.p.i.p.GlobalController [http-nio-8081-exec-1] Showing homepage
+2025-12-19 21:10:35,918 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/navbar :: navbar" found in template public/index, line 22, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/navbar :: navbar}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:10:35,936 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:10:35,994 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:10:35,998 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/how-it-works :: how-it-works-section" found in template public/index, line 86, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/how-it-works :: how-it-works-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:10:36,002 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/testimonials :: testimonials-section" found in template public/index, line 90, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/testimonials :: testimonials-section}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:10:36,006 WARN o.t.s.p.AbstractStandardFragmentInsertionTagProcessor [http-nio-8081-exec-1] [THYMELEAF][http-nio-8081-exec-1][public/index] Deprecated unwrapped fragment expression "fragments/footer :: footer" found in template public/index, line 105, col 6. Please use the complete syntax of fragment expressions instead ("~{fragments/footer :: footer}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-12-19 21:10:42,695 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-10] Fetching room occupancy heatmap data
+2025-12-19 21:10:45,641 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:10:45,772 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:10:45,843 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:10:55,636 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:10:55,757 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:10:55,833 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:11:05,638 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:11:05,779 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:11:05,859 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:11:15,641 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:11:15,779 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:11:15,871 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:11:25,634 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:11:25,781 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:11:25,874 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:11:35,631 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:11:35,781 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:11:35,865 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:11:42,687 INFO b.k.p.i.p.s.SensorAnalyticsController [http-nio-8081-exec-8] Fetching room occupancy heatmap data
+2025-12-19 21:11:45,636 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:11:45,804 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:11:45,890 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:11:55,629 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:11:55,767 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:11:55,853 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:12:05,635 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:12:05,788 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:12:05,876 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:12:15,639 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:12:15,770 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:12:15,845 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:12:25,626 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2025-12-19 21:12:25,756 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2025-12-19 21:12:25,835 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2025-12-19 21:12:28,616 INFO o.s.b.w.e.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2025-12-19 21:12:28,625 INFO o.s.b.w.e.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2025-12-19 21:12:28,630 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-19 21:12:28,631 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2025-12-19 21:12:28,632 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
