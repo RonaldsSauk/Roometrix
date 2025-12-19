@@ -53,13 +53,13 @@
                             <!-- Show original price (strikethrough) if discount exists -->
                             <div th:if="${product.discount != null && product.discount > 0}">
                                 <span class="text-muted text-decoration-line-through">
-                                    �<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
+                                    €<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                                 </span>
                             </div>
 
                             <!-- Show final price (with or without discount) -->
                             <div>
-                                �<span th:text="${product.discount != null && product.discount > 0 ?
+                                €<span th:text="${product.discount != null && product.discount > 0 ?
                                     #numbers.formatDecimal(product.basePrice * (1 - product.discount), 1, 2) :
                                     #numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
                             </div>
