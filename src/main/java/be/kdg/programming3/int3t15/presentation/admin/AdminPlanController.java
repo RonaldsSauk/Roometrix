@@ -1,9 +1,9 @@
 package be.kdg.programming3.int3t15.presentation.admin;
 
 import be.kdg.programming3.int3t15.domain.Plan;
-import be.kdg.programming3.int3t15.domain.PlanBulletPoint;
+import be.kdg.programming3.int3t15.domain.BulletPoint;
 import be.kdg.programming3.int3t15.domain.User;
-import be.kdg.programming3.int3t15.repository.PlanBulletPointRepository;
+import be.kdg.programming3.int3t15.repository.BulletPointRepository;
 import be.kdg.programming3.int3t15.service.PlanServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -30,12 +30,12 @@ import java.util.Map;
 public class AdminPlanController extends AdminBaseController {
 
     private final PlanServiceImpl planServiceImpl;
-    private final PlanBulletPointRepository planBulletPointRepository;
+    private final BulletPointRepository bulletPointRepository;
 
     public AdminPlanController(PlanServiceImpl planServiceImpl,
-                               PlanBulletPointRepository planBulletPointRepository) {
+                               BulletPointRepository bulletPointRepository) {
         this.planServiceImpl = planServiceImpl;
-        this.planBulletPointRepository = planBulletPointRepository;
+        this.bulletPointRepository = bulletPointRepository;
     }
 
     /**
@@ -249,9 +249,9 @@ public class AdminPlanController extends AdminBaseController {
 
             // Copy bullet points
             if (original.getBulletPoints() != null && !original.getBulletPoints().isEmpty()) {
-                for (PlanBulletPoint bp : original.getBulletPoints()) {
-                    PlanBulletPoint newBp = new PlanBulletPoint(savedDuplicate, bp.getText(), bp.getDisplayOrder());
-                    planBulletPointRepository.save(newBp);
+                for (BulletPoint bp : original.getBulletPoints()) {
+                    BulletPoint newBp = new BulletPoint(savedDuplicate, bp.getText(), bp.getDisplayOrder());
+                    bulletPointRepository.save(newBp);
                 }
             }
 
@@ -293,8 +293,8 @@ public class AdminPlanController extends AdminBaseController {
             Plan plan = planServiceImpl.getPlanById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Subscription plan not found"));
 
-            PlanBulletPoint bulletPoint = new PlanBulletPoint(plan, text, displayOrder);
-            PlanBulletPoint saved = planBulletPointRepository.save(bulletPoint);
+            BulletPoint bulletPoint = new BulletPoint(plan, text, displayOrder);
+            BulletPoint saved = bulletPointRepository.save(bulletPoint);
 
             response.put("success", true);
             response.put("bulletPointId", saved.getId());
@@ -328,7 +328,7 @@ public class AdminPlanController extends AdminBaseController {
 
         try {
             Long bulletPointId = Long.valueOf(payload.get("bulletPointId").toString());
-            planBulletPointRepository.deleteById(bulletPointId);
+            bulletPointRepository.deleteById(bulletPointId);
 
             response.put("success", true);
             response.put("message", "Bullet point deleted successfully");
@@ -347,7 +347,7 @@ public class AdminPlanController extends AdminBaseController {
      */
     @GetMapping("/subscription-plans/{id}/bullet-points")
     @ResponseBody
-    public List<PlanBulletPoint> getPlanBulletPoints(@PathVariable Long id) {
+    public List<BulletPoint> getPlanBulletPoints(@PathVariable Long id) {
         Plan plan = planServiceImpl.getPlanById(id).orElse(null);
         if (plan != null) {
             return plan.getBulletPoints();
@@ -378,9 +378,9 @@ public class AdminPlanController extends AdminBaseController {
                 Long bulletPointId = Long.valueOf(item.get("id").toString());
                 Integer newOrder = Integer.valueOf(item.get("order").toString());
 
-                planBulletPointRepository.findById(bulletPointId).ifPresent(bp -> {
+                bulletPointRepository.findById(bulletPointId).ifPresent(bp -> {
                     bp.setDisplayOrder(newOrder);
-                    planBulletPointRepository.save(bp);
+                    bulletPointRepository.save(bp);
                 });
             }
 

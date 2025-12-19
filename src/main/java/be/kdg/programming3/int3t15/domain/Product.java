@@ -43,7 +43,7 @@ public class Product {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("displayOrder ASC")
-    private List<ProductBulletPoint> bulletPoints = new ArrayList<>();
+    private List<BulletPoint> bulletPoints = new ArrayList<>();
 
     public Product() {
     }
@@ -144,11 +144,11 @@ public class Product {
         this.updatedAt = updatedAt;
     }
 
-    public List<ProductBulletPoint> getBulletPoints() {
+    public List<BulletPoint> getBulletPoints() {
         return bulletPoints;
     }
 
-    public void setBulletPoints(List<ProductBulletPoint> bulletPoints) {
+    public void setBulletPoints(List<BulletPoint> bulletPoints) {
         this.bulletPoints = bulletPoints;
     }
 }

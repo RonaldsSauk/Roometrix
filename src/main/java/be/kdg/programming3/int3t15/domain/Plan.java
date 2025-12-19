@@ -68,7 +68,7 @@ public class Plan {
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("displayOrder ASC")
-    private List<PlanBulletPoint> bulletPoints = new ArrayList<>();
+    private List<BulletPoint> bulletPoints = new ArrayList<>();
 
     public Plan() {
     }
@@ -178,11 +178,11 @@ public class Plan {
         this.updatedAt = updatedAt;
     }
 
-    public List<PlanBulletPoint> getBulletPoints() {
+    public List<BulletPoint> getBulletPoints() {
         return bulletPoints;
     }
 
-    public void setBulletPoints(List<PlanBulletPoint> bulletPoints) {
+    public void setBulletPoints(List<BulletPoint> bulletPoints) {
         this.bulletPoints = bulletPoints;
     }
 

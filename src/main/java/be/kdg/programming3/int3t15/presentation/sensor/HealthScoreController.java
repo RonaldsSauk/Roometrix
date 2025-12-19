@@ -49,12 +49,22 @@ public class HealthScoreController extends SensorDataBaseController {
             return ResponseEntity.status(401).body(Map.of("success", false, "message", "Not authenticated"));
         }
 
-        log.info("Calculating health score for room {}", roomId);
+        log.info("Calculating health score for room {} for user {}", roomId, user.getId());
 
         Map<String, Object> response = new LinkedHashMap<>();
 
-        List<Long> deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+        // Get devices that belong to this user in this room
+        List<Long> deviceIds = deviceService.getDeviceIdsByRoomAndUser(roomId, user.getId());
+        log.debug("Found {} devices for user {} in room {}: {}", deviceIds.size(), user.getId(), roomId, deviceIds);
+
         if (deviceIds.isEmpty()) {
+            // Fallback to all devices in room if user has no devices there
+            deviceIds = deviceService.getDeviceIdsByRoom(roomId);
+            log.debug("Fallback: Found {} devices in room {}: {}", deviceIds.size(), roomId, deviceIds);
+        }
+
+        if (deviceIds.isEmpty()) {
+            log.warn("No devices found in room {} for health score calculation", roomId);
             response.put("success", false);
             response.put("message", "No devices in room");
             response.put("score", 0);
@@ -63,6 +73,7 @@ public class HealthScoreController extends SensorDataBaseController {
 
         SensorData latest = sensorDataService.getAveragedLatestSensorData(deviceIds);
         if (latest == null) {
+            log.warn("No sensor data available for devices {} in room {}", deviceIds, roomId);
             response.put("success", false);
             response.put("message", "No sensor data available");
             response.put("score", 0);

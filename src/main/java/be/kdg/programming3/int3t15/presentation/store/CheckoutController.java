@@ -176,17 +176,22 @@ public class CheckoutController extends StoreBaseController {
 
         // Create Order in database
         Order order = orderService.createOrder(user);
-        order.setBillingName(shipFirstName + " " + shipLastName);
-        order.setBillingEmail(shipEmail);
-        order.setBillingAddress(shipAddress1);
-        order.setBillingCity(shipCity);
-        order.setBillingPostalCode(shipPostal);
-        order.setBillingCountry(shipCountry);
-        order.setShippingName(shipFirstName + " " + shipLastName);
-        order.setShippingAddress(shipAddress1);
-        order.setShippingCity(shipCity);
-        order.setShippingPostalCode(shipPostal);
-        order.setShippingCountry(shipCountry);
+
+        // Add billing address
+        orderService.addBillingAddress(order,
+            shipFirstName + " " + shipLastName,
+            shipAddress1,
+            shipCity,
+            shipPostal,
+            shipCountry);
+
+        // Add shipping address
+        orderService.addShippingAddress(order,
+            shipFirstName + " " + shipLastName,
+            shipAddress1,
+            shipCity,
+            shipPostal,
+            shipCountry);
 
         String invoiceNumber = generateInvoiceNumber();
         BigDecimal totalAmount = getCartTotal(cart);
@@ -213,8 +218,7 @@ public class CheckoutController extends StoreBaseController {
             invoice.setSubscriptionName(cartSubscription.getName());
             invoice.setSubscriptionPrice(cartSubscription.getPrice());
             try {
-                // Add subscription to order
-                orderService.addPlanToOrder(order, cartSubscription, "MONTHLY");
+                // Activate subscription (subscriptions are managed separately from product orders)
                 activateSubscription(user, cartSubscription);
                 log.info("Subscription activated for user: {} - Plan: {}", user.getEmail(), cartSubscription.getName());
             } catch (Exception e) {
@@ -228,8 +232,7 @@ public class CheckoutController extends StoreBaseController {
             try {
                 Plan upgradePlan = planRepository.findById(upgradeItem.getNewPlanId())
                         .orElseThrow(() -> new RuntimeException("Upgrade plan not found"));
-                // Add upgrade to order
-                orderService.addPlanToOrder(order, upgradePlan, "MONTHLY");
+                // Activate upgraded subscription (subscriptions are managed separately from product orders)
                 activateSubscription(user, upgradePlan);
                 log.info("Subscription upgraded for user: {} - Plan: {}", user.getEmail(), upgradePlan.getName());
             } catch (Exception e) {
@@ -252,13 +255,11 @@ public class CheckoutController extends StoreBaseController {
             }
         }
 
-        // Finalize order - set invoice number and mark as confirmed
-        order.setInvoiceNumber(invoiceNumber);
-        order.setInvoiceDate(LocalDateTime.now());
-        order.setPaymentMethod("Online Payment");
-        order.setPaymentDate(LocalDateTime.now());
-        order.setStatus(OrderStatus.CONFIRMED);
+        // Finalize order - recalculate totals first, then add invoice and payment
         order.recalculateTotals();
+        orderService.addInvoice(order, invoiceNumber);
+        orderService.addPayment(order, "Online Payment", null, order.getTotalAmount());
+        order.setStatus(OrderStatus.CONFIRMED);
         orderService.saveOrder(order);
 
         log.info("Order placed: {} (Order ID: {}) by user: {}", invoiceNumber, order.getId(), user.getEmail());

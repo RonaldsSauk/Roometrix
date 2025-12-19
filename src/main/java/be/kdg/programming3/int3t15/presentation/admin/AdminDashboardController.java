@@ -187,24 +187,18 @@ public class AdminDashboardController extends AdminBaseController {
             long subCount;
             BigDecimal revenue;
 
-            if (useOrdersData) {
-                // Use order_items for accurate data
-                subCount = safeCount(() -> orderItemRepository.countSubscriptionsByPlanId(plan.getId()));
-                revenue = safeGetRevenue(() -> orderItemRepository.getRevenueByPlanId(plan.getId()));
-            } else {
-                // Legacy: count from subscriptions table
-                List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
-                subCount = allSubscriptions.stream()
-                    .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId()))
-                    .count();
-                revenue = calculatePlanRevenue(plan, allSubscriptions);
-            }
+            // Subscriptions are now tracked separately from orders
+            // Always use subscriptions table for plan statistics
+            List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
+            subCount = allSubscriptions.stream()
+                .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId()))
+                .count();
+            revenue = calculatePlanRevenue(plan, allSubscriptions);
 
             stat.put("subscriberCount", subCount);
             stat.put("revenue", revenue);
 
             // Active subscriptions (always from subscriptions table for current status)
-            List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
             long activeCount = allSubscriptions.stream()
                 .filter(s -> s.getPlan() != null && s.getPlan().getId().equals(plan.getId())
                     && s.getStatus() != null && s.getStatus().name().equals("ACTIVE"))
@@ -265,17 +259,17 @@ public class AdminDashboardController extends AdminBaseController {
         BigDecimal totalPlanRevenue;
         BigDecimal totalProductRevenue;
 
+        // Subscriptions are tracked separately from orders now
+        // Plan revenue comes from subscriptions table, product revenue from orders
+        totalPlanSubscriptions = planSubscriberCounts.stream().mapToLong(Long::longValue).sum();
+        totalPlanRevenue = planRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+
         if (useOrdersData) {
-            totalPlanSubscriptions = planSubscriberCounts.stream().mapToLong(Long::longValue).sum();
             totalProductsSold = productSoldCounts.stream().mapToLong(Long::longValue).sum();
-            totalPlanRevenue = safeGetRevenue(orderItemRepository::getTotalSubscriptionRevenue);
             totalProductRevenue = safeGetRevenue(orderItemRepository::getTotalProductRevenue);
         } else {
-            List<Subscription> allSubscriptions = safeList(subscriptionRepository::findAll);
             List<Device> allDevices = safeList(deviceRepository::findAll);
-            totalPlanSubscriptions = allSubscriptions.size();
             totalProductsSold = allDevices.stream().filter(d -> d.getProduct() != null).count();
-            totalPlanRevenue = planRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
             totalProductRevenue = productRevenues.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 

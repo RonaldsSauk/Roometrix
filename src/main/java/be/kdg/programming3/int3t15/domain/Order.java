@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Entity representing a customer order in the Roometrix system.
- * Orders can contain products (devices, sensors) and/or subscription plans.
+ * Orders can contain products (devices, sensors).
  *
  * <p>Order lifecycle:</p>
  * <ul>
@@ -24,6 +24,10 @@ import java.util.List;
  * </ul>
  *
  * @see OrderItem
+ * @see OrderAddress
+ * @see OrderPayment
+ * @see OrderInvoice
+ * @see OrderShipment
  * @see User
  * @see OrderStatus
  */
@@ -62,75 +66,38 @@ public class Order {
     @Column(name = "currency", length = 3)
     private String currency = "EUR";
 
-    // Billing information
-    @Column(name = "billing_name", length = 100)
-    private String billingName;
+    @Column(name = "customer_notes", columnDefinition = "TEXT")
+    private String customerNotes;
 
-    @Column(name = "billing_email", length = 100)
-    private String billingEmail;
+    @Column(name = "admin_notes", columnDefinition = "TEXT")
+    private String adminNotes;
 
-    @Column(name = "billing_address", length = 255)
-    private String billingAddress;
-
-    @Column(name = "billing_city", length = 100)
-    private String billingCity;
-
-    @Column(name = "billing_postal_code", length = 20)
-    private String billingPostalCode;
-
-    @Column(name = "billing_country", length = 100)
-    private String billingCountry;
-
-    // Shipping information (for physical products)
-    @Column(name = "shipping_name", length = 100)
-    private String shippingName;
-
-    @Column(name = "shipping_address", length = 255)
-    private String shippingAddress;
-
-    @Column(name = "shipping_city", length = 100)
-    private String shippingCity;
-
-    @Column(name = "shipping_postal_code", length = 20)
-    private String shippingPostalCode;
-
-    @Column(name = "shipping_country", length = 100)
-    private String shippingCountry;
-
-    // Payment information
-    @Column(name = "payment_method", length = 50)
-    private String paymentMethod;
-
-    @Column(name = "payment_reference", length = 100)
-    private String paymentReference;
-
-    @Column(name = "payment_date")
-    private LocalDateTime paymentDate;
-
-    // Invoice information
-    @Column(name = "invoice_number", unique = true, length = 50)
-    private String invoiceNumber;
-
-    @Column(name = "invoice_date")
-    private LocalDateTime invoiceDate;
-
-    // Timestamps
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "shipped_at")
-    private LocalDateTime shippedAt;
-
-    @Column(name = "delivered_at")
-    private LocalDateTime deliveredAt;
-
     // Order items
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<OrderItem> items = new ArrayList<>();
+
+    // Order addresses (billing and shipping)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<OrderAddress> addresses = new ArrayList<>();
+
+    // Order payments
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<OrderPayment> payments = new ArrayList<>();
+
+    // Order invoices
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<OrderInvoice> invoices = new ArrayList<>();
+
+    // Order shipments
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<OrderShipment> shipments = new ArrayList<>();
 
     // Constructors
     public Order() {
@@ -173,7 +140,11 @@ public class Order {
 
     public void recalculateTotals() {
         this.subtotal = items.stream()
-                .map(OrderItem::getTotalPrice)
+                .map(item -> {
+                    BigDecimal price = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
+                    int qty = item.getQuantity() != null ? item.getQuantity() : 0;
+                    return price.multiply(new BigDecimal(qty));
+                })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // Calculate tax (21% VAT for Belgium)
@@ -181,17 +152,48 @@ public class Order {
         this.taxAmount = this.subtotal.multiply(taxRate);
 
         // Total = subtotal + tax - discount
-        this.totalAmount = this.subtotal.add(this.taxAmount).subtract(this.discountAmount);
+        BigDecimal discount = this.discountAmount != null ? this.discountAmount : BigDecimal.ZERO;
+        this.totalAmount = this.subtotal.add(this.taxAmount).subtract(discount);
     }
 
-    public boolean hasPhysicalProducts() {
-        return items.stream()
-                .anyMatch(item -> item.getProduct() != null);
+    public void addAddress(OrderAddress address) {
+        addresses.add(address);
+        address.setOrder(this);
     }
 
-    public boolean hasSubscriptions() {
-        return items.stream()
-                .anyMatch(item -> item.getPlan() != null);
+    public void addPayment(OrderPayment payment) {
+        payments.add(payment);
+        payment.setOrder(this);
+    }
+
+    public void addInvoice(OrderInvoice invoice) {
+        invoices.add(invoice);
+        invoice.setOrder(this);
+    }
+
+    public void addShipment(OrderShipment shipment) {
+        shipments.add(shipment);
+        shipment.setOrder(this);
+    }
+
+    /**
+     * Get the billing address entity from the addresses collection
+     */
+    public OrderAddress getBillingAddress() {
+        return addresses.stream()
+                .filter(a -> "billing".equalsIgnoreCase(a.getType()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Get the shipping address entity from the addresses collection
+     */
+    public OrderAddress getShippingAddress() {
+        return addresses.stream()
+                .filter(a -> "shipping".equalsIgnoreCase(a.getType()))
+                .findFirst()
+                .orElse(null);
     }
 
     // Getters and Setters
@@ -267,132 +269,20 @@ public class Order {
         this.currency = currency;
     }
 
-    public String getBillingName() {
-        return billingName;
+    public String getCustomerNotes() {
+        return customerNotes;
     }
 
-    public void setBillingName(String billingName) {
-        this.billingName = billingName;
+    public void setCustomerNotes(String customerNotes) {
+        this.customerNotes = customerNotes;
     }
 
-    public String getBillingEmail() {
-        return billingEmail;
+    public String getAdminNotes() {
+        return adminNotes;
     }
 
-    public void setBillingEmail(String billingEmail) {
-        this.billingEmail = billingEmail;
-    }
-
-    public String getBillingAddress() {
-        return billingAddress;
-    }
-
-    public void setBillingAddress(String billingAddress) {
-        this.billingAddress = billingAddress;
-    }
-
-    public String getBillingCity() {
-        return billingCity;
-    }
-
-    public void setBillingCity(String billingCity) {
-        this.billingCity = billingCity;
-    }
-
-    public String getBillingPostalCode() {
-        return billingPostalCode;
-    }
-
-    public void setBillingPostalCode(String billingPostalCode) {
-        this.billingPostalCode = billingPostalCode;
-    }
-
-    public String getBillingCountry() {
-        return billingCountry;
-    }
-
-    public void setBillingCountry(String billingCountry) {
-        this.billingCountry = billingCountry;
-    }
-
-    public String getShippingName() {
-        return shippingName;
-    }
-
-    public void setShippingName(String shippingName) {
-        this.shippingName = shippingName;
-    }
-
-    public String getShippingAddress() {
-        return shippingAddress;
-    }
-
-    public void setShippingAddress(String shippingAddress) {
-        this.shippingAddress = shippingAddress;
-    }
-
-    public String getShippingCity() {
-        return shippingCity;
-    }
-
-    public void setShippingCity(String shippingCity) {
-        this.shippingCity = shippingCity;
-    }
-
-    public String getShippingPostalCode() {
-        return shippingPostalCode;
-    }
-
-    public void setShippingPostalCode(String shippingPostalCode) {
-        this.shippingPostalCode = shippingPostalCode;
-    }
-
-    public String getShippingCountry() {
-        return shippingCountry;
-    }
-
-    public void setShippingCountry(String shippingCountry) {
-        this.shippingCountry = shippingCountry;
-    }
-
-    public String getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public void setPaymentMethod(String paymentMethod) {
-        this.paymentMethod = paymentMethod;
-    }
-
-    public String getPaymentReference() {
-        return paymentReference;
-    }
-
-    public void setPaymentReference(String paymentReference) {
-        this.paymentReference = paymentReference;
-    }
-
-    public LocalDateTime getPaymentDate() {
-        return paymentDate;
-    }
-
-    public void setPaymentDate(LocalDateTime paymentDate) {
-        this.paymentDate = paymentDate;
-    }
-
-    public String getInvoiceNumber() {
-        return invoiceNumber;
-    }
-
-    public void setInvoiceNumber(String invoiceNumber) {
-        this.invoiceNumber = invoiceNumber;
-    }
-
-    public LocalDateTime getInvoiceDate() {
-        return invoiceDate;
-    }
-
-    public void setInvoiceDate(LocalDateTime invoiceDate) {
-        this.invoiceDate = invoiceDate;
+    public void setAdminNotes(String adminNotes) {
+        this.adminNotes = adminNotes;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -411,27 +301,43 @@ public class Order {
         this.updatedAt = updatedAt;
     }
 
-    public LocalDateTime getShippedAt() {
-        return shippedAt;
-    }
-
-    public void setShippedAt(LocalDateTime shippedAt) {
-        this.shippedAt = shippedAt;
-    }
-
-    public LocalDateTime getDeliveredAt() {
-        return deliveredAt;
-    }
-
-    public void setDeliveredAt(LocalDateTime deliveredAt) {
-        this.deliveredAt = deliveredAt;
-    }
-
     public List<OrderItem> getItems() {
         return items;
     }
 
     public void setItems(List<OrderItem> items) {
         this.items = items;
+    }
+
+    public List<OrderAddress> getAddresses() {
+        return addresses;
+    }
+
+    public void setAddresses(List<OrderAddress> addresses) {
+        this.addresses = addresses;
+    }
+
+    public List<OrderPayment> getPayments() {
+        return payments;
+    }
+
+    public void setPayments(List<OrderPayment> payments) {
+        this.payments = payments;
+    }
+
+    public List<OrderInvoice> getInvoices() {
+        return invoices;
+    }
+
+    public void setInvoices(List<OrderInvoice> invoices) {
+        this.invoices = invoices;
+    }
+
+    public List<OrderShipment> getShipments() {
+        return shipments;
+    }
+
+    public void setShipments(List<OrderShipment> shipments) {
+        this.shipments = shipments;
     }
 }

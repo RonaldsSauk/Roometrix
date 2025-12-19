@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 
 /**
  * Entity representing bullet points for plans
+ * @deprecated Use {@link BulletPoint} instead. This entity is kept for backward compatibility
+ * and will be removed in a future version.
  */
+@Deprecated
 @Entity
 @Table(name = "plan_bullet_points", schema = "rm")
 public class PlanBulletPoint {

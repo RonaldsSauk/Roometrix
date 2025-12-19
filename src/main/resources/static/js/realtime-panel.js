@@ -496,7 +496,11 @@ async function loadHealthScore() {
         if (data.success) {
             updateHealthScoreDisplay(data, roomId === 'all');
         } else {
-            updateHealthScoreDisplay(null, roomId === 'all');
+            // Show the error message from the API if available
+            updateHealthScoreDisplay({
+                score: null,
+                message: data.message || 'No data available'
+            }, roomId === 'all');
         }
 
     } catch (error) {
@@ -520,11 +524,12 @@ function updateHealthScoreDisplay(data, isOverview = false) {
     const safetyValue = document.getElementById('safetyIndexValue');
     const safetyLabel = document.getElementById('safetyIndexLabel');
 
-    if (!data || data.score === undefined) {
+    if (!data || data.score === undefined || data.score === null) {
         if (scoreValue) scoreValue.textContent = '--';
         if (scorePath) scorePath.style.strokeDasharray = '0, 100';
-        if (scoreLabel) scoreLabel.textContent = 'No data available';
-        if (scoreText) scoreText.textContent = isOverview ? 'Overview mode' : 'Select a room';
+        // Use message from API if available
+        if (scoreLabel) scoreLabel.textContent = data?.message || 'No data available';
+        if (scoreText) scoreText.textContent = isOverview ? 'Overview mode' : 'No sensor data';
         if (comfortValue) comfortValue.textContent = '--';
         if (comfortLabel) { comfortLabel.textContent = '--'; comfortLabel.className = 'index-badge'; }
         if (safetyValue) safetyValue.textContent = '--';

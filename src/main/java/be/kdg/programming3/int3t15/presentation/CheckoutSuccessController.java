@@ -1,6 +1,7 @@
 package be.kdg.programming3.int3t15.presentation;
 
 import be.kdg.programming3.int3t15.domain.*;
+import be.kdg.programming3.int3t15.domain.Enums.OrderStatus;
 import be.kdg.programming3.int3t15.domain.Enums.SubscriptionStatus;
 import be.kdg.programming3.int3t15.dto.InvoiceData;
 import be.kdg.programming3.int3t15.repository.DeviceRepository;
@@ -43,6 +44,7 @@ public class CheckoutSuccessController {
     private final ProductRepository productRepository;
     private final SerialNumberService serialNumberService;
     private final DeviceService deviceService;
+    private final OrderService orderService;
 
     public CheckoutSuccessController(EmailService emailService,
                                      PdfInvoiceService pdfInvoiceService,
@@ -52,7 +54,8 @@ public class CheckoutSuccessController {
                                      DeviceRepository deviceRepository,
                                      ProductRepository productRepository,
                                      SerialNumberService serialNumberService,
-                                     DeviceService deviceService) {
+                                     DeviceService deviceService,
+                                     OrderService orderService) {
         this.emailService = emailService;
         this.pdfInvoiceService = pdfInvoiceService;
         this.userProfileService = userProfileService;
@@ -62,6 +65,7 @@ public class CheckoutSuccessController {
         this.productRepository = productRepository;
         this.serialNumberService = serialNumberService;
         this.deviceService = deviceService;
+        this.orderService = orderService;
     }
 
     @PostConstruct
@@ -174,7 +178,26 @@ public class CheckoutSuccessController {
         invoice.setShippingPostalCode(shipPostal);
         invoice.setShippingCountry(shipCountry);
 
-        // 8. Process subscription if present
+        // 8. Create Order in database
+        Order order = orderService.createOrder(user);
+
+        // Add billing address
+        orderService.addBillingAddress(order,
+            shipFirstName + " " + shipLastName,
+            shipAddress1,
+            shipCity,
+            shipPostal,
+            shipCountry);
+
+        // Add shipping address
+        orderService.addShippingAddress(order,
+            shipFirstName + " " + shipLastName,
+            shipAddress1,
+            shipCity,
+            shipPostal,
+            shipCountry);
+
+        // 9. Process subscription if present
         if (cartSubscription != null) {
             invoice.setSubscriptionName(cartSubscription.getName());
             invoice.setSubscriptionPrice(cartSubscription.getPrice());
@@ -186,7 +209,7 @@ public class CheckoutSuccessController {
             }
         }
 
-        // 9. Process subscription upgrade if present
+        // 10. Process subscription upgrade if present
         if (upgradeItem != null) {
             invoice.setSubscriptionName(upgradeItem.getDescription());
             invoice.setSubscriptionPrice(upgradeItem.getPrice());
@@ -200,12 +223,17 @@ public class CheckoutSuccessController {
             }
         }
 
-        // 10. Process cart items
+        // 11. Process cart items
         if (cart != null && !cart.isEmpty()) {
             for (CartItem cartItem : cart.values()) {
                 invoice.addItem(cartItem.getProductName(), cartItem.getQuantity(),
                                cartItem.getUnitPrice(), cartItem.getTotalPrice());
                 try {
+                    // Add product to order
+                    Product product = productRepository.findById(cartItem.getProductId()).orElse(null);
+                    if (product != null) {
+                        orderService.addProductToOrder(order, product, cartItem.getQuantity());
+                    }
                     createDevicesForPurchase(cartItem, user);
                 } catch (Exception e) {
                     log.error("Failed to create devices for product: {} - {}", cartItem.getProductName(), e.getMessage());
@@ -213,13 +241,20 @@ public class CheckoutSuccessController {
             }
         }
 
-        log.info("Order placed via Stripe: {} by user: {}", invoiceNumber, user.getEmail());
+        // 12. Finalize order - recalculate totals, add invoice and payment
+        order.recalculateTotals();
+        orderService.addInvoice(order, invoiceNumber);
+        orderService.addPayment(order, "Stripe", paymentIntentId, order.getTotalAmount());
+        order.setStatus(OrderStatus.CONFIRMED);
+        orderService.saveOrder(order);
 
-        // 11. Generate PDF invoice
+        log.info("Order placed via Stripe: {} (Order ID: {}) by user: {}", invoiceNumber, order.getId(), user.getEmail());
+
+        // 13. Generate PDF invoice
         byte[] pdfInvoice = pdfInvoiceService.generateInvoicePdf(invoice);
         log.info("Generated PDF invoice for order: {}", invoiceNumber);
 
-        // 12. Send invoice emails
+        // 14. Send invoice emails
         try {
             emailService.sendInvoiceEmails(invoice, pdfInvoice);
             log.info("Invoice emails sent for order: {}", invoiceNumber);
@@ -227,7 +262,7 @@ public class CheckoutSuccessController {
             log.error("Failed to send invoice emails for order: {}", invoiceNumber, e);
         }
 
-        // 13. Clear session data
+        // 15. Clear session data
         session.removeAttribute("cart");
         session.removeAttribute("cartSubscription");
         session.removeAttribute("subscriptionUpgrade");
@@ -235,7 +270,7 @@ public class CheckoutSuccessController {
         session.setAttribute("lastInvoice", invoice);
         session.setAttribute(processedPaymentKey, true); // Mark as processed
 
-        // 14. Expose to Thymeleaf
+        // 16. Expose to Thymeleaf
         model.addAttribute("invoice", invoice);
         model.addAttribute("user", user);
         model.addAttribute("cartItemCount", 0);

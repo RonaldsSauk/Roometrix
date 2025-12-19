@@ -1,9 +1,9 @@
 package be.kdg.programming3.int3t15.presentation.admin;
 
 import be.kdg.programming3.int3t15.domain.Product;
-import be.kdg.programming3.int3t15.domain.ProductBulletPoint;
+import be.kdg.programming3.int3t15.domain.BulletPoint;
 import be.kdg.programming3.int3t15.domain.User;
-import be.kdg.programming3.int3t15.repository.ProductBulletPointRepository;
+import be.kdg.programming3.int3t15.repository.BulletPointRepository;
 import be.kdg.programming3.int3t15.service.ProductServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -30,12 +30,12 @@ import java.util.Map;
 public class AdminProductController extends AdminBaseController {
 
     private final ProductServiceImpl productServiceImpl;
-    private final ProductBulletPointRepository productBulletPointRepository;
+    private final BulletPointRepository bulletPointRepository;
 
     public AdminProductController(ProductServiceImpl productServiceImpl,
-                                  ProductBulletPointRepository productBulletPointRepository) {
+                                  BulletPointRepository bulletPointRepository) {
         this.productServiceImpl = productServiceImpl;
-        this.productBulletPointRepository = productBulletPointRepository;
+        this.bulletPointRepository = bulletPointRepository;
     }
 
     /**
@@ -219,9 +219,9 @@ public class AdminProductController extends AdminBaseController {
 
             // Copy bullet points
             if (original.getBulletPoints() != null && !original.getBulletPoints().isEmpty()) {
-                for (ProductBulletPoint bp : original.getBulletPoints()) {
-                    ProductBulletPoint newBp = new ProductBulletPoint(savedDuplicate, bp.getText(), bp.getDisplayOrder());
-                    productBulletPointRepository.save(newBp);
+                for (BulletPoint bp : original.getBulletPoints()) {
+                    BulletPoint newBp = new BulletPoint(savedDuplicate, bp.getText(), bp.getDisplayOrder());
+                    bulletPointRepository.save(newBp);
                 }
             }
 
@@ -263,8 +263,8 @@ public class AdminProductController extends AdminBaseController {
             Product product = productServiceImpl.getProductById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-            ProductBulletPoint bulletPoint = new ProductBulletPoint(product, text, displayOrder);
-            ProductBulletPoint saved = productBulletPointRepository.save(bulletPoint);
+            BulletPoint bulletPoint = new BulletPoint(product, text, displayOrder);
+            BulletPoint saved = bulletPointRepository.save(bulletPoint);
 
             response.put("success", true);
             response.put("bulletPointId", saved.getId());
@@ -298,7 +298,7 @@ public class AdminProductController extends AdminBaseController {
 
         try {
             Long bulletPointId = Long.valueOf(payload.get("bulletPointId").toString());
-            productBulletPointRepository.deleteById(bulletPointId);
+            bulletPointRepository.deleteById(bulletPointId);
 
             response.put("success", true);
             response.put("message", "Bullet point deleted successfully");
@@ -317,7 +317,7 @@ public class AdminProductController extends AdminBaseController {
      */
     @GetMapping("/products/{id}/bullet-points")
     @ResponseBody
-    public List<ProductBulletPoint> getProductBulletPoints(@PathVariable Long id) {
+    public List<BulletPoint> getProductBulletPoints(@PathVariable Long id) {
         Product product = productServiceImpl.getProductById(id).orElse(null);
         if (product != null) {
             return product.getBulletPoints();
@@ -348,9 +348,9 @@ public class AdminProductController extends AdminBaseController {
                 Long bulletPointId = Long.valueOf(item.get("id").toString());
                 Integer newOrder = Integer.valueOf(item.get("order").toString());
 
-                productBulletPointRepository.findById(bulletPointId).ifPresent(bp -> {
+                bulletPointRepository.findById(bulletPointId).ifPresent(bp -> {
                     bp.setDisplayOrder(newOrder);
-                    productBulletPointRepository.save(bp);
+                    bulletPointRepository.save(bp);
                 });
             }
 
