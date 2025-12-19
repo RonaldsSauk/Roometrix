@@ -1,20 +1,22 @@
 /**
  * Predictive Analytics Charts Module
- * Comfort and safety index forecasts
+ * Comfort and safety index from database indices table
  */
 
 /**
- * Initialize predictive analytics placeholder charts
+ * Initialize predictive analytics charts with real data
  */
-async function initPredictiveCharts(deviceId) {
+async function initPredictiveCharts(deviceId, period = '24h') {
     const { DEFAULT_DEVICE_ID } = window.ChartConfig;
-    const { createLineChart } = window.ChartUtils;
+    const { createLineChart, destroyChart } = window.ChartUtils;
 
     deviceId = deviceId || DEFAULT_DEVICE_ID;
-    console.log(`Initializing predictive charts for device ${deviceId}`);
+    period = period || window.currentPeriod || '24h';
+
+    console.log(`Initializing predictive charts for device ${deviceId} with period ${period}`);
 
     try {
-        const response = await fetch(`/api/sensor-data/${deviceId}/predictive`);
+        const response = await fetch(`/api/sensor-data/${deviceId}/predictive?period=${period}`);
         const data = await response.json();
 
         if (!data.success) {
@@ -22,10 +24,13 @@ async function initPredictiveCharts(deviceId) {
             return;
         }
 
-        // Comfort Index Forecast
-        if (document.getElementById('comfortForecastChart')) {
-            const labels = data.comfortForecast.map((_, i) => `+${i + 1}h`);
-            createLineChart('comfortForecastChart', labels, [{
+        // Use labels from API if available
+        const chartLabels = data.labels || [];
+
+        // Comfort History Chart
+        if (document.getElementById('comfortHistoryChart')) {
+            destroyChart('comfortHistoryChart');
+            createLineChart('comfortHistoryChart', chartLabels, [{
                 label: 'Comfort Index',
                 data: data.comfortForecast,
                 borderColor: '#2E7D32',
@@ -35,10 +40,10 @@ async function initPredictiveCharts(deviceId) {
             }]);
         }
 
-        // Safety Index Forecast
-        if (document.getElementById('safetyForecastChart')) {
-            const labels = data.safetyForecast.map((_, i) => `+${i + 1}h`);
-            createLineChart('safetyForecastChart', labels, [{
+        // Safety History Chart
+        if (document.getElementById('safetyHistoryChart')) {
+            destroyChart('safetyHistoryChart');
+            createLineChart('safetyHistoryChart', chartLabels, [{
                 label: 'Safety Index',
                 data: data.safetyForecast,
                 borderColor: '#1565C0',
@@ -49,13 +54,30 @@ async function initPredictiveCharts(deviceId) {
         }
 
         // Update gauge values
-        if (data.comfortIndex) {
-            const comfortGauge = document.querySelector('.gauge-value.comfort');
-            if (comfortGauge) comfortGauge.textContent = data.comfortIndex;
+        const comfortGauge = document.querySelector('.gauge-value.comfort');
+        if (comfortGauge) {
+            comfortGauge.textContent = data.comfortIndex || '--';
         }
-        if (data.safetyIndex) {
-            const safetyGauge = document.querySelector('.gauge-value.safety');
-            if (safetyGauge) safetyGauge.textContent = data.safetyIndex;
+
+        const safetyGauge = document.querySelector('.gauge-value.safety');
+        if (safetyGauge) {
+            safetyGauge.textContent = data.safetyIndex || '--';
+        }
+
+        // Update labels
+        const comfortLabel = document.getElementById('comfort-label');
+        if (comfortLabel && data.comfortLabel) {
+            comfortLabel.textContent = data.comfortLabel;
+        }
+
+        const safetyLabel = document.getElementById('safety-label');
+        if (safetyLabel && data.safetyLabel) {
+            safetyLabel.textContent = data.safetyLabel;
+        }
+
+        // Show placeholder message if no real data
+        if (data.placeholder) {
+            console.warn('Using placeholder data:', data.message);
         }
 
     } catch (error) {

@@ -40,8 +40,11 @@ function populateRoomSelector(rooms) {
         return;
     }
 
-    // Add "All Rooms" option if there are multiple rooms
-    if (rooms.length > 1) {
+    // Check if "All Rooms" option should be hidden (set by page-specific JS)
+    const hideAllRooms = window.hideAllRoomsOption === true;
+
+    // Add "All Rooms" option if there are multiple rooms and not disabled
+    if (rooms.length > 1 && !hideAllRooms) {
         const allOption = document.createElement('option');
         allOption.value = 'all';
         allOption.textContent = '📊 All Rooms (Overview)';
@@ -60,9 +63,9 @@ function populateRoomSelector(rooms) {
         selector.appendChild(option);
     });
 
-    // Select first room by default (or 'all' if available)
+    // Select first room by default (or 'all' if available and not hidden)
     if (rooms.length > 0) {
-        const defaultValue = rooms.length > 1 ? 'all' : rooms[0].id;
+        const defaultValue = (rooms.length > 1 && !hideAllRooms) ? 'all' : rooms[0].id;
         selector.value = defaultValue;
         onRoomChange(defaultValue);
     }
@@ -159,3 +162,17 @@ function getCurrentRoomDeviceIds() {
     return room ? (room.deviceIds || []) : [];
 }
 
+/**
+ * Select the first room (skipping "All Rooms" option)
+ * Used by pages that don't support "All Rooms" view
+ */
+function selectFirstRoom() {
+    if (userRooms.length > 0) {
+        const firstRoom = userRooms[0];
+        const selector = document.getElementById('roomSelector');
+        if (selector) {
+            selector.value = firstRoom.id;
+        }
+        onRoomChange(firstRoom.id);
+    }
+}

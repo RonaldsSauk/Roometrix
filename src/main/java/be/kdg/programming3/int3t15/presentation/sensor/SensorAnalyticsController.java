@@ -1,9 +1,12 @@
 package be.kdg.programming3.int3t15.presentation.sensor;
 
+import be.kdg.programming3.int3t15.domain.Device;
+import be.kdg.programming3.int3t15.domain.IndexEntry;
 import be.kdg.programming3.int3t15.domain.Room;
 import be.kdg.programming3.int3t15.domain.SensorData;
 import be.kdg.programming3.int3t15.domain.User;
 import be.kdg.programming3.int3t15.service.DeviceService;
+import be.kdg.programming3.int3t15.service.IndexEntryService;
 import be.kdg.programming3.int3t15.service.SensorDataService;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -27,9 +30,12 @@ public class SensorAnalyticsController extends SensorDataBaseController {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private final Random random = new Random(42);
+    private final IndexEntryService indexEntryService;
 
-    public SensorAnalyticsController(SensorDataService sensorDataService, DeviceService deviceService) {
+    public SensorAnalyticsController(SensorDataService sensorDataService, DeviceService deviceService,
+                                     IndexEntryService indexEntryService) {
         super(sensorDataService, deviceService);
+        this.indexEntryService = indexEntryService;
     }
 
     /**
@@ -123,6 +129,7 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         List<Double> humidities = data.stream().map(SensorData::getHumidityLast).filter(Objects::nonNull).toList();
         List<Double> co2Values = data.stream().map(SensorData::getCo2Last).filter(Objects::nonNull).toList();
         List<Double> noiseValues = data.stream().map(SensorData::getNoiseLast).filter(Objects::nonNull).toList();
+        List<Double> tvocValues = data.stream().map(SensorData::getTvocLast).filter(Objects::nonNull).toList();
         List<Double> occupancyValues = data.stream()
                 .map(SensorData::getOccupancyLast)
                 .filter(Objects::nonNull)
@@ -134,6 +141,7 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         response.put("humidityDistribution", buildHistogramFromData(humidities, 10));
         response.put("co2Distribution", buildHistogramFromData(co2Values, 10));
         response.put("noiseDistribution", buildHistogramFromData(noiseValues, 10));
+        response.put("tvocDistribution", buildHistogramFromData(tvocValues, 10));
         response.put("occupancyDistribution", buildHistogramFromData(occupancyValues, 10));
 
         // Add statistics for insights
@@ -142,6 +150,7 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         statistics.put("humidity", calcDistributionStats(humidities));
         statistics.put("co2", calcDistributionStats(co2Values));
         statistics.put("noise", calcDistributionStats(noiseValues));
+        statistics.put("tvoc", calcDistributionStats(tvocValues));
         statistics.put("occupancy", calcDistributionStats(occupancyValues));
         response.put("statistics", statistics);
 
@@ -200,34 +209,189 @@ public class SensorAnalyticsController extends SensorDataBaseController {
             data.stream().map(SensorData::getNoiseLast).toList(),
             data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList()
         ));
+        coefficients.put("tvocVsOccupancy", calculateCorrelation(
+            data.stream().map(SensorData::getTvocLast).toList(),
+            data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList()
+        ));
         response.put("coefficients", coefficients);
 
         return ResponseEntity.ok(response);
     }
 
     /**
-     * Get placeholder data for predictive analytics.
+     * Get predictive analytics data from indices table with period support.
      */
     @GetMapping("/{deviceId}/predictive")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getPredictiveData(@PathVariable Long deviceId, HttpSession session) {
+    public ResponseEntity<Map<String, Object>> getPredictiveData(
+            @PathVariable Long deviceId,
+            @RequestParam(defaultValue = "24h") String period,
+            HttpSession session) {
         User user = getLoggedInUser(session);
         if (!userHasAccessToDevice(user, deviceId)) {
             return ResponseEntity.status(403).body(Map.of("success", false, "message", "Access denied"));
         }
-        log.info("Fetching predictive data (placeholder) for device {}", deviceId);
+        log.info("Fetching predictive data for device {} with period {}", deviceId, period);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
-        response.put("placeholder", true);
-        response.put("message", "Predictive analytics coming soon");
+        response.put("period", period);
 
-        response.put("comfortIndex", 78);
-        response.put("safetyIndex", 92);
-        response.put("comfortForecast", generateMockForecastData(12, 70, 85));
-        response.put("safetyForecast", generateMockForecastData(12, 85, 98));
+        // Get device to find its room
+        Optional<Device> deviceOpt = deviceService.getDeviceById(deviceId);
+        if (deviceOpt.isEmpty() || deviceOpt.get().getRoom() == null) {
+            // Fallback to placeholder if no room assigned
+            response.put("placeholder", true);
+            response.put("message", "Device not assigned to a room");
+            response.put("comfortIndex", 0);
+            response.put("safetyIndex", 0);
+            response.put("comfortForecast", Collections.nCopies(24, 0));
+            response.put("safetyForecast", Collections.nCopies(24, 0));
+            response.put("labels", Collections.nCopies(24, ""));
+            return ResponseEntity.ok(response);
+        }
+
+        Long roomId = deviceOpt.get().getRoom().getId();
+
+        // Get latest index entry for the room
+        Optional<IndexEntry> latestIndexOpt = indexEntryService.getLatestIndexForRoom(roomId);
+
+        if (latestIndexOpt.isPresent()) {
+            IndexEntry latest = latestIndexOpt.get();
+            response.put("placeholder", false);
+            response.put("comfortIndex", latest.getComfortIndex() != null ?
+                    Math.round(latest.getComfortIndex()) : 0);
+            response.put("safetyIndex", latest.getSafetyIndex() != null ?
+                    Math.round(latest.getSafetyIndex()) : 0);
+            response.put("comfortLabel", latest.getComfortLabel());
+            response.put("safetyLabel", latest.getSafetyLabel());
+            response.put("timestamp", latest.getTimestamp().format(DATE_FORMATTER));
+
+            // Calculate hours based on period
+            int hours = switch (period.toLowerCase()) {
+                case "24h" -> 24;
+                case "7d" -> 24 * 7;   // 168 hours
+                case "30d" -> 24 * 30; // 720 hours
+                default -> 24;
+            };
+
+            // Get historical data for chart
+            List<IndexEntry> history = indexEntryService.getIndexHistoryForRoom(roomId, hours);
+
+            // Sort by timestamp ascending for chart display
+            history.sort(Comparator.comparing(IndexEntry::getTimestamp));
+
+            // Aggregate data based on period
+            List<Double> comfortHistory = new ArrayList<>();
+            List<Double> safetyHistory = new ArrayList<>();
+            List<String> labels = new ArrayList<>();
+
+            if (period.equalsIgnoreCase("24h")) {
+                // Hourly data points for 24h
+                aggregateIndexDataHourly(history, comfortHistory, safetyHistory, labels, 24);
+            } else if (period.equalsIgnoreCase("7d")) {
+                // Daily aggregation for 7 days
+                aggregateIndexDataDaily(history, comfortHistory, safetyHistory, labels, 7);
+            } else if (period.equalsIgnoreCase("30d")) {
+                // Daily aggregation for 30 days
+                aggregateIndexDataDaily(history, comfortHistory, safetyHistory, labels, 30);
+            } else {
+                // Default: use raw data
+                for (IndexEntry entry : history) {
+                    comfortHistory.add(entry.getComfortIndex() != null ? entry.getComfortIndex() : 0.0);
+                    safetyHistory.add(entry.getSafetyIndex() != null ? entry.getSafetyIndex() : 0.0);
+                    labels.add(entry.getTimestamp().format(DateTimeFormatter.ofPattern("HH:mm")));
+                }
+            }
+
+            response.put("comfortForecast", comfortHistory);
+            response.put("safetyForecast", safetyHistory);
+            response.put("labels", labels);
+            response.put("dataPoints", history.size());
+        } else {
+            // No index data found
+            response.put("placeholder", true);
+            response.put("message", "No index data available for this room");
+            response.put("comfortIndex", 0);
+            response.put("safetyIndex", 0);
+            response.put("comfortForecast", Collections.nCopies(24, 0));
+            response.put("safetyForecast", Collections.nCopies(24, 0));
+            response.put("labels", Collections.nCopies(24, ""));
+        }
 
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Aggregate index data into hourly buckets
+     */
+    private void aggregateIndexDataHourly(List<IndexEntry> history, List<Double> comfortHistory,
+                                          List<Double> safetyHistory, List<String> labels, int hours) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startTime = now.toLocalDate().atStartOfDay().minusDays(1); // Yesterday 00:00
+
+        for (int i = 0; i < hours; i++) {
+            LocalDateTime bucketStart = startTime.plusHours(i);
+            LocalDateTime bucketEnd = startTime.plusHours(i + 1);
+
+            List<IndexEntry> bucketData = history.stream()
+                    .filter(e -> !e.getTimestamp().isBefore(bucketStart) && e.getTimestamp().isBefore(bucketEnd))
+                    .toList();
+
+            if (bucketData.isEmpty()) {
+                comfortHistory.add(null);
+                safetyHistory.add(null);
+            } else {
+                double avgComfort = bucketData.stream()
+                        .filter(e -> e.getComfortIndex() != null)
+                        .mapToDouble(IndexEntry::getComfortIndex)
+                        .average().orElse(0.0);
+                double avgSafety = bucketData.stream()
+                        .filter(e -> e.getSafetyIndex() != null)
+                        .mapToDouble(IndexEntry::getSafetyIndex)
+                        .average().orElse(0.0);
+                comfortHistory.add(Math.round(avgComfort * 10) / 10.0);
+                safetyHistory.add(Math.round(avgSafety * 10) / 10.0);
+            }
+
+            labels.add(bucketStart.format(DateTimeFormatter.ofPattern("HH:mm")));
+        }
+    }
+
+    /**
+     * Aggregate index data into daily buckets
+     */
+    private void aggregateIndexDataDaily(List<IndexEntry> history, List<Double> comfortHistory,
+                                         List<Double> safetyHistory, List<String> labels, int days) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startTime = now.toLocalDate().atStartOfDay().minusDays(days);
+
+        for (int i = 0; i < days; i++) {
+            LocalDateTime dayStart = startTime.plusDays(i);
+            LocalDateTime dayEnd = startTime.plusDays(i + 1);
+
+            List<IndexEntry> dayData = history.stream()
+                    .filter(e -> !e.getTimestamp().isBefore(dayStart) && e.getTimestamp().isBefore(dayEnd))
+                    .toList();
+
+            if (dayData.isEmpty()) {
+                comfortHistory.add(null);
+                safetyHistory.add(null);
+            } else {
+                double avgComfort = dayData.stream()
+                        .filter(e -> e.getComfortIndex() != null)
+                        .mapToDouble(IndexEntry::getComfortIndex)
+                        .average().orElse(0.0);
+                double avgSafety = dayData.stream()
+                        .filter(e -> e.getSafetyIndex() != null)
+                        .mapToDouble(IndexEntry::getSafetyIndex)
+                        .average().orElse(0.0);
+                comfortHistory.add(Math.round(avgComfort * 10) / 10.0);
+                safetyHistory.add(Math.round(avgSafety * 10) / 10.0);
+            }
+
+            labels.add(dayStart.format(DateTimeFormatter.ofPattern("MMM dd")));
+        }
     }
 
     /**
@@ -539,15 +703,16 @@ public class SensorAnalyticsController extends SensorDataBaseController {
      */
     private Map<String, Map<String, Double>> buildCorrelationMatrix(List<SensorData> data) {
         Map<String, Map<String, Double>> matrix = new LinkedHashMap<>();
-        String[] metrics = {"Temperature", "Humidity", "CO₂", "Noise", "Occupancy"};
+        String[] metrics = {"Temperature", "Humidity", "CO₂", "Noise", "TVOC", "Occupancy"};
 
         List<Double> temps = data.stream().map(SensorData::getTemperatureLast).toList();
         List<Double> hums = data.stream().map(SensorData::getHumidityLast).toList();
         List<Double> co2s = data.stream().map(SensorData::getCo2Last).toList();
         List<Double> noises = data.stream().map(SensorData::getNoiseLast).toList();
+        List<Double> tvocs = data.stream().map(SensorData::getTvocLast).toList();
         List<Double> occs = data.stream().map(d -> d.getOccupancyLast() != null ? d.getOccupancyLast().doubleValue() : null).toList();
 
-        List<List<Double>> allMetrics = List.of(temps, hums, co2s, noises, occs);
+        List<List<Double>> allMetrics = List.of(temps, hums, co2s, noises, tvocs, occs);
 
         for (int i = 0; i < metrics.length; i++) {
             Map<String, Double> row = new LinkedHashMap<>();
@@ -610,6 +775,7 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         List<Map<String, Double>> co2Occ = new ArrayList<>();
         List<Map<String, Double>> humTemp = new ArrayList<>();
         List<Map<String, Double>> noiseOcc = new ArrayList<>();
+        List<Map<String, Double>> tvocOcc = new ArrayList<>();
 
         for (SensorData reading : data) {
             if (reading.getTemperatureLast() != null && reading.getOccupancyLast() != null) {
@@ -624,6 +790,9 @@ public class SensorAnalyticsController extends SensorDataBaseController {
             if (reading.getNoiseLast() != null && reading.getOccupancyLast() != null) {
                 noiseOcc.add(Map.of("x", reading.getNoiseLast(), "y", reading.getOccupancyLast().doubleValue()));
             }
+            if (reading.getTvocLast() != null && reading.getOccupancyLast() != null) {
+                tvocOcc.add(Map.of("x", reading.getTvocLast(), "y", reading.getOccupancyLast().doubleValue()));
+            }
         }
 
         // Limit points for performance (max 100 points for scatter)
@@ -631,6 +800,7 @@ public class SensorAnalyticsController extends SensorDataBaseController {
         scatterData.put("co2VsOccupancy", co2Occ.size() > 100 ? co2Occ.subList(0, 100) : co2Occ);
         scatterData.put("humidityVsTemperature", humTemp.size() > 100 ? humTemp.subList(0, 100) : humTemp);
         scatterData.put("noiseVsOccupancy", noiseOcc.size() > 100 ? noiseOcc.subList(0, 100) : noiseOcc);
+        scatterData.put("tvocVsOccupancy", tvocOcc.size() > 100 ? tvocOcc.subList(0, 100) : tvocOcc);
 
         return scatterData;
     }

@@ -288,8 +288,8 @@ public class DashboardController {
     }
 
     /**
-     * Predictive Analytics Page
-     * Shows AI-powered predictions for comfort and safety indices
+     * Comfort & Safety Index Page
+     * Shows comfort and safety indices with historical data
      */
     @GetMapping("/predictive-analytics")
     public String showPredictiveAnalytics(Model model, HttpSession session) {
@@ -300,7 +300,7 @@ public class DashboardController {
         if (accessDenied != null) return accessDenied;
 
         model.addAttribute("user", user);
-        log.info("Showing predictive analytics page");
+        log.info("Showing comfort & safety index page");
         return "dashboard/predictive-analytics";
     }
 
