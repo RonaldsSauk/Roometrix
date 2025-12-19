@@ -294,7 +294,7 @@ public class PdfInvoiceServiceImpl implements PdfInvoiceService {
         company.setSpacingBefore(10);
         document.add(company);
 
-        Paragraph address = new Paragraph("Groenplaats 1, 2000 Antwerp, Belgium", smallFont);
+        Paragraph address = new Paragraph("Lombardenvest 23, 2000 Antwerp, Belgium", smallFont);
         address.setAlignment(Element.ALIGN_CENTER);
         document.add(address);
 
