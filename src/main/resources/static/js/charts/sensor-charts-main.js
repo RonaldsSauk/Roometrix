@@ -12,9 +12,8 @@
  *   7. chart-distribution.js - Distribution histograms
  *   8. chart-correlation.js  - Scatter plots and correlation matrix
  *   9. chart-predictive.js   - Comfort/safety forecasts
- *  10. chart-forecast.js     - 24h forecast charts
- *  11. chart-room-data.js    - Room-specific data fetching
- *  12. chart-page-init.js    - Page initialization and period buttons
+ *  10. chart-room-data.js    - Room-specific data fetching
+ *  11. chart-page-init.js    - Page initialization and period buttons
  */
 
 (function() {
@@ -65,11 +64,6 @@
             if (window.ChartPredictive) {
                 await window.ChartPredictive.initPredictiveCharts(deviceId);
                 refreshFunction = () => window.ChartPredictive.initPredictiveCharts(deviceId);
-            }
-        } else if (path.includes('forecast')) {
-            if (window.ChartForecast) {
-                await window.ChartForecast.initForecastCharts(deviceId);
-                refreshFunction = () => window.ChartForecast.initForecastCharts(deviceId);
             }
         }
 

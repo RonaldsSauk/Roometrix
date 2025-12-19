@@ -33,12 +33,13 @@ public class SensorDataServiceImpl implements SensorDataService {
 
     @Override
     public List<SensorData> findByDeviceIdWithTimeRange(Long deviceId, String period) {
+        // Use calendar-aligned time ranges (like Python's approach)
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime startTime = switch (period.toLowerCase()) {
-            case "24h" -> now.minusHours(24);
-            case "7d" -> now.minusDays(7);
-            case "30d" -> now.minusDays(30);
-            default -> now.minusDays(7); // Default to 7 days
+            case "24h" -> now.toLocalDate().atStartOfDay().minusDays(1); // Yesterday at 00:00
+            case "7d" -> now.toLocalDate().atStartOfDay().minusDays(7);  // 7 days ago at 00:00
+            case "30d" -> now.toLocalDate().atStartOfDay().minusDays(30); // 30 days ago at 00:00
+            default -> now.toLocalDate().atStartOfDay().minusDays(7);
         };
 
         return sensorDataRepository.findByDeviceIdAndTimestampAfterNative(deviceId, startTime);

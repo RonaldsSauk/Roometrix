@@ -40,6 +40,15 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("com.stripe:stripe-java:22.28.0")
+
+    // Cucumber BDD Testing
+    testImplementation("io.cucumber:cucumber-java:7.15.0")
+    testImplementation("io.cucumber:cucumber-spring:7.15.0")
+    testImplementation("io.cucumber:cucumber-junit-platform-engine:7.15.0")
+    testImplementation("org.junit.platform:junit-platform-suite:1.10.2")
+
+    // H2 Database for Testing
+    testImplementation("com.h2database:h2:2.2.224")
 }
 
 tasks.withType<Test> {

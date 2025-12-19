@@ -184,6 +184,7 @@ public class RoomSensorController extends SensorDataBaseController {
         datasets.put("humidity", new ArrayList<>());
         datasets.put("co2", new ArrayList<>());
         datasets.put("noise", new ArrayList<>());
+        datasets.put("tvoc", new ArrayList<>());
         datasets.put("occupancy", new ArrayList<>());
 
         for (Map<String, Object> dataPoint : aggregatedData) {
@@ -192,6 +193,7 @@ public class RoomSensorController extends SensorDataBaseController {
             datasets.get("humidity").add(dataPoint.get("humidity"));
             datasets.get("co2").add(dataPoint.get("co2"));
             datasets.get("noise").add(dataPoint.get("noise"));
+            datasets.get("tvoc").add(dataPoint.get("tvoc"));
             datasets.get("occupancy").add(dataPoint.get("occupancy"));
         }
 
@@ -249,23 +251,49 @@ public class RoomSensorController extends SensorDataBaseController {
             return generateEmptyTimeBuckets(targetPoints, period);
         }
 
+        // Use calendar-aligned time buckets (like Python's resample approach)
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime = switch (period.toLowerCase()) {
-            case "24h" -> now.minusHours(24);
-            case "7d" -> now.minusDays(7);
-            case "30d" -> now.minusDays(30);
-            default -> now.minusDays(7);
-        };
+        LocalDateTime startTime;
+        LocalDateTime endTime;
+        long intervalMinutes;
 
-        long totalMinutes = Duration.between(startTime, now).toMinutes();
-        long intervalMinutes = totalMinutes / targetPoints;
+        switch (period.toLowerCase()) {
+            case "24h" -> {
+                // Use previous complete day (midnight to midnight) like Python
+                endTime = now.toLocalDate().atStartOfDay(); // Today at 00:00
+                startTime = endTime.minusDays(1);           // Yesterday at 00:00
+                intervalMinutes = 60; // Hourly buckets aligned to clock hours
+            }
+            case "7d" -> {
+                // Last 7 complete days
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(7);
+                intervalMinutes = 60 * 24; // Daily buckets
+            }
+            case "30d" -> {
+                // Last 30 complete days
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(30);
+                intervalMinutes = 60 * 24; // Daily buckets
+            }
+            default -> {
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(7);
+                intervalMinutes = 60 * 24;
+            }
+        }
+
+        // Calculate number of buckets based on interval
+        long totalMinutes = Duration.between(startTime, endTime).toMinutes();
+        int numBuckets = (int) (totalMinutes / intervalMinutes);
 
         List<Map<String, Object>> aggregated = new ArrayList<>();
 
-        for (int i = 0; i < targetPoints; i++) {
+        for (int i = 0; i < numBuckets; i++) {
             LocalDateTime bucketStart = startTime.plusMinutes(i * intervalMinutes);
             LocalDateTime bucketEnd = startTime.plusMinutes((i + 1) * intervalMinutes);
 
+            // Filter data for this bucket
             List<SensorData> bucketData = rawData.stream()
                     .filter(r -> r.getTimestamp() != null &&
                             !r.getTimestamp().isBefore(bucketStart) &&
@@ -273,8 +301,8 @@ public class RoomSensorController extends SensorDataBaseController {
                     .toList();
 
             Map<String, Object> point = new LinkedHashMap<>();
-            LocalDateTime labelTime = bucketStart.plusMinutes(intervalMinutes / 2);
-            point.put("label", formatLabelForPeriod(labelTime, period));
+            // Label at bucket start (like Python's resample)
+            point.put("label", formatLabelForPeriod(bucketStart, period));
 
             if (bucketData.isEmpty()) {
                 point.put("temperature", null);
@@ -282,12 +310,14 @@ public class RoomSensorController extends SensorDataBaseController {
                 point.put("co2", null);
                 point.put("noise", null);
                 point.put("occupancy", null);
+                point.put("tvoc", null);
             } else {
                 point.put("temperature", calculateAverage(bucketData, SensorData::getTemperatureLast));
                 point.put("humidity", calculateAverage(bucketData, SensorData::getHumidityLast));
                 point.put("co2", calculateAverage(bucketData, SensorData::getCo2Last));
                 point.put("noise", calculateAverage(bucketData, SensorData::getNoiseLast));
                 point.put("occupancy", calculateAverageInt(bucketData, SensorData::getOccupancyLast));
+                point.put("tvoc", calculateAverage(bucketData, SensorData::getTvocLast));
             }
 
             aggregated.add(point);
@@ -297,22 +327,44 @@ public class RoomSensorController extends SensorDataBaseController {
     }
 
     private List<Map<String, Object>> generateEmptyTimeBuckets(int targetPoints, String period) {
+        // Use calendar-aligned time buckets (like Python's resample approach)
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startTime = switch (period.toLowerCase()) {
-            case "24h" -> now.minusHours(24);
-            case "7d" -> now.minusDays(7);
-            case "30d" -> now.minusDays(30);
-            default -> now.minusDays(7);
-        };
+        LocalDateTime startTime;
+        LocalDateTime endTime;
+        long intervalMinutes;
 
-        long totalMinutes = Duration.between(startTime, now).toMinutes();
-        long intervalMinutes = totalMinutes / targetPoints;
+        switch (period.toLowerCase()) {
+            case "24h" -> {
+                // Use previous complete day (midnight to midnight)
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(1);
+                intervalMinutes = 60; // Hourly buckets
+            }
+            case "7d" -> {
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(7);
+                intervalMinutes = 60 * 24; // Daily buckets
+            }
+            case "30d" -> {
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(30);
+                intervalMinutes = 60 * 24; // Daily buckets
+            }
+            default -> {
+                endTime = now.toLocalDate().atStartOfDay();
+                startTime = endTime.minusDays(7);
+                intervalMinutes = 60 * 24;
+            }
+        }
+
+        long totalMinutes = Duration.between(startTime, endTime).toMinutes();
+        int numBuckets = (int) (totalMinutes / intervalMinutes);
 
         List<Map<String, Object>> buckets = new ArrayList<>();
-        for (int i = 0; i < targetPoints; i++) {
-            LocalDateTime labelTime = startTime.plusMinutes(i * intervalMinutes + intervalMinutes / 2);
+        for (int i = 0; i < numBuckets; i++) {
+            LocalDateTime bucketStart = startTime.plusMinutes(i * intervalMinutes);
             Map<String, Object> point = new LinkedHashMap<>();
-            point.put("label", formatLabelForPeriod(labelTime, period));
+            point.put("label", formatLabelForPeriod(bucketStart, period));
             point.put("temperature", null);
             point.put("humidity", null);
             point.put("co2", null);

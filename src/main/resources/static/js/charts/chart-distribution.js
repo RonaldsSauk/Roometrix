@@ -208,6 +208,41 @@ async function initDistributionCharts(deviceId, period = '24h') {
             setChartInstance('occupancyDistChart', chart);
         }
 
+        // TVOC Distribution
+        if (document.getElementById('tvocDistChart') && data.tvocDistribution) {
+            destroyChart('tvocDistChart');
+            const ctx = document.getElementById('tvocDistChart');
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.tvocDistribution.labels,
+                    datasets: [{
+                        label: 'Frequency',
+                        data: data.tvocDistribution.data,
+                        backgroundColor: chartColors.tvoc.border,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...chartDefaults,
+                    plugins: {
+                        ...chartDefaults.plugins,
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Frequency' }
+                        },
+                        x: {
+                            title: { display: true, text: 'TVOC (ppb)' }
+                        }
+                    }
+                }
+            });
+            setChartInstance('tvocDistChart', chart);
+        }
+
     } catch (error) {
         console.error('Error initializing distribution charts:', error);
     }
@@ -257,6 +292,14 @@ function updateDistributionInsights(stats) {
         updateElement('occ-median', `${stats.occupancy.median}`);
         updateElement('occ-range', `${stats.occupancy.min} / ${stats.occupancy.max}`);
         updateElement('occ-stddev', `${stats.occupancy.stdDev}`);
+    }
+
+    // TVOC
+    if (stats.tvoc) {
+        updateElement('tvoc-avg', `${stats.tvoc.avg} ppb`);
+        updateElement('tvoc-median', `${stats.tvoc.median} ppb`);
+        updateElement('tvoc-range', `${stats.tvoc.min} / ${stats.tvoc.max} ppb`);
+        updateElement('tvoc-stddev', `${stats.tvoc.stdDev} ppb`);
     }
 }
 

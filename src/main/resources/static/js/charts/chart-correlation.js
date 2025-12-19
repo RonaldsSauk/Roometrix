@@ -168,7 +168,17 @@ async function initCorrelationCharts(deviceId, period = '24h') {
             (ctx) => `Noise: ${ctx.parsed.x.toFixed(1)} dB, Occ: ${ctx.parsed.y}`
         );
 
-        // 5. Correlation Matrix Heatmap
+        // 5. TVOC vs Occupancy Scatter with regression
+        createScatterWithRegression(
+            'tvocOccupancyChart',
+            data.scatterData.tvocVsOccupancy || [],
+            'TVOC (ppb)',
+            'Occupancy',
+            chartColors.tvoc.border,
+            (ctx) => `TVOC: ${ctx.parsed.x.toFixed(0)} ppb, Occ: ${ctx.parsed.y}`
+        );
+
+        // 6. Correlation Matrix Heatmap
         if (document.getElementById('correlationMatrixChart')) {
             renderCorrelationMatrix('correlationMatrixChart', data.correlationMatrix);
         }
@@ -192,7 +202,8 @@ function updateCorrelationCoefficients(coefficients) {
         { id: 'tempOccupancyChart', key: 'tempVsOccupancy' },
         { id: 'co2OccupancyChart', key: 'co2VsOccupancy' },
         { id: 'humidityTempChart', key: 'humidityVsTemp' },
-        { id: 'noiseOccupancyChart', key: 'noiseVsOccupancy' }
+        { id: 'noiseOccupancyChart', key: 'noiseVsOccupancy' },
+        { id: 'tvocOccupancyChart', key: 'tvocVsOccupancy' }
     ];
 
     updates.forEach(({ id, key }) => {
@@ -341,7 +352,8 @@ const metricLabels = {
     'CO2': 'CO₂',
     'Noise': 'Noise',
     'Occupancy': 'Occupancy',
-    'Light': 'Light'
+    'Light': 'Light',
+    'TVOC': 'TVOC'
 };
 
 const correlationInsights = {
@@ -356,7 +368,15 @@ const correlationInsights = {
     'CO2-Humidity': 'Related to ventilation and breathing patterns',
     'Humidity-CO2': 'Related to ventilation and breathing patterns',
     'Light-Occupancy': 'Room usage affects lighting needs',
-    'Occupancy-Light': 'Room usage affects lighting needs'
+    'Occupancy-Light': 'Room usage affects lighting needs',
+    'TVOC-Occupancy': 'More people increase volatile organic compounds',
+    'Occupancy-TVOC': 'More people increase volatile organic compounds',
+    'TVOC-CO2': 'Both rise with occupancy and poor ventilation',
+    'CO2-TVOC': 'Both rise with occupancy and poor ventilation',
+    'TVOC-Temperature': 'Higher temps can increase VOC emissions',
+    'Temperature-TVOC': 'Higher temps can increase VOC emissions',
+    'TVOC-Humidity': 'Humidity affects VOC release from materials',
+    'Humidity-TVOC': 'Humidity affects VOC release from materials'
 };
 
 /**

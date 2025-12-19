@@ -169,6 +169,11 @@ async function loadAggregatedData() {
             }
         });
 
+        // Load external data, alerts and health score for aggregated view
+        await loadExternalData();
+        await loadAlerts();
+        await loadHealthScore();
+
     } catch (error) {
         console.error('Error loading aggregated data:', error);
         showNoDataMessage();
@@ -465,6 +470,21 @@ async function loadHealthScore() {
             response = await fetch(`/api/health-score/device/${deviceId}`);
         } else if (roomId && roomId !== 'all') {
             response = await fetch(`/api/health-score/room/${roomId}`);
+        } else if (roomId === 'all') {
+            // For "All Rooms" - try to get health score from first available device
+            if (typeof getCurrentRoomDeviceIds === 'function') {
+                const deviceIds = getCurrentRoomDeviceIds();
+                if (deviceIds && deviceIds.length > 0) {
+                    response = await fetch(`/api/health-score/device/${deviceIds[0]}`);
+                } else {
+                    // No devices available
+                    updateHealthScoreDisplay(null, true);
+                    return;
+                }
+            } else {
+                updateHealthScoreDisplay(null, true);
+                return;
+            }
         } else {
             // No specific selection - show default
             updateHealthScoreDisplay(null);
@@ -474,9 +494,9 @@ async function loadHealthScore() {
         const data = await response.json();
 
         if (data.success) {
-            updateHealthScoreDisplay(data);
+            updateHealthScoreDisplay(data, roomId === 'all');
         } else {
-            updateHealthScoreDisplay(null);
+            updateHealthScoreDisplay(null, roomId === 'all');
         }
 
     } catch (error) {
@@ -488,7 +508,7 @@ async function loadHealthScore() {
 /**
  * Update health score display
  */
-function updateHealthScoreDisplay(data) {
+function updateHealthScoreDisplay(data, isOverview = false) {
     const scoreValue = document.getElementById('healthScoreValue');
     const scorePath = document.getElementById('healthScorePath');
     const scoreLabel = document.getElementById('healthScoreLabel');
@@ -504,7 +524,7 @@ function updateHealthScoreDisplay(data) {
         if (scoreValue) scoreValue.textContent = '--';
         if (scorePath) scorePath.style.strokeDasharray = '0, 100';
         if (scoreLabel) scoreLabel.textContent = 'No data available';
-        if (scoreText) scoreText.textContent = 'Select a room';
+        if (scoreText) scoreText.textContent = isOverview ? 'Overview mode' : 'Select a room';
         if (comfortValue) comfortValue.textContent = '--';
         if (comfortLabel) { comfortLabel.textContent = '--'; comfortLabel.className = 'index-badge'; }
         if (safetyValue) safetyValue.textContent = '--';
@@ -524,7 +544,8 @@ function updateHealthScoreDisplay(data) {
     }
 
     if (scoreLabel) {
-        scoreLabel.textContent = `${label} air quality`;
+        const labelSuffix = isOverview ? ' (sample)' : '';
+        scoreLabel.textContent = `${label} air quality${labelSuffix}`;
     }
 
     if (scoreText) {

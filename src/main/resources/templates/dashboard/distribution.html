@@ -121,6 +121,22 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">TVOC Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="tvocDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Distribution Insights -->
@@ -231,6 +247,28 @@
                         <div class="summary-card-row">
                             <span class="summary-card-label">Std Dev</span>
                             <span class="summary-card-value" id="occ-stddev">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">TVOC Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="tvoc-avg">-- ppb</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="tvoc-median">-- ppb</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="tvoc-range">-- / -- ppb</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="tvoc-stddev">-- ppb</span>
                         </div>
                     </div>
                 </div>

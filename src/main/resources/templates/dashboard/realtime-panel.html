@@ -123,6 +123,21 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-md-6 col-lg-4 col-xl fade-in-delay-5">
+                    <div class="metric-card">
+                        <div class="metric-card-header">
+                            <span class="metric-card-title">Occupancy</span>
+                            <div class="metric-card-icon" style="background: linear-gradient(135deg, #6A1B9A 0%, #9C27B0 100%);">👥</div>
+                        </div>
+                        <div class="metric-card-value" id="occupancyValue" th:text="${occupancy} ?: '0'">0</div>
+                        <div class="metric-card-label">people</div>
+                        <div class="metric-card-footer">
+                            <span class="metric-change neutral" id="occupancyChange">-- 0</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">from last hour</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- External Weather Data Section -->
