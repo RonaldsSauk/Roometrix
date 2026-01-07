@@ -15730,3 +15730,381 @@ Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "alert
 	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
 	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:194)
 	... 79 common frames omitted
+2026-01-07 19:00:20,294 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:00:20,312 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:00:20,327 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 2
+2026-01-07 19:00:20,332 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 2
+2026-01-07 19:00:20,341 WARN o.h.e.j.s.SqlExceptionHelper [scheduling-1] SQL Error: 0, SQLState: 23514
+2026-01-07 19:00:20,342 ERROR o.h.e.j.s.SqlExceptionHelper [scheduling-1] ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2256, 2, 2026-01-07 19:00:20.336984, HUMIDITY_LOW, f, null).
+2026-01-07 19:00:20,343 ERROR b.k.p.i.s.AlertSchedulerService [scheduling-1] Error during scheduled alert check: could not execute statement [ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2256, 2, 2026-01-07 19:00:20.336984, HUMIDITY_LOW, f, null).] [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; SQL [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; constraint [chk_alert_type]
+org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2256, 2, 2026-01-07 19:00:20.336984, HUMIDITY_LOW, f, null).] [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; SQL [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; constraint [chk_alert_type]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:294)
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:256)
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:241)
+	at org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.translateExceptionIfPossible(AbstractEntityManagerFactoryBean.java:560)
+	at org.springframework.dao.support.ChainedPersistenceExceptionTranslator.translateExceptionIfPossible(ChainedPersistenceExceptionTranslator.java:61)
+	at org.springframework.dao.support.DataAccessUtils.translateIfNecessary(DataAccessUtils.java:343)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:160)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:165)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:223)
+	at jdk.proxy2/jdk.proxy2.$Proxy149.save(Unknown Source)
+	at be.kdg.programming3.int3t15.service.AlertServiceImpl.createAlert(AlertServiceImpl.java:81)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728)
+	at be.kdg.programming3.int3t15.service.AlertServiceImpl$$SpringCGLIB$$0.createAlert(<generated>)
+	at be.kdg.programming3.int3t15.service.AlertSchedulerService.checkAndCreateAlerts(AlertSchedulerService.java:211)
+	at be.kdg.programming3.int3t15.service.AlertSchedulerService.checkRoomForSustainedViolations(AlertSchedulerService.java:119)
+	at be.kdg.programming3.int3t15.service.AlertSchedulerService.checkSustainedThresholdViolations(AlertSchedulerService.java:74)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:85)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2256, 2, 2026-01-07 19:00:20.336984, HUMIDITY_LOW, f, null).] [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]
+	at org.hibernate.exception.internal.SQLStateConversionDelegate.convert(SQLStateConversionDelegate.java:97)
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:58)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:197)
+	at org.hibernate.id.insert.GetGeneratedKeysDelegate.performMutation(GetGeneratedKeysDelegate.java:116)
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:47)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:194)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:132)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:95)
+	at org.hibernate.action.internal.EntityIdentityInsertAction.execute(EntityIdentityInsertAction.java:85)
+	at org.hibernate.engine.spi.ActionQueue.execute(ActionQueue.java:682)
+	at org.hibernate.engine.spi.ActionQueue.addResolvedEntityInsertAction(ActionQueue.java:293)
+	at org.hibernate.engine.spi.ActionQueue.addInsertAction(ActionQueue.java:274)
+	at org.hibernate.engine.spi.ActionQueue.addAction(ActionQueue.java:324)
+	at org.hibernate.event.internal.AbstractSaveEventListener.addInsertAction(AbstractSaveEventListener.java:394)
+	at org.hibernate.event.internal.AbstractSaveEventListener.performSaveOrReplicate(AbstractSaveEventListener.java:308)
+	at org.hibernate.event.internal.AbstractSaveEventListener.performSave(AbstractSaveEventListener.java:224)
+	at org.hibernate.event.internal.AbstractSaveEventListener.saveWithGeneratedId(AbstractSaveEventListener.java:136)
+	at org.hibernate.event.internal.DefaultPersistEventListener.entityIsTransient(DefaultPersistEventListener.java:177)
+	at org.hibernate.event.internal.DefaultPersistEventListener.persist(DefaultPersistEventListener.java:95)
+	at org.hibernate.event.internal.DefaultPersistEventListener.onPersist(DefaultPersistEventListener.java:79)
+	at org.hibernate.event.internal.DefaultPersistEventListener.onPersist(DefaultPersistEventListener.java:55)
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:127)
+	at org.hibernate.internal.SessionImpl.firePersist(SessionImpl.java:761)
+	at org.hibernate.internal.SessionImpl.persist(SessionImpl.java:745)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityManagerInvocationHandler.invoke(SharedEntityManagerCreator.java:320)
+	at jdk.proxy2/jdk.proxy2.$Proxy137.persist(Unknown Source)
+	at org.springframework.data.jpa.repository.support.SimpleJpaRepository.save(SimpleJpaRepository.java:654)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360)
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker$RepositoryFragmentMethodInvoker.lambda$new$0(RepositoryMethodInvoker.java:277)
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:170)
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158)
+	at org.springframework.data.repository.core.support.RepositoryComposition$RepositoryFragments.invoke(RepositoryComposition.java:515)
+	at org.springframework.data.repository.core.support.RepositoryComposition.invoke(RepositoryComposition.java:284)
+	at org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor.invoke(RepositoryFactorySupport.java:734)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:174)
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:149)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:138)
+	... 33 common frames omitted
+Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2256, 2, 2026-01-07 19:00:20.336984, HUMIDITY_LOW, f, null).
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:518)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435)
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196)
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:157)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:194)
+	... 79 common frames omitted
+2026-01-07 19:00:30,288 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:00:30,303 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:00:30,319 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Not enough readings (1) for room 2 to confirm sustained violation
+2026-01-07 19:00:40,293 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:00:40,309 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:00:40,325 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_HIGH alerts for room 2
+2026-01-07 19:00:40,325 INFO b.k.p.i.s.AlertServiceImpl [scheduling-1] Resolved all TEMPERATURE_LOW alerts for room 2
+2026-01-07 19:00:40,341 WARN o.h.e.j.s.SqlExceptionHelper [scheduling-1] SQL Error: 0, SQLState: 23514
+2026-01-07 19:00:40,341 ERROR o.h.e.j.s.SqlExceptionHelper [scheduling-1] ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2259, 2, 2026-01-07 19:00:40.325762, HUMIDITY_LOW, f, null).
+2026-01-07 19:00:40,341 ERROR b.k.p.i.s.AlertSchedulerService [scheduling-1] Error during scheduled alert check: could not execute statement [ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2259, 2, 2026-01-07 19:00:40.325762, HUMIDITY_LOW, f, null).] [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; SQL [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; constraint [chk_alert_type]
+org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2259, 2, 2026-01-07 19:00:40.325762, HUMIDITY_LOW, f, null).] [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; SQL [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]; constraint [chk_alert_type]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:294)
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:256)
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:241)
+	at org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.translateExceptionIfPossible(AbstractEntityManagerFactoryBean.java:560)
+	at org.springframework.dao.support.ChainedPersistenceExceptionTranslator.translateExceptionIfPossible(ChainedPersistenceExceptionTranslator.java:61)
+	at org.springframework.dao.support.DataAccessUtils.translateIfNecessary(DataAccessUtils.java:343)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:160)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:165)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:223)
+	at jdk.proxy2/jdk.proxy2.$Proxy149.save(Unknown Source)
+	at be.kdg.programming3.int3t15.service.AlertServiceImpl.createAlert(AlertServiceImpl.java:81)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728)
+	at be.kdg.programming3.int3t15.service.AlertServiceImpl$$SpringCGLIB$$0.createAlert(<generated>)
+	at be.kdg.programming3.int3t15.service.AlertSchedulerService.checkAndCreateAlerts(AlertSchedulerService.java:211)
+	at be.kdg.programming3.int3t15.service.AlertSchedulerService.checkRoomForSustainedViolations(AlertSchedulerService.java:119)
+	at be.kdg.programming3.int3t15.service.AlertSchedulerService.checkSustainedThresholdViolations(AlertSchedulerService.java:74)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:85)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2259, 2, 2026-01-07 19:00:40.325762, HUMIDITY_LOW, f, null).] [insert into rm.alerts (alert_type,resolved,resolved_at,room_id,timestamp) values (?,?,?,?,?)]
+	at org.hibernate.exception.internal.SQLStateConversionDelegate.convert(SQLStateConversionDelegate.java:97)
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:58)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:197)
+	at org.hibernate.id.insert.GetGeneratedKeysDelegate.performMutation(GetGeneratedKeysDelegate.java:116)
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:47)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:194)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:132)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:95)
+	at org.hibernate.action.internal.EntityIdentityInsertAction.execute(EntityIdentityInsertAction.java:85)
+	at org.hibernate.engine.spi.ActionQueue.execute(ActionQueue.java:682)
+	at org.hibernate.engine.spi.ActionQueue.addResolvedEntityInsertAction(ActionQueue.java:293)
+	at org.hibernate.engine.spi.ActionQueue.addInsertAction(ActionQueue.java:274)
+	at org.hibernate.engine.spi.ActionQueue.addAction(ActionQueue.java:324)
+	at org.hibernate.event.internal.AbstractSaveEventListener.addInsertAction(AbstractSaveEventListener.java:394)
+	at org.hibernate.event.internal.AbstractSaveEventListener.performSaveOrReplicate(AbstractSaveEventListener.java:308)
+	at org.hibernate.event.internal.AbstractSaveEventListener.performSave(AbstractSaveEventListener.java:224)
+	at org.hibernate.event.internal.AbstractSaveEventListener.saveWithGeneratedId(AbstractSaveEventListener.java:136)
+	at org.hibernate.event.internal.DefaultPersistEventListener.entityIsTransient(DefaultPersistEventListener.java:177)
+	at org.hibernate.event.internal.DefaultPersistEventListener.persist(DefaultPersistEventListener.java:95)
+	at org.hibernate.event.internal.DefaultPersistEventListener.onPersist(DefaultPersistEventListener.java:79)
+	at org.hibernate.event.internal.DefaultPersistEventListener.onPersist(DefaultPersistEventListener.java:55)
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:127)
+	at org.hibernate.internal.SessionImpl.firePersist(SessionImpl.java:761)
+	at org.hibernate.internal.SessionImpl.persist(SessionImpl.java:745)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityManagerInvocationHandler.invoke(SharedEntityManagerCreator.java:320)
+	at jdk.proxy2/jdk.proxy2.$Proxy137.persist(Unknown Source)
+	at org.springframework.data.jpa.repository.support.SimpleJpaRepository.save(SimpleJpaRepository.java:654)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360)
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker$RepositoryFragmentMethodInvoker.lambda$new$0(RepositoryMethodInvoker.java:277)
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:170)
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158)
+	at org.springframework.data.repository.core.support.RepositoryComposition$RepositoryFragments.invoke(RepositoryComposition.java:515)
+	at org.springframework.data.repository.core.support.RepositoryComposition.invoke(RepositoryComposition.java:284)
+	at org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor.invoke(RepositoryFactorySupport.java:734)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:174)
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:149)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:138)
+	... 33 common frames omitted
+Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "alerts" violates check constraint "chk_alert_type"
+  Detail: Failing row contains (2259, 2, 2026-01-07 19:00:40.325762, HUMIDITY_LOW, f, null).
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:518)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435)
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196)
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:157)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:194)
+	... 79 common frames omitted
+2026-01-07 19:00:50,294 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:00:50,313 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:00:50,325 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Not enough readings (1) for room 2 to confirm sustained violation
+2026-01-07 19:01:00,295 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:01:00,311 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:01:00,311 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Not enough readings (1) for room 2 to confirm sustained violation
+2026-01-07 19:01:10,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:01:10,303 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:01:10,315 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:01:20,290 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:01:20,312 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:01:20,324 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:01:30,293 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:01:30,313 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:01:30,324 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:01:40,285 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:01:40,304 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:01:40,316 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:01:50,298 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:01:50,316 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:01:50,327 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:02:00,291 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:02:00,374 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:02:00,389 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:02:10,288 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:02:10,308 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:02:10,318 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:02:20,287 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:02:20,306 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:02:20,323 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:02:30,289 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:02:30,309 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:02:30,320 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:02:40,299 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:02:40,324 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:02:40,348 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:02:50,291 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:02:50,307 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:02:50,307 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:03:00,293 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:03:00,316 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:03:00,327 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:03:10,299 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:03:10,319 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:03:10,331 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:03:20,299 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:03:20,315 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:03:20,327 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:03:30,293 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:03:30,310 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:03:30,322 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:03:40,295 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:03:40,315 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:03:40,326 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:03:50,291 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:03:50,311 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:03:50,323 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:04:00,289 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:04:00,309 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:04:00,324 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:04:10,289 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:04:10,308 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:04:10,320 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:04:20,291 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:04:20,309 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:04:20,322 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:04:30,298 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:04:30,319 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:04:30,332 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:04:40,289 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:04:40,307 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:04:40,319 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:04:50,296 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:04:50,318 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:04:50,330 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:05:00,284 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:05:00,305 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:05:00,316 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:05:10,288 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:05:10,308 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:05:10,323 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:05:20,288 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:05:20,314 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:05:20,335 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:05:30,285 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:05:30,304 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:05:30,315 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:05:32,381 INFO o.s.b.w.e.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2026-01-07 19:05:32,407 INFO o.s.b.w.e.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2026-01-07 19:05:32,412 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-01-07 19:05:32,413 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2026-01-07 19:05:32,415 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2026-01-07 19:05:35,391 INFO o.s.b.StartupInfoLogger [main] Starting Int3T15Application using Java 21.0.4 with PID 21252 (D:\Main Desktop\Fall 2025\Integration 3\Project Repos\springboot\build\classes\java\main started by YOUSEF in D:\Main Desktop\Fall 2025\Integration 3\Project Repos\springboot)
+2026-01-07 19:05:35,393 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v3.5.6, Spring v6.2.11
+2026-01-07 19:05:35,393 INFO o.s.b.SpringApplication [main] No active profile set, falling back to 1 default profile: "default"
+2026-01-07 19:05:36,014 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-01-07 19:05:36,133 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 112 ms. Found 25 JPA repository interfaces.
+2026-01-07 19:05:36,601 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat initialized with port 8081 (http)
+2026-01-07 19:05:36,610 INFO o.a.j.l.DirectJDKLog [main] Initializing ProtocolHandler ["http-nio-8081"]
+2026-01-07 19:05:36,612 INFO o.a.j.l.DirectJDKLog [main] Starting service [Tomcat]
+2026-01-07 19:05:36,612 INFO o.a.j.l.DirectJDKLog [main] Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-01-07 19:05:36,659 INFO o.a.j.l.DirectJDKLog [main] Initializing Spring embedded WebApplicationContext
+2026-01-07 19:05:36,660 INFO o.s.b.w.s.c.ServletWebServerApplicationContext [main] Root WebApplicationContext: initialization completed in 1234 ms
+2026-01-07 19:05:36,775 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2026-01-07 19:05:36,878 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@5e67a490
+2026-01-07 19:05:36,880 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2026-01-07 19:05:36,925 INFO o.h.j.i.u.LogHelper [main] HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-01-07 19:05:36,967 INFO o.h.Version [main] HHH000412: Hibernate ORM core version 6.6.29.Final
+2026-01-07 19:05:36,996 INFO o.h.c.i.RegionFactoryInitiator [main] HHH000026: Second-level cache disabled
+2026-01-07 19:05:37,246 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-01-07 19:05:37,336 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 13.22
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-01-07 19:05:38,406 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-01-07 19:05:38,409 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-01-07 19:05:38,590 INFO o.s.d.j.r.q.QueryEnhancerFactory [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-01-07 19:05:40,207 WARN o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-01-07 19:05:40,245 WARN o.s.b.a.s.s.UserDetailsServiceAutoConfiguration [main] 
+
+Using generated security password: 889261bd-ba5e-4c6b-8d39-2eb691665517
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-01-07 19:05:40,253 INFO o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-01-07 19:05:40,359 INFO o.s.b.a.w.s.WelcomePageHandlerMapping [main] Adding welcome page template: index
+2026-01-07 19:05:40,501 WARN o.s.w.s.r.ResourceHandlerUtils [main] Appended trailing slash to static resource location: classpath:/static/favicon.ico/
+2026-01-07 19:05:40,764 INFO o.s.b.w.e.t.TomcatWebServer [main] Tomcat started on port 8081 (http) with context path '/'
+2026-01-07 19:05:40,771 INFO o.s.b.StartupInfoLogger [main] Started Int3T15Application in 5.8 seconds (process running for 6.288)
+2026-01-07 19:05:40,774 INFO o.s.b.w.e.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2026-01-07 19:05:40,776 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] Running scheduled alert check...
+2026-01-07 19:05:40,797 INFO o.s.b.w.e.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2026-01-07 19:05:40,964 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 1 in the last 30 seconds
+2026-01-07 19:05:40,980 DEBUG b.k.p.i.s.AlertSchedulerService [scheduling-1] No recent readings for room 2 in the last 30 seconds
+2026-01-07 19:05:40,984 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-01-07 19:05:40,986 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2026-01-07 19:05:40,988 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
